@@ -1,0 +1,85 @@
+# AMP Controller MOS
+
+Version: `2.0.5`
+
+AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
+
+## Features
+
+- Four-channel Tria AMP control for channels `A-D`.
+- Manual rundown creation from Tria clip inventory.
+- Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
+- TSL tally listener with on-air warning support.
+- Octopus MOS connection with lower/media and upper/rundown sockets.
+- Newsroom mode with Octopus rundown discovery via `roReqAll`.
+- Read-only Octopus story display via `roReq` / `roList`.
+- Advanced MOS console for raw XML inspection.
+
+## Default MOS Settings
+
+```text
+mosID: ABSMOS
+ncsID: OCTOPUS
+Octopus IP: 192.168.10.13
+Local host: 192.168.10.162
+Lower/media port: 10640
+Upper/rundown port: 10641
+MOS version: 2.8.5
+```
+
+## Development
+
+Install dependencies:
+
+```powershell
+npm install
+```
+
+Run Electron in development mode:
+
+```powershell
+npm run electron:dev
+```
+
+Verify:
+
+```powershell
+npm run typecheck
+npm test
+npm run lint
+npm run format:check
+```
+
+Build a portable Windows EXE:
+
+```powershell
+npm run package
+```
+
+## Version Notes
+
+### 2.0.5
+
+- Cleaned the repository for public GitHub publishing.
+- Removed local reference archives, generated output, and workspace-only files.
+- Replaced verbose internal notes with concise project documentation.
+
+### 2.0.4
+
+- Added project handoff documentation during MOS integration work.
+
+### 2.0.3
+
+- Added Manual/Newsroom mode switching.
+- Added Octopus rundown discovery and read-only story display.
+- Added `roReqAll`, `roReq`, `roListAll`, and `roList` parsing flow.
+
+### 2.0.2
+
+- Integrated isolated MOS infrastructure into the updated app base.
+- Added MOS settings, status, IPC, and Advanced MOS Console.
+- Added MOS XML parsing, heartbeat replies, machine info replies, and rundown ACK handling.
+
+### 2.0.0
+
+- Started Octopus MOS integration planning and infrastructure work.
