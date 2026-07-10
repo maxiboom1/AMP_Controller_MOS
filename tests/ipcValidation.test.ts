@@ -25,7 +25,7 @@ describe("IPC validation", () => {
           mosID: " NEWSMOS ",
           ncsID: " OCTO ",
           octopusIp: " 192.168.10.13 ",
-          localHost: " 192.168.10.162 ",
+          localHost: " 192.168.10.154 ",
           mediaPort: "10640",
           rundownPort: "10641",
           reconnectMs: "2500",
@@ -57,7 +57,7 @@ describe("IPC validation", () => {
         mosID: "NEWSMOS",
         ncsID: "OCTO",
         octopusIp: "192.168.10.13",
-        localHost: "192.168.10.162",
+        localHost: "192.168.10.154",
         mediaPort: 10640,
         rundownPort: 10641,
         reconnectMs: 2500,
@@ -84,7 +84,7 @@ describe("IPC validation", () => {
     expect(
       sanitizeSettings({
         mos: {
-          enabled: true,
+          enabled: false,
           mosID: "",
           mediaPort: 0,
           rundownPort: -1,

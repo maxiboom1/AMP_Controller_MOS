@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.0.7`
+Version: `2.0.8`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -21,10 +21,18 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 mosID: ABSMOS
 ncsID: OCTOPUS
 Octopus IP: 192.168.10.13
-Local host: 192.168.10.162
+Local host: 192.168.10.154
 Lower/media port: 10640
 Upper/rundown port: 10641
 MOS version: 2.8.5
+```
+
+## Default Tria Settings
+
+```text
+Tria IP: 192.168.10.42
+Port: 3811
+Working folder: IMPORTS
 ```
 
 ## Development
@@ -57,6 +65,11 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.0.8
+
+- Updated default Tria and MOS settings for the production Octopus setup.
+- Removed the MOS enable setting from the UI; MOS is controlled by the connector button.
 
 ### 2.0.7
 

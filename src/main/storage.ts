@@ -2,9 +2,9 @@ import Store from "electron-store";
 import type { AppSettings, PersistedState } from "../shared/types.js";
 
 export const defaultSettings: AppSettings = {
-  triaIp: "192.168.1.100",
+  triaIp: "192.168.10.42",
   port: 3811,
-  workingFolder: "",
+  workingFolder: "IMPORTS",
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
@@ -21,11 +21,11 @@ export const defaultSettings: AppSettings = {
   onAirGuardEnabled: true,
   loggingLevel: "normal",
   mos: {
-    enabled: false,
+    enabled: true,
     mosID: "ABSMOS",
     ncsID: "OCTOPUS",
     octopusIp: "192.168.10.13",
-    localHost: "192.168.10.162",
+    localHost: "192.168.10.154",
     mediaPort: 10640,
     rundownPort: 10641,
     reconnectMs: 5000,
@@ -82,7 +82,8 @@ export class AppStorage {
       },
       mos: {
         ...defaultSettings.mos,
-        ...storedSettings.mos
+        ...storedSettings.mos,
+        enabled: true
       },
       tallyChannelIds
     };
@@ -113,7 +114,7 @@ export class AppStorage {
       mos: {
         ...defaultSettings.mos,
         ...settings.mos,
-        enabled: settings.mos?.enabled === true,
+        enabled: true,
         mosID: settings.mos?.mosID?.trim() || defaultSettings.mos.mosID,
         ncsID: settings.mos?.ncsID?.trim() || defaultSettings.mos.ncsID,
         octopusIp: settings.mos?.octopusIp?.trim() || defaultSettings.mos.octopusIp,

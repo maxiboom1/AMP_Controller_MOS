@@ -18,7 +18,7 @@ vi.mock("electron", () => ({
 }));
 
 const settings: AppSettings = {
-  triaIp: "192.168.1.100",
+  triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
   idChangePollMs: 6000,

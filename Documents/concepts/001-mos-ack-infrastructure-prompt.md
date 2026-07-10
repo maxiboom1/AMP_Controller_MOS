@@ -26,7 +26,7 @@ Add MOS settings to app settings, defaults, validation, storage merge, preload A
 
 Default values:
 
-- Local host: `192.168.10.162`
+- Local host: `192.168.10.154`
 - Octopus IP: `192.168.10.13`
 - MOS ID: `ABSMOS`
 - NCS ID: `OCTOPUS`
@@ -94,7 +94,7 @@ Add focused tests for:
 
 Use Octopus device settings:
 
-- Octopus points to local host `192.168.10.162`
+- Octopus points to local host `192.168.10.154`
 - lower port `10640`
 - upper port `10641`
 - app connects to Octopus `192.168.10.13`

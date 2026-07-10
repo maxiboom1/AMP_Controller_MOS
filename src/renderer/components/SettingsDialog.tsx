@@ -72,6 +72,7 @@ export function SettingsDialog({
     ["Rundown in", mosStatus.rundownListener],
     ["Rundown out", mosStatus.rundownClient]
   ] as const;
+  const mosActive = mosEndpoints.some(([, endpoint]) => endpoint.state === "connected" || endpoint.state === "connecting");
   const filteredMosDebugLog = mosStatus.debugLog.filter((entry) => {
     if (mosDebugHideHeartbeats && entry.messageType === "heartbeat") {
       return false;
@@ -202,14 +203,6 @@ export function SettingsDialog({
                 </div>
 
                 <div className="settings-grid">
-                  <label className="settings-check settings-wide">
-                    <input
-                      type="checkbox"
-                      checked={settings.mos.enabled}
-                      onChange={(event) => updateMos("enabled", event.target.checked)}
-                    />
-                    MOS Enabled
-                  </label>
                   <label>
                     MOS ID
                     <input value={settings.mos.mosID} onChange={(event) => updateMos("mosID", event.target.value)} />
@@ -261,11 +254,11 @@ export function SettingsDialog({
                 </div>
 
                 <div className="settings-button-row">
-                  <button className="text-button" onClick={() => void window.tria.connectMos()}>
-                    Connect MOS
-                  </button>
-                  <button className="text-button" onClick={() => void window.tria.disconnectMos()}>
-                    Disconnect MOS
+                  <button
+                    className={classNames("text-button", mosActive && "connected")}
+                    onClick={() => void (mosActive ? window.tria.disconnectMos() : window.tria.connectMos())}
+                  >
+                    {mosActive ? "Disconnect MOS" : "Connect MOS"}
                   </button>
                   <button className="text-button" onClick={() => setMosDebugOpen(true)}>
                     <Terminal size={15} />

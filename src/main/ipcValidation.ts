@@ -22,7 +22,7 @@ function sanitizeMosSettings(value: unknown): MosSettings {
   const input = (value && typeof value === "object" ? value : {}) as Partial<MosSettings>;
 
   return {
-    enabled: input.enabled === true,
+    enabled: true,
     mosID: stringValue(input.mosID, defaultSettings.mos.mosID).trim() || defaultSettings.mos.mosID,
     ncsID: stringValue(input.ncsID, defaultSettings.mos.ncsID).trim() || defaultSettings.mos.ncsID,
     octopusIp: stringValue(input.octopusIp, defaultSettings.mos.octopusIp).trim() || defaultSettings.mos.octopusIp,

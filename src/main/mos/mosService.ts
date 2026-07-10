@@ -60,18 +60,12 @@ export class MosService {
     }
     this.settings = settings;
     this.endpoints = this.createEndpoints();
-    if (wasConnected && this.settings.mos.enabled) {
+    if (wasConnected) {
       this.connect();
     }
   }
 
   connect(): void {
-    if (!this.settings.mos.enabled) {
-      this.status.lastError = "MOS is disabled in Newsroom settings";
-      this.notify();
-      return;
-    }
-
     this.connected = true;
     this.pendingAutoRundownRequest = true;
     this.status.lastError = "";

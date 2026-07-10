@@ -35,12 +35,12 @@ export function App(): ReactElement {
     void window.tria.getSnapshot().then((next) => {
       setSnapshot(next);
       setDraftSettings(next.settings);
-      setAppMode((current) => current ?? (next.settings.mos.enabled ? "newsroom" : "manual"));
+      setAppMode((current) => current ?? "manual");
     });
     const offSnapshot = window.tria.onSnapshot((next) => {
       setSnapshot(next);
       setDraftSettings((current) => current ?? next.settings);
-      setAppMode((current) => current ?? (next.settings.mos.enabled ? "newsroom" : "manual"));
+      setAppMode((current) => current ?? "manual");
     });
     const offMenu = window.tria.onMenuAction((action) => {
       if (action === "settings") {

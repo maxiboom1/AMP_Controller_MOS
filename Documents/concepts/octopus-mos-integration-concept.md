@@ -6,7 +6,7 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 
 ## Default MOS Settings
 
-- Local host: `192.168.10.162`
+- Local host: `192.168.10.154`
 - Octopus IP: `192.168.10.13`
 - MOS ID: `ABSMOS`
 - NCS ID: `OCTOPUS`

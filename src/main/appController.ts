@@ -303,7 +303,7 @@ export class AppController {
 
   connectMos(): AppSnapshot {
     this.mos?.connect();
-    this.setStatus(this.settings.mos.enabled ? "info" : "warn", this.settings.mos.enabled ? "MOS connect requested" : "MOS is disabled");
+    this.setStatus("info", "MOS connect requested");
     return this.snapshotAndBroadcast();
   }
 
