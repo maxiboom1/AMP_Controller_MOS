@@ -8,7 +8,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default [
   {
-    ignores: ["dist/**", "release/**", "release-*/**", "node_modules/**", "coverage/**", "Reference/**", "updated_version/**", ".tools/**"]
+    ignores: [
+      "dist/**",
+      "release/**",
+      "release-*/**",
+      "node_modules/**",
+      "coverage/**",
+      "Reference/**",
+      "Documents/**",
+      "updated_version/**",
+      ".tools/**"
+    ]
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

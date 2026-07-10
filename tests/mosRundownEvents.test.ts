@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import type { MosRundownStory } from "../src/shared/types.js";
+import { applyRundownEvent, type MosRundownEventState } from "../src/main/mos/mosRundownEvents.js";
+import { parseMosXml } from "../src/main/mos/mosXml.js";
+
+const baseStories: MosRundownStory[] = [
+  { storyID: "a", storySlug: "A", storyNum: "1", raw: { storyID: "a", storySlug: "A" } },
+  { storyID: "b", storySlug: "B", storyNum: "2", raw: { storyID: "b", storySlug: "B" } },
+  { storyID: "c", storySlug: "C", storyNum: "3", raw: { storyID: "c", storySlug: "C" } }
+];
+
+function state(): MosRundownEventState {
+  return {
+    availableRundowns: [{ roID: "12", roSlug: "Evening", receivedAt: "2026-07-10T00:00:00.000Z" }],
+    selectedRundownId: "12",
+    selectedRundownSlug: "Evening",
+    rundownStories: baseStories,
+    loadingRundownId: ""
+  };
+}
+
+describe("MOS rundown event updates", () => {
+  it("updates a selected rundown slug from roMetadataReplace", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roMetadataReplace",
+      parseMosXml("<mos><roMetadataReplace><roID>12</roID><roSlug>Late News</roSlug></roMetadataReplace></mos>")
+    );
+
+    expect(result.selectedRundownSlug).toBe("Late News");
+    expect(result.availableRundowns[0].roSlug).toBe("Late News");
+  });
+
+  it("clears the selected rundown when Octopus deletes it", () => {
+    const result = applyRundownEvent(state(), "roDelete", parseMosXml("<mos><roDelete><roID>12</roID></roDelete></mos>"));
+
+    expect(result.selectedRundownId).toBe("");
+    expect(result.rundownStories).toEqual([]);
+    expect(result.availableRundowns).toEqual([]);
+  });
+
+  it("inserts a new story before the target story", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roElementAction",
+      parseMosXml(
+        '<mos><roElementAction operation="INSERT"><roID>12</roID><element_target><storyID>b</storyID></element_target><element_source><story><storyID>x</storyID><storySlug>X</storySlug><storyNum>9</storyNum></story></element_source></roElementAction></mos>'
+      )
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "x", "b", "c"]);
+  });
+
+  it("replaces a story in place when its slug changes", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roElementAction",
+      parseMosXml(
+        '<mos><roElementAction operation="REPLACE"><roID>12</roID><element_target><storyID>b</storyID></element_target><element_source><story><storyID>b</storyID><storySlug>B UPDATED</storySlug><storyNum>2</storyNum></story></element_source></roElementAction></mos>'
+      )
+    );
+
+    expect(result.rundownStories.map((story) => story.storySlug)).toEqual(["A", "B UPDATED", "C"]);
+  });
+
+  it("moves a story before its target story", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roElementAction",
+      parseMosXml(
+        '<mos><roElementAction operation="MOVE"><roID>12</roID><element_target><storyID>a</storyID></element_target><element_source><storyID>c</storyID></element_source></roElementAction></mos>'
+      )
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["c", "a", "b"]);
+  });
+
+  it("deletes a story from the selected rundown", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roElementAction",
+      parseMosXml(
+        '<mos><roElementAction operation="DELETE"><roID>12</roID><element_source><storyID>b</storyID></element_source></roElementAction></mos>'
+      )
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "c"]);
+  });
+
+  it("ignores story events for unselected rundowns", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roElementAction",
+      parseMosXml(
+        '<mos><roElementAction operation="DELETE"><roID>99</roID><element_source><storyID>b</storyID></element_source></roElementAction></mos>'
+      )
+    );
+
+    expect(result.applied).toBe(false);
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "b", "c"]);
+  });
+});

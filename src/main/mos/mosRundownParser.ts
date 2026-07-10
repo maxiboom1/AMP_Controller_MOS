@@ -53,18 +53,8 @@ export function parseRundownStories(parsed: unknown): ParsedMosRundownStories {
     storySource === undefined || storySource === "" || storySource === null
       ? []
       : toArray(storySource).flatMap((entry) => {
-          const story = asRecord(entry);
-          if (!story) {
-            return [];
-          }
-          return [
-            {
-              storyID: stringify(story.storyID).trim(),
-              storySlug: stringify(story.storySlug).trim(),
-              storyNum: stringify(story.storyNum).trim(),
-              raw: story
-            }
-          ];
+          const story = normalizeRundownStory(entry);
+          return story ? [story] : [];
         });
 
   return {
@@ -76,20 +66,34 @@ export function parseRundownStories(parsed: unknown): ParsedMosRundownStories {
   };
 }
 
-function mosRoot(parsed: unknown): Record<string, unknown> | null {
+export function normalizeRundownStory(value: unknown): MosRundownStory | null {
+  const story = asRecord(value);
+  if (!story) {
+    return null;
+  }
+
+  return {
+    storyID: stringify(story.storyID).trim(),
+    storySlug: stringify(story.storySlug).trim(),
+    storyNum: stringify(story.storyNum).trim(),
+    raw: story
+  };
+}
+
+export function mosRoot(parsed: unknown): Record<string, unknown> | null {
   const root = asRecord(parsed);
   return asRecord(root?.mos);
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
+export function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
-function toArray(value: unknown): unknown[] {
+export function toArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [value];
 }
 
-function stringify(value: unknown): string {
+export function stringify(value: unknown): string {
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }

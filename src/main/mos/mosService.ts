@@ -1,6 +1,7 @@
 import type { AppSettings, MosDebugEntry, MosStatus } from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
 import { MosEndpoint } from "./mosEndpoint.js";
+import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownStories } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
 import { buildRoReq, buildRoReqAll } from "./mosXml.js";
@@ -243,6 +244,35 @@ export class MosService {
         roID: this.status.selectedRundownId,
         roSlug: this.status.selectedRundownSlug
       });
+      return;
+    }
+
+    const result = applyRundownEvent(
+      {
+        availableRundowns: this.status.availableRundowns,
+        selectedRundownId: this.status.selectedRundownId,
+        selectedRundownSlug: this.status.selectedRundownSlug,
+        rundownStories: this.status.rundownStories,
+        loadingRundownId: this.status.loadingRundownId
+      },
+      messageType,
+      parsed
+    );
+
+    if (result.error) {
+      this.status.lastRundownError = result.error;
+      void this.logger.write("WARN", `MOS ${messageType} could not update rundown state`, { error: result.error });
+      return;
+    }
+
+    if (result.applied) {
+      this.status.availableRundowns = result.availableRundowns;
+      this.status.selectedRundownId = result.selectedRundownId;
+      this.status.selectedRundownSlug = result.selectedRundownSlug;
+      this.status.rundownStories = result.rundownStories;
+      this.status.loadingRundownId = result.loadingRundownId;
+      this.status.lastRundownError = "";
+      void this.logger.write("INFO", `MOS ${messageType} updated rundown state`, { description: result.description });
     }
   }
 
