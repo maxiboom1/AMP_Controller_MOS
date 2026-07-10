@@ -10,6 +10,12 @@ const api: AppApi = {
   disconnectMos: () => ipcRenderer.invoke("app:disconnectMos"),
   requestMosRundowns: () => ipcRenderer.invoke("app:requestMosRundowns"),
   loadMosRundown: (roID: string) => ipcRenderer.invoke("app:loadMosRundown", roID),
+  selectNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
+  cueNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:cueNewsroomStory", storyID),
+  playNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:playNewsroomStory", storyID),
+  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", storyID, enabled),
+  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) =>
+    ipcRenderer.invoke("app:assignNewsroomStoryChannel", storyID, channel),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
   saveState: (state: PersistedState) => ipcRenderer.invoke("app:saveState", state),

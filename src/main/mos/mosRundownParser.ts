@@ -74,12 +74,14 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
 
   const metadataColumns = extractStoryColumns(story);
   const mosVtrChannel = metadataColumns.col17?.trim();
+  const mosClipName = metadataColumns.col18?.trim();
 
   return {
     storyID: stringify(story.storyID).trim(),
     storySlug: stringify(story.storySlug).trim(),
     storyNum: stringify(story.storyNum).trim(),
     ...(mosVtrChannel ? { mosVtrChannel } : {}),
+    ...(mosClipName ? { mosClipName } : {}),
     ...(Object.keys(metadataColumns).length > 0 ? { metadataColumns } : {}),
     raw: story
   };

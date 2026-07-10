@@ -1,5 +1,7 @@
+import { RotateCw } from "lucide-react";
 import type { ReactElement } from "react";
 import type { AppSnapshot } from "../../shared/types.js";
+import { classNames } from "../utils.js";
 
 export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): ReactElement {
   const title = snapshot.mos.selectedRundownSlug || snapshot.mos.selectedRundownId || "Select an Octopus rundown";
@@ -13,24 +15,59 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
         <table className="newsroom-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Story</th>
-              <th>VTR</th>
-              <th>Story ID</th>
+              <th>Item</th>
+              <th>Clip name</th>
+              <th>Loop</th>
+              <th>Cue/Play</th>
+              <th>Ch</th>
             </tr>
           </thead>
           <tbody>
-            {snapshot.mos.rundownStories.length === 0 ? (
+            {snapshot.newsroom.items.length === 0 ? (
               <tr className="newsroom-table-empty">
-                <td colSpan={4}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No stories loaded"}</td>
+                <td colSpan={5}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No stories loaded"}</td>
               </tr>
             ) : (
-              snapshot.mos.rundownStories.map((story, index) => (
-                <tr key={`${story.storyID || story.storySlug}-${index}`}>
-                  <td>{story.storyNum || String(index + 1)}</td>
-                  <td className="clip-cell">{story.storySlug || "(no story name)"}</td>
-                  <td>{story.mosVtrChannel || "-"}</td>
-                  <td>{story.storyID || "-"}</td>
+              snapshot.newsroom.items.map((item) => (
+                <tr
+                  key={item.storyID}
+                  data-item-id={item.storyID}
+                  className={classNames(snapshot.newsroom.selectedStoryId === item.storyID && "selected", !item.online && "offline")}
+                  onClick={() => void window.tria.selectNewsroomStory(item.storyID)}
+                >
+                  <td>{item.item || "-"}</td>
+                  <td className={classNames("clip-cell", item.online ? "online" : "offline")} title={item.storySlug || item.clipName}>
+                    {item.clipName || "-"}
+                  </td>
+                  <td>
+                    <span
+                      className={classNames("loop-indicator", item.loop && "active")}
+                      title={item.loop ? "Loop enabled" : "Loop disabled"}
+                    >
+                      <RotateCw size={14} />
+                    </span>
+                  </td>
+                  <td>
+                    {item.state === "idle" ? null : (
+                      <span className={classNames("state-pill", item.state)}>{item.state.toUpperCase()}</span>
+                    )}
+                  </td>
+                  <td>
+                    <span
+                      className={classNames("channel-chip", !item.channelSynced && "unsynced")}
+                      title={
+                        item.channelSynced
+                          ? item.assignedChannel
+                            ? `Channel ${item.assignedChannel}`
+                            : "No channel"
+                          : item.pendingMosVtrChannel
+                            ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingMosVtrChannel}`
+                            : `Using ${item.assignedChannel ?? "-"}, Octopus ${item.mosVtrChannel ?? "-"}`
+                      }
+                    >
+                      {item.assignedChannel ?? "-"}
+                    </span>
+                  </td>
                 </tr>
               ))
             )}

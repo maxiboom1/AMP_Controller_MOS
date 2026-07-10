@@ -5,7 +5,9 @@ import type {
   ChannelId,
   InventoryClip,
   InventoryFolder,
+  MosRundownStory,
   MosStatus,
+  NewsroomRundownItem,
   PersistedState,
   PlayerState,
   StatusMessage,
@@ -39,6 +41,15 @@ import { MosService } from "./mos/mosService.js";
 import { defaultPlayerState, withCommandedLoop, withReportedLoop, withUnknownLoop } from "./playerState.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
+
+interface NewsroomStoryRuntime {
+  loop: boolean;
+  assignedChannel: ChannelId | null;
+  manualOverride: boolean;
+  pendingMosVtrChannel: ChannelId | null;
+  lastMosVtrChannel: ChannelId | null;
+  state: PlayerState["state"];
+}
 
 export class AppController {
   private settings: AppSettings;
@@ -121,6 +132,8 @@ export class AppController {
     D: false
   };
   private reportedConnectionText = "";
+  private newsroomSelectedStoryId: string | null = null;
+  private newsroomRuntime = new Map<string, NewsroomStoryRuntime>();
 
   constructor(
     private storage: AppStorage,
@@ -209,7 +222,10 @@ export class AppController {
       this.setStatus("warn", message);
       this.broadcast();
     });
-    this.mos?.onStatus(() => this.broadcast());
+    this.mos?.onStatus(() => {
+      this.syncNewsroomFromMos();
+      this.broadcast();
+    });
     this.syncTallyListener();
   }
 
@@ -226,6 +242,7 @@ export class AppController {
       players: this.players,
       tally: this.tallyRuntime,
       mos: this.mos?.snapshot() ?? this.emptyMosStatus(),
+      newsroom: this.newsroomSnapshot(),
       status: this.status
     };
   }
@@ -323,6 +340,120 @@ export class AppController {
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
     const sent = safeRoID ? (this.mos?.loadRundown(safeRoID) ?? false) : false;
     this.setStatus(sent ? "info" : "warn", sent ? `MOS roReq sent: ${safeRoID}` : "MOS roReq failed");
+    return this.snapshotAndBroadcast();
+  }
+
+  selectNewsroomStory(storyID: unknown): AppSnapshot {
+    const safeStoryID = this.safeStoryID(storyID);
+    this.syncNewsroomFromMos();
+    if (safeStoryID && this.findNewsroomStory(safeStoryID)) {
+      this.newsroomSelectedStoryId = safeStoryID;
+    }
+    return this.snapshotAndBroadcast();
+  }
+
+  cueNewsroomStory(storyID: unknown): AppSnapshot {
+    const safeStoryID = this.safeStoryID(storyID);
+    this.syncNewsroomFromMos();
+    const story = this.findNewsroomStory(safeStoryID);
+    const item = story ? this.newsroomItemForStory(story) : null;
+    const inhibited = this.getNewsroomInhibitReason(item);
+    if (inhibited) {
+      this.setStatus("warn", inhibited);
+      return this.snapshotAndBroadcast();
+    }
+    if (!item || !item.assignedChannel) {
+      return this.snapshotAndBroadcast();
+    }
+
+    const channel = item.assignedChannel;
+    const command = buildAmpStringCommand(item.commandId, AMP.LOAD_CLIP);
+    if (this.amp.send(channel, command, `cue ${item.commandId}`)) {
+      this.setNewsroomStoryState(item.storyID, "cued");
+      this.players[channel] = withCommandedLoop(
+        {
+          ...this.players[channel],
+          currentClip: item.clipName,
+          loadedPath: item.commandId,
+          state: "cued"
+        },
+        item.loop
+      );
+      this.syncPlaylistChannelState(channel, "cued");
+      this.queuePostCueState(channel, item.loop);
+      this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
+    }
+
+    return this.snapshotAndBroadcast();
+  }
+
+  playNewsroomStory(storyID: unknown): AppSnapshot {
+    const safeStoryID = this.safeStoryID(storyID);
+    this.syncNewsroomFromMos();
+    const story = this.findNewsroomStory(safeStoryID);
+    const item = story ? this.newsroomItemForStory(story) : null;
+    const inhibited = this.getNewsroomInhibitReason(item);
+    if (inhibited) {
+      this.setStatus("warn", inhibited);
+      return this.snapshotAndBroadcast();
+    }
+    if (!item || !item.assignedChannel) {
+      return this.snapshotAndBroadcast();
+    }
+
+    const channel = item.assignedChannel;
+    if (item.state === "idle") {
+      this.cueNewsroomStory(safeStoryID);
+    }
+
+    if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
+      this.setNewsroomStoryState(item.storyID, "playing");
+      this.players[channel] = {
+        ...this.players[channel],
+        currentClip: item.clipName,
+        loadedPath: item.commandId,
+        state: "playing"
+      };
+      this.syncPlaylistChannelState(channel, "playing");
+      this.requestDuration(channel, item.commandId);
+      this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
+    }
+
+    return this.snapshotAndBroadcast();
+  }
+
+  setNewsroomStoryLoop(storyID: unknown, enabled: unknown): AppSnapshot {
+    const safeStoryID = this.safeStoryID(storyID);
+    this.syncNewsroomFromMos();
+    const runtime = this.runtimeForStoryID(safeStoryID);
+    if (runtime) {
+      runtime.loop = enabled === true;
+    }
+    const story = this.findNewsroomStory(safeStoryID);
+    const label = story?.mosClipName || story?.storySlug || safeStoryID;
+    this.setStatus("info", enabled === true ? `Loop enabled for ${label}` : `Loop disabled for ${label}`);
+    return this.snapshotAndBroadcast();
+  }
+
+  assignNewsroomStoryChannel(storyID: unknown, channelValue: unknown): AppSnapshot {
+    const safeStoryID = this.safeStoryID(storyID);
+    const channel = this.requireChannel(channelValue, "Newsroom channel assignment");
+    if (!channel) {
+      return this.snapshotAndBroadcast();
+    }
+
+    this.syncNewsroomFromMos();
+    const runtime = this.runtimeForStoryID(safeStoryID);
+    const story = this.findNewsroomStory(safeStoryID);
+    if (runtime && story) {
+      runtime.assignedChannel = runtime.assignedChannel === channel ? null : channel;
+      runtime.manualOverride = true;
+      if (runtime.state === "idle") {
+        runtime.pendingMosVtrChannel = null;
+      }
+      this.newsroomSelectedStoryId = safeStoryID;
+      this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} assigned to ${runtime.assignedChannel ?? "-"}`);
+    }
     return this.snapshotAndBroadcast();
   }
 
@@ -452,6 +583,7 @@ export class AppController {
         },
         item.loop
       );
+      this.syncNewsroomChannelState(channel, "cued");
       this.queuePostCueState(channel, item.loop);
       this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
     }
@@ -487,6 +619,7 @@ export class AppController {
         loadedPath: this.commandIdForItem(item),
         state: "playing"
       };
+      this.syncNewsroomChannelState(channel, "playing");
       this.requestDuration(channel, this.commandIdForItem(item));
       this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
     }
@@ -553,6 +686,7 @@ export class AppController {
         ...this.state,
         playlist: this.state.playlist.map((item) => (item.assignedChannel === channel ? { ...item, state: "idle" } : item))
       });
+      this.syncNewsroomChannelState(channel, "idle");
       this.setStatus("info", `Ejected ${channel}`);
     }
     return this.snapshotAndBroadcast();
@@ -637,6 +771,172 @@ export class AppController {
       loadingRundownId: "",
       lastRundownError: ""
     };
+  }
+
+  private newsroomSnapshot(): AppSnapshot["newsroom"] {
+    this.syncNewsroomFromMos();
+    const items = this.newsroomStories().flatMap((story) => {
+      const item = this.newsroomItemForStory(story);
+      return item ? [item] : [];
+    });
+    const selectedStoryId =
+      this.newsroomSelectedStoryId && items.some((item) => item.storyID === this.newsroomSelectedStoryId)
+        ? this.newsroomSelectedStoryId
+        : null;
+
+    return {
+      selectedStoryId,
+      items
+    };
+  }
+
+  private syncNewsroomFromMos(): void {
+    const stories = this.newsroomStories();
+    const storyIDs = new Set(stories.flatMap((story) => (story.storyID ? [story.storyID] : [])));
+
+    for (const storyID of [...this.newsroomRuntime.keys()]) {
+      if (!storyIDs.has(storyID)) {
+        this.newsroomRuntime.delete(storyID);
+      }
+    }
+
+    if (this.newsroomSelectedStoryId && !storyIDs.has(this.newsroomSelectedStoryId)) {
+      this.newsroomSelectedStoryId = null;
+    }
+
+    for (const story of stories) {
+      if (!story.storyID) {
+        continue;
+      }
+
+      const mosChannel = this.normalizeMosChannel(story.mosVtrChannel);
+      const runtime = this.runtimeForStory(story);
+      if (!runtime) {
+        continue;
+      }
+
+      const mosChanged = runtime.lastMosVtrChannel !== mosChannel;
+      if (runtime.pendingMosVtrChannel && runtime.state === "idle") {
+        runtime.assignedChannel = runtime.pendingMosVtrChannel;
+        runtime.pendingMosVtrChannel = null;
+        runtime.manualOverride = false;
+      }
+
+      if (!mosChanged) {
+        continue;
+      }
+
+      runtime.lastMosVtrChannel = mosChannel;
+      if (!mosChannel) {
+        runtime.pendingMosVtrChannel = null;
+        continue;
+      }
+
+      if (runtime.state === "idle") {
+        runtime.assignedChannel = mosChannel;
+        runtime.pendingMosVtrChannel = null;
+        runtime.manualOverride = false;
+      } else if (runtime.assignedChannel !== mosChannel) {
+        runtime.pendingMosVtrChannel = mosChannel;
+      } else {
+        runtime.pendingMosVtrChannel = null;
+      }
+    }
+  }
+
+  private newsroomStories(): MosRundownStory[] {
+    return this.mos?.snapshot().rundownStories ?? [];
+  }
+
+  private newsroomItemForStory(story: MosRundownStory): NewsroomRundownItem | null {
+    if (!story.storyID) {
+      return null;
+    }
+
+    const runtime = this.runtimeForStory(story);
+    if (!runtime) {
+      return null;
+    }
+
+    const clipName = story.mosClipName ?? "";
+    const clip = this.findInventoryClipForNewsroom(clipName);
+    const online = Boolean(clip?.online);
+    const commandId = normalizeClipCommandId(clip?.commandId ?? clipName);
+    const mosVtrChannel = this.normalizeMosChannel(story.mosVtrChannel);
+    const pendingMosVtrChannel = runtime.pendingMosVtrChannel ?? undefined;
+    const channelSynced = Boolean(
+      !pendingMosVtrChannel && (!mosVtrChannel || (runtime.assignedChannel === mosVtrChannel && !runtime.manualOverride))
+    );
+
+    return {
+      storyID: story.storyID,
+      storySlug: story.storySlug,
+      item: story.storyNum,
+      clipName,
+      commandId,
+      online,
+      loop: runtime.loop,
+      assignedChannel: runtime.assignedChannel,
+      mosVtrChannel,
+      ...(pendingMosVtrChannel ? { pendingMosVtrChannel } : {}),
+      channelSynced,
+      state: runtime.state
+    };
+  }
+
+  private runtimeForStory(story: MosRundownStory): NewsroomStoryRuntime | null {
+    if (!story.storyID) {
+      return null;
+    }
+    const existing = this.newsroomRuntime.get(story.storyID);
+    if (existing) {
+      return existing;
+    }
+
+    const mosChannel = this.normalizeMosChannel(story.mosVtrChannel);
+    const runtime: NewsroomStoryRuntime = {
+      loop: false,
+      assignedChannel: mosChannel,
+      manualOverride: false,
+      pendingMosVtrChannel: null,
+      lastMosVtrChannel: mosChannel,
+      state: "idle"
+    };
+    this.newsroomRuntime.set(story.storyID, runtime);
+    return runtime;
+  }
+
+  private runtimeForStoryID(storyID: string): NewsroomStoryRuntime | null {
+    const story = this.findNewsroomStory(storyID);
+    return story ? this.runtimeForStory(story) : null;
+  }
+
+  private findNewsroomStory(storyID: string): MosRundownStory | null {
+    return this.newsroomStories().find((story) => story.storyID === storyID) ?? null;
+  }
+
+  private findInventoryClipForNewsroom(clipName: string): InventoryClip | null {
+    const commandId = normalizeClipCommandId(clipName);
+    if (!commandId) {
+      return null;
+    }
+    return (
+      this.inventory.clips.find(
+        (clip) =>
+          commandIdsMatch(clip.commandId, commandId) ||
+          commandIdsMatch(clip.fullPath, commandId) ||
+          commandIdsMatch(`${clip.folder}/${clip.name}`, commandId)
+      ) ?? null
+    );
+  }
+
+  private normalizeMosChannel(value: string | undefined): ChannelId | null {
+    const channel = value?.trim().toUpperCase();
+    return isChannelId(channel) ? channel : null;
+  }
+
+  private safeStoryID(value: unknown): string {
+    return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
   }
 
   private requireChannel(value: unknown, action: string): ChannelId | null {
@@ -1021,6 +1321,54 @@ export class AppController {
         return { ...item, state };
       })
     });
+    this.syncNewsroomChannelState(channel, state);
+  }
+
+  private syncNewsroomChannelState(channel: ChannelId, state: PlayerState["state"]): void {
+    const loadedPath = this.players[channel].loadedPath;
+    for (const story of this.newsroomStories()) {
+      const runtime = this.runtimeForStory(story);
+      if (!runtime || runtime.assignedChannel !== channel) {
+        continue;
+      }
+
+      const commandId = normalizeClipCommandId(
+        this.findInventoryClipForNewsroom(story.mosClipName ?? "")?.commandId ?? story.mosClipName ?? ""
+      );
+      if (!loadedPath || !commandId || !commandIdsMatch(commandId, loadedPath)) {
+        runtime.state = "idle";
+        if (runtime.pendingMosVtrChannel) {
+          runtime.assignedChannel = runtime.pendingMosVtrChannel;
+          runtime.pendingMosVtrChannel = null;
+          runtime.manualOverride = false;
+        }
+        continue;
+      }
+
+      runtime.state = state;
+    }
+  }
+
+  private setNewsroomStoryState(storyID: string, state: PlayerState["state"]): void {
+    const target = this.runtimeForStoryID(storyID);
+    if (!target) {
+      return;
+    }
+
+    target.state = state;
+    if (state !== "idle" && target.assignedChannel) {
+      for (const [otherStoryID, runtime] of this.newsroomRuntime) {
+        if (otherStoryID !== storyID && runtime.assignedChannel === target.assignedChannel && runtime.state !== "idle") {
+          runtime.state = "idle";
+        }
+      }
+    }
+
+    if (state === "idle" && target.pendingMosVtrChannel) {
+      target.assignedChannel = target.pendingMosVtrChannel;
+      target.pendingMosVtrChannel = null;
+      target.manualOverride = false;
+    }
   }
 
   private requestDuration(channel: ChannelId, commandId: string): void {
@@ -1251,6 +1599,25 @@ export class AppController {
   private getInhibitReason(item: (typeof this.state.playlist)[number] | undefined): string | null {
     if (!item) {
       return "No clip selected";
+    }
+    if (!item.online) {
+      return `Cue/play inhibited: ${item.clipName} is offline`;
+    }
+    if (!item.assignedChannel) {
+      return `Cue/play inhibited: ${item.clipName} has no channel assignment`;
+    }
+    if (!this.amp.isConnected(item.assignedChannel)) {
+      return `Cue/play inhibited: channel ${item.assignedChannel} is not connected`;
+    }
+    return null;
+  }
+
+  private getNewsroomInhibitReason(item: NewsroomRundownItem | null): string | null {
+    if (!item) {
+      return "No newsroom story selected";
+    }
+    if (!item.clipName.trim()) {
+      return "Cue/play inhibited: Octopus VTR ID is empty";
     }
     if (!item.online) {
       return `Cue/play inhibited: ${item.clipName} is offline`;

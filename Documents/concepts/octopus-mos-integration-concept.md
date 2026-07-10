@@ -23,9 +23,10 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 5. The app caches the Octopus rundown state separately from the manual playlist.
 6. The Newsroom rundown view is read-only for ordering and reflects Octopus updates.
 7. The app normalizes Octopus story metadata columns; `cols.col17` is the current VTR channel mapper.
-8. Later milestones filter the rundown to rows with a clip-name field, compare that clip name with TRIA inventory, and mark rows red/green.
-9. Later milestones use the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
-10. Later milestones send clip readiness/status feedback back to Octopus.
+8. The app uses `cols.col18` as the story clip name, compares that clip name with TRIA inventory, and marks rows red/green.
+9. The app uses the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
+10. Operators can override Newsroom loop/channel state in session while Octopus remains the source of truth for ordering and story lifecycle.
+11. Later milestones send clip readiness/status feedback back to Octopus.
 
 ## Expected Octopus Data
 
@@ -42,7 +43,7 @@ Known fields from current parsing and reference material:
   - optional `item[]`
   - optional `mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols`
 
-Live Octopus logs confirm `cols.col17` as the story VTR channel mapper (`A`, `B`, `C`, `D`). The clip-name column still needs to be confirmed from live MOS logs before TRIA inventory matching is enabled.
+Live Octopus logs confirm `cols.col17` as the story VTR channel mapper (`A`, `B`, `C`, `D`). Production configuration uses `cols.col18` as the VTR ID / clip-name field; this value is compared with TRIA inventory without requiring a file extension.
 
 ## Event Handling Targets
 
@@ -110,8 +111,8 @@ The preferred path should be validated against Octopus behavior before implement
 ### 3. VTR Field Discovery
 
 - Inspect raw story payloads.
-- Identify VTR_ID column key.
-- Identify ABCD column key.
+- Identify VTR_ID column key: `cols.col18`.
+- Identify ABCD column key: `cols.col17`.
 - Normalize Octopus story fields into a stable internal shape.
 
 ### 4. TRIA Comparison

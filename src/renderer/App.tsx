@@ -11,7 +11,7 @@ import { PlayerPanel } from "./components/PlayerPanel.js";
 import { RundownTable } from "./components/RundownTable.js";
 import { SettingsDialog } from "./components/SettingsDialog.js";
 import { SplashOverlay } from "./components/SplashOverlay.js";
-import { usePlaylistShortcuts, useSelectedItemAutoScroll } from "./hooks/usePlaylistShortcuts.js";
+import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll } from "./hooks/usePlaylistShortcuts.js";
 import { useSmoothedTimecodes } from "./hooks/useSmoothedTimecodes.js";
 import { classNames } from "./utils.js";
 
@@ -126,7 +126,8 @@ export function App(): ReactElement {
   }, []);
 
   usePlaylistShortcuts(snapshot, saveState, updatePlaylist, appMode === "manual");
-  useSelectedItemAutoScroll(appMode === "manual" ? snapshot?.state.selectedItemId : null);
+  useNewsroomShortcuts(snapshot, appMode === "newsroom");
+  useSelectedItemAutoScroll(appMode === "manual" ? snapshot?.state.selectedItemId : snapshot?.newsroom.selectedStoryId);
 
   if (!snapshot || !draftSettings || !appMode) {
     return (

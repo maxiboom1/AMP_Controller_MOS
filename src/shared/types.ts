@@ -149,8 +149,29 @@ export interface MosRundownStory {
   storySlug: string;
   storyNum: string;
   mosVtrChannel?: string;
+  mosClipName?: string;
   metadataColumns?: Record<string, string>;
   raw: unknown;
+}
+
+export interface NewsroomRundownItem {
+  storyID: string;
+  storySlug: string;
+  item: string;
+  clipName: string;
+  commandId: string;
+  online: boolean;
+  loop: boolean;
+  assignedChannel: ChannelId | null;
+  mosVtrChannel: ChannelId | null;
+  pendingMosVtrChannel?: ChannelId;
+  channelSynced: boolean;
+  state: CuePlayState;
+}
+
+export interface NewsroomRuntimeSnapshot {
+  selectedStoryId: string | null;
+  items: NewsroomRundownItem[];
 }
 
 export interface MosStatus {
@@ -183,6 +204,7 @@ export interface AppSnapshot {
   players: Record<ChannelId, PlayerState>;
   tally: TallyRuntimeState;
   mos: MosStatus;
+  newsroom: NewsroomRuntimeSnapshot;
   status: StatusMessage;
 }
 
@@ -210,6 +232,11 @@ export interface AppApi {
   disconnectMos: () => Promise<AppSnapshot>;
   requestMosRundowns: () => Promise<AppSnapshot>;
   loadMosRundown: (roID: string) => Promise<AppSnapshot>;
+  selectNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
+  cueNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
+  playNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
+  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => Promise<AppSnapshot>;
+  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) => Promise<AppSnapshot>;
   refreshInventory: () => Promise<AppSnapshot>;
   setInventoryFolder: (folder: string) => Promise<AppSnapshot>;
   saveState: (state: PersistedState) => Promise<AppSnapshot>;
