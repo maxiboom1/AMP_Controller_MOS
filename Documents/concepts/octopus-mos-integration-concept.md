@@ -1,0 +1,134 @@
+# Octopus MOS Integration Concept
+
+## Goal
+
+Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so operators can work from Octopus-published rundowns while keeping the existing manual rundown workflow intact.
+
+## Default MOS Settings
+
+- Local host: `192.168.10.162`
+- Octopus IP: `192.168.10.13`
+- MOS ID: `ABSMOS`
+- NCS ID: `OCTOPUS`
+- Lower/media port: `10640`
+- Upper/rundown port: `10641`
+- Encoding/framing: UTF-8 XML messages framed by `</mos>`
+
+## Target Workflow
+
+1. Octopus publishes monitored rundowns through MOS.
+2. The app connects to Octopus and requests available rundowns with `roReqAll`.
+3. Octopus responds with `roListAll`; the app displays available rundowns in Newsroom mode.
+4. The operator selects a rundown; the app requests it with `roReq`.
+5. The app caches the Octopus rundown state separately from the manual playlist.
+6. The Newsroom rundown view is read-only for ordering and reflects Octopus updates.
+7. Later milestones filter the rundown to rows with a VTR_ID field, compare VTR_ID with TRIA inventory, and mark rows red/green.
+8. Later milestones use the ABCD Octopus column to auto-assign rows to TRIA channels A/B/C/D.
+9. Later milestones send clip readiness/status feedback back to Octopus.
+
+## Expected Octopus Data
+
+Known fields from current parsing and reference material:
+
+- `roListAll.ro[]`
+  - `roID`
+  - `roSlug`
+  - optional timing or metadata fields
+- `roList.story[]`
+  - `storyID`
+  - `storySlug`
+  - `storyNum`
+  - optional `item[]`
+  - optional `mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols`
+
+The real Octopus column keys for VTR_ID and ABCD must be confirmed from live MOS logs. Reference examples show custom story fields under keys such as `cols.col90`, but production field names can differ.
+
+## Event Handling Targets
+
+The app should ACK and safely log every MOS rundown message before applying state changes.
+
+Events to support:
+
+- `roCreate`
+- `roDelete`
+- `roMetadataReplace`
+- `roReadyToAir`
+- `roStorySend`
+- `roElementAction`
+
+Known `roElementAction` operations:
+
+- `INSERT`
+- `REPLACE`
+- `MOVE`
+- `DELETE`
+- `SWAP`
+
+Unknown messages should use a safe fallback:
+
+1. Parse and log raw XML plus parsed payload.
+2. Find `roID` if present.
+3. Send `roAck` when required.
+4. Preserve the payload for later protocol analysis.
+
+## Status Feedback Research
+
+Possible paths for Octopus readiness feedback:
+
+- `roElementStat` with element status such as READY, UNKNOWN, PLAY, or STOP.
+- `mosItemReplace` with `objAir READY`.
+- Octopus device options including `allowMosItemReplace`, `defaultObjAir`, and story clip-ready display behavior.
+
+The preferred path should be validated against Octopus behavior before implementing production feedback.
+
+## Milestones
+
+### 1. MOS Infrastructure
+
+- Isolated MOS modules under `src/main/mos`.
+- Socket listeners and outbound clients.
+- XML framing and parsing.
+- Heartbeat response.
+- `reqMachInfo` response.
+- ACK any incoming rundown message containing `roID`.
+- Advanced MOS console for raw RX/TX inspection.
+
+### 2. Newsroom Discovery
+
+- Header switch between Manual and Newsroom modes.
+- `roReqAll` on MOS connection.
+- Display `roListAll` rundowns.
+- Load selected rundown with `roReq`.
+- Render story names from `roList.story[]`.
+
+### 3. VTR Field Discovery
+
+- Inspect raw story payloads.
+- Identify VTR_ID column key.
+- Identify ABCD column key.
+- Normalize Octopus story fields into a stable internal shape.
+
+### 4. TRIA Comparison
+
+- Compare VTR_ID values against current TRIA inventory.
+- Mark available clips green and missing clips red.
+- Keep Newsroom ordering read-only.
+
+### 5. Channel Assignment
+
+- Map ABCD field values to TRIA channels A/B/C/D.
+- Prevent unsafe auto-assignment when a clip is missing.
+
+### 6. Octopus Feedback
+
+- Confirm the best MOS feedback command.
+- Send ready/missing/playback status back to Octopus.
+- Validate the visible Octopus newsroom result.
+
+## Design Constraints
+
+- Keep MOS code isolated from existing AMP/TRIA playback logic.
+- Keep modules small and named by responsibility.
+- Renderer code must use preload IPC; it must not open sockets directly.
+- Preserve manual rundown behavior.
+- Keep all raw protocol logging bounded in memory.

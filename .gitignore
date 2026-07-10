@@ -3,9 +3,7 @@ dist/
 release/
 release-*/
 .tools/
-Reference/
 updated_version/
-concepts/
 *.rar
 *.zip
 *.7z
@@ -13,3 +11,8 @@ concepts/
 coverage/
 .DS_Store
 Thumbs.db
+
+!Documents/
+!Documents/**
+!Documents/**/.vscode/
+!Documents/**/.vscode/**
