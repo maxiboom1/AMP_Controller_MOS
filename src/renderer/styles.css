@@ -1189,19 +1189,56 @@ button {
   gap: 6px;
 }
 
-.debug-floating-close {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #555555;
-  border-radius: 50%;
-  background: #25252a;
-  color: #ffffff;
+.debug-filter-group {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 38px);
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #181818;
+}
+
+.debug-filter-group button {
+  height: 28px;
+  border: 0;
+  border-right: 1px solid #3a3a3a;
+  background: transparent;
+  color: #a5a2a2;
   cursor: pointer;
+  font-size: 11px;
+}
+
+.debug-filter-group button:last-child {
+  border-right: 0;
+}
+
+.debug-filter-group button:hover {
+  color: #ffffff;
+}
+
+.debug-filter-group button.selected {
+  background: #1d3a37;
+  color: #ffffff;
+}
+
+.debug-filter-check {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: #25252a;
+  color: #d5d5d5;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.debug-filter-check input {
+  width: 14px;
+  height: 14px;
+  accent-color: #257954;
 }
 
 .debug-console {

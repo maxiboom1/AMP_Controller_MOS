@@ -6,6 +6,7 @@ import type { AppSettings, ChannelId, MosSettings, MosStatus, TallyRuntimeState 
 import { classNames } from "../utils.js";
 
 type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging";
+type MosDebugDirectionFilter = "all" | "rx" | "tx";
 
 const tabs: Array<[SettingsTab, string]> = [
   ["server", "Server"],
@@ -36,6 +37,8 @@ export function SettingsDialog({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [tallyAdvancedOpen, setTallyAdvancedOpen] = useState(false);
   const [mosDebugOpen, setMosDebugOpen] = useState(false);
+  const [mosDebugDirection, setMosDebugDirection] = useState<MosDebugDirectionFilter>("all");
+  const [mosDebugHideHeartbeats, setMosDebugHideHeartbeats] = useState(true);
   const shortcutEntries: Array<[keyof AppSettings["shortcuts"], string]> = [
     ["cue", "Cue"],
     ["play", "Play"],
@@ -69,6 +72,15 @@ export function SettingsDialog({
     ["Rundown in", mosStatus.rundownListener],
     ["Rundown out", mosStatus.rundownClient]
   ] as const;
+  const filteredMosDebugLog = mosStatus.debugLog.filter((entry) => {
+    if (mosDebugHideHeartbeats && entry.messageType === "heartbeat") {
+      return false;
+    }
+    if (mosDebugDirection === "all") {
+      return true;
+    }
+    return entry.direction.toLowerCase() === mosDebugDirection;
+  });
 
   useEffect(() => {
     if (!mosDebugOpen) {
@@ -411,6 +423,25 @@ export function SettingsDialog({
               <div className="debug-modal-head">
                 <h3>MOS Console</h3>
                 <div className="debug-actions">
+                  <div className="debug-filter-group" aria-label="MOS direction filter">
+                    {(["all", "rx", "tx"] as const).map((direction) => (
+                      <button
+                        key={direction}
+                        className={classNames(mosDebugDirection === direction && "selected")}
+                        onClick={() => setMosDebugDirection(direction)}
+                      >
+                        {direction.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="debug-filter-check">
+                    <input
+                      type="checkbox"
+                      checked={mosDebugHideHeartbeats}
+                      onChange={(event) => setMosDebugHideHeartbeats(event.target.checked)}
+                    />
+                    Hide heartbeats
+                  </label>
                   <button className="text-button" onClick={() => void window.tria.requestMosRundowns()}>
                     Request roListAll
                   </button>
@@ -419,14 +450,11 @@ export function SettingsDialog({
                   </button>
                 </div>
               </div>
-              <button className="debug-floating-close" title="Close" onClick={() => setMosDebugOpen(false)}>
-                <X size={18} />
-              </button>
               <div className="debug-console">
-                {mosStatus.debugLog.length === 0 ? (
+                {filteredMosDebugLog.length === 0 ? (
                   <div className="debug-empty">No MOS traffic captured</div>
                 ) : (
-                  mosStatus.debugLog
+                  filteredMosDebugLog
                     .slice()
                     .reverse()
                     .map((entry) => (
