@@ -68,4 +68,39 @@ describe("MOS rundown parser", () => {
 
     expect(result.stories.map((story) => story.storySlug)).toEqual(["A", "B"]);
   });
+
+  it("extracts Octopus story metadata columns", () => {
+    const result = parseRundownStories(
+      parseMosXml(`
+        <mos>
+          <roList>
+            <roID>12</roID>
+            <roSlug>Evening</roSlug>
+            <story>
+              <storyID>abc</storyID>
+              <storySlug>WELCOME</storySlug>
+              <mosExternalMetadata>
+                <mosPayload>
+                  <octext_payloadStoryExtra>
+                    <cols>
+                      <col17 name="VTR">A</col17>
+                      <col90>VTR</col90>
+                    </cols>
+                  </octext_payloadStoryExtra>
+                </mosPayload>
+              </mosExternalMetadata>
+            </story>
+          </roList>
+        </mos>
+      `)
+    );
+
+    expect(result.stories[0]).toMatchObject({
+      mosVtrChannel: "A",
+      metadataColumns: {
+        col17: "A",
+        col90: "VTR"
+      }
+    });
+  });
 });

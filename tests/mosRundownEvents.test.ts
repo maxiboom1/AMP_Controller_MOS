@@ -99,4 +99,89 @@ describe("MOS rundown event updates", () => {
     expect(result.applied).toBe(false);
     expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "b", "c"]);
   });
+
+  it("replaces a story from Octopus roStoryReplace", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roStoryReplace",
+      parseMosXml(`
+        <mos>
+          <roStoryReplace>
+            <roID>12</roID>
+            <storyID>b</storyID>
+            <story>
+              <storyID>b</storyID>
+              <storySlug>333</storySlug>
+              <storyNum></storyNum>
+              <mosExternalMetadata>
+                <mosPayload>
+                  <octext_payloadStoryExtra>
+                    <cols>
+                      <col17 name="VTR">A</col17>
+                    </cols>
+                  </octext_payloadStoryExtra>
+                </mosPayload>
+              </mosExternalMetadata>
+            </story>
+          </roStoryReplace>
+        </mos>
+      `)
+    );
+
+    expect(result.rundownStories.map((story) => story.storySlug)).toEqual(["A", "333", "C"]);
+    expect(result.rundownStories[1]).toMatchObject({ mosVtrChannel: "A", metadataColumns: { col17: "A" } });
+  });
+
+  it("moves a story from Octopus roStoryMove repeated storyID values", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roStoryMove",
+      parseMosXml("<mos><roStoryMove><roID>12</roID><storyID>c</storyID><storyID>a</storyID></roStoryMove></mos>")
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["c", "a", "b"]);
+  });
+
+  it("inserts a story from Octopus roStoryInsert before the target story", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roStoryInsert",
+      parseMosXml(`
+        <mos>
+          <roStoryInsert>
+            <roID>12</roID>
+            <storyID>b</storyID>
+            <story>
+              <storyID>x</storyID>
+              <storySlug>bbb</storySlug>
+              <storyNum></storyNum>
+              <mosExternalMetadata>
+                <mosPayload>
+                  <octext_payloadStoryExtra>
+                    <cols>
+                      <col17 name="VTR">B</col17>
+                      <col90>VTR</col90>
+                    </cols>
+                  </octext_payloadStoryExtra>
+                </mosPayload>
+              </mosExternalMetadata>
+            </story>
+          </roStoryInsert>
+        </mos>
+      `)
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "x", "b", "c"]);
+    expect(result.rundownStories[1]).toMatchObject({ storySlug: "bbb", mosVtrChannel: "B" });
+  });
+
+  it("deletes a story from Octopus roStoryDelete", () => {
+    const result = applyRundownEvent(
+      state(),
+      "roStoryDelete",
+      parseMosXml("<mos><roStoryDelete><roID>12</roID><storyID>b</storyID></roStoryDelete></mos>")
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "c"]);
+  });
 });

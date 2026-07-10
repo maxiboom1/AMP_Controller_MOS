@@ -72,12 +72,43 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
     return null;
   }
 
+  const metadataColumns = extractStoryColumns(story);
+  const mosVtrChannel = metadataColumns.col17?.trim();
+
   return {
     storyID: stringify(story.storyID).trim(),
     storySlug: stringify(story.storySlug).trim(),
     storyNum: stringify(story.storyNum).trim(),
+    ...(mosVtrChannel ? { mosVtrChannel } : {}),
+    ...(Object.keys(metadataColumns).length > 0 ? { metadataColumns } : {}),
     raw: story
   };
+}
+
+export function extractStoryColumns(story: Record<string, unknown>): Record<string, string> {
+  const columns: Record<string, string> = {};
+
+  for (const metadataEntry of toArray(story.mosExternalMetadata)) {
+    const metadata = asRecord(metadataEntry);
+    const payload = asRecord(metadata?.mosPayload);
+    const extra = asRecord(payload?.octext_payloadStoryExtra);
+    const cols = asRecord(extra?.cols);
+    if (!cols) {
+      continue;
+    }
+
+    for (const [key, value] of Object.entries(cols)) {
+      if (!key.startsWith("col")) {
+        continue;
+      }
+      const text = stringifyColumnValue(value).trim();
+      if (text) {
+        columns[key] = text;
+      }
+    }
+  }
+
+  return columns;
 }
 
 export function mosRoot(parsed: unknown): Record<string, unknown> | null {
@@ -98,4 +129,30 @@ export function stringify(value: unknown): string {
     return String(value);
   }
   return "";
+}
+
+function stringifyColumnValue(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.map((entry) => stringifyColumnValue(entry).trim()).find(Boolean) ?? "";
+  }
+
+  const direct = stringify(value);
+  if (direct) {
+    return direct;
+  }
+
+  const record = asRecord(value);
+  if (!record) {
+    return "";
+  }
+
+  for (const key of ["#text", "__text", "_text", "text"]) {
+    const text = stringify(record[key]);
+    if (text) {
+      return text;
+    }
+  }
+
+  const firstTextValue = Object.entries(record).find(([key, entry]) => !key.startsWith("@_") && stringify(entry).trim());
+  return stringify(firstTextValue?.[1]);
 }

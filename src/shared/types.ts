@@ -148,6 +148,8 @@ export interface MosRundownStory {
   storyID: string;
   storySlug: string;
   storyNum: string;
+  mosVtrChannel?: string;
+  metadataColumns?: Record<string, string>;
   raw: unknown;
 }
 

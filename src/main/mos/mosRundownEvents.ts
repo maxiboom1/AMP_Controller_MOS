@@ -46,6 +46,26 @@ export function applyRundownEvent(
     return applyStorySend(next, mos.roStorySend);
   }
 
+  if (messageType === "roStoryReplace") {
+    return applyStoryReplace(next, mos.roStoryReplace);
+  }
+
+  if (messageType === "roStoryInsert") {
+    return applyStoryInsert(next, mos.roStoryInsert);
+  }
+
+  if (messageType === "roStoryMove") {
+    return applyStoryMove(next, mos.roStoryMove);
+  }
+
+  if (messageType === "roStoryDelete") {
+    return applyStoryDelete(next, mos.roStoryDelete);
+  }
+
+  if (messageType === "roStoryAppend") {
+    return applyStoryAppend(next, mos.roStoryAppend);
+  }
+
   if (messageType === "roElementAction") {
     return applyElementAction(next, mos.roElementAction);
   }
@@ -125,6 +145,63 @@ function applyStorySend(state: MosRundownEventState, payload: unknown): MosRundo
   return replaceOrAppendStory(state, story, "Story sent");
 }
 
+function applyStoryReplace(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+  const record = asRecord(payload);
+  const roID = stringify(record?.roID).trim();
+  if (!isSelectedRundown(state, roID)) {
+    return unchanged(state);
+  }
+
+  const story = normalizeRundownStory(record?.story);
+  if (!story) {
+    return withError(state, "roStoryReplace received without story");
+  }
+
+  return replaceStoryById(state, storyIDs(record)[0] || story.storyID, story, "Story replaced");
+}
+
+function applyStoryInsert(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+  const record = asRecord(payload);
+  const roID = stringify(record?.roID).trim();
+  if (!isSelectedRundown(state, roID)) {
+    return unchanged(state);
+  }
+
+  return insertStory(state, normalizeRundownStory(record?.story), storyIDs(record)[0], "roStoryInsert");
+}
+
+function applyStoryMove(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+  const record = asRecord(payload);
+  const roID = stringify(record?.roID).trim();
+  if (!isSelectedRundown(state, roID)) {
+    return unchanged(state);
+  }
+
+  const [sourceId, targetId] = storyIDs(record);
+  return moveStory(state, sourceId, targetId, "roStoryMove");
+}
+
+function applyStoryDelete(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+  const record = asRecord(payload);
+  const roID = stringify(record?.roID).trim();
+  if (!isSelectedRundown(state, roID)) {
+    return unchanged(state);
+  }
+
+  return deleteStory(state, storyIDs(record)[0], "roStoryDelete");
+}
+
+function applyStoryAppend(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+  const record = asRecord(payload);
+  const roID = stringify(record?.roID).trim();
+  if (!isSelectedRundown(state, roID)) {
+    return unchanged(state);
+  }
+
+  const story = normalizeRundownStory(record?.story);
+  return story ? replaceOrAppendStory(state, story, "Story appended") : withError(state, "roStoryAppend received without story");
+}
+
 function applyElementAction(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
   const actionPayload = asRecord(payload);
   const roID = stringify(actionPayload?.roID).trim();
@@ -136,7 +213,7 @@ function applyElementAction(state: MosRundownEventState, payload: unknown): MosR
     .trim()
     .toUpperCase() as ElementAction;
   if (action === "INSERT") {
-    return insertStory(state, sourceStory(actionPayload), targetStoryID(actionPayload));
+    return insertStory(state, sourceStory(actionPayload), targetStoryID(actionPayload), "roElementAction INSERT");
   }
   if (action === "REPLACE") {
     const story = sourceStory(actionPayload);
@@ -145,10 +222,10 @@ function applyElementAction(state: MosRundownEventState, payload: unknown): MosR
       : withError(state, "roElementAction REPLACE received without source story");
   }
   if (action === "MOVE") {
-    return moveStory(state, sourceStoryID(actionPayload), targetStoryID(actionPayload));
+    return moveStory(state, sourceStoryID(actionPayload), targetStoryID(actionPayload), "roElementAction MOVE");
   }
   if (action === "DELETE") {
-    return deleteStory(state, sourceStoryID(actionPayload));
+    return deleteStory(state, sourceStoryID(actionPayload), "roElementAction DELETE");
   }
   if (action === "SWAP") {
     return swapStories(state, sourceStoryID(actionPayload), targetStoryID(actionPayload));
@@ -157,9 +234,9 @@ function applyElementAction(state: MosRundownEventState, payload: unknown): MosR
   return unchanged(state);
 }
 
-function insertStory(state: MosRundownEventState, story: MosRundownStory | null, targetId: string): MosRundownEventResult {
+function insertStory(state: MosRundownEventState, story: MosRundownStory | null, targetId: string, source: string): MosRundownEventResult {
   if (!story) {
-    return withError(state, "roElementAction INSERT received without source story");
+    return withError(state, `${source} received without story`);
   }
 
   const stories = state.rundownStories.filter((entry) => entry.storyID !== story.storyID);
@@ -177,7 +254,11 @@ function insertStory(state: MosRundownEventState, story: MosRundownStory | null,
 }
 
 function replaceOrAppendStory(state: MosRundownEventState, story: MosRundownStory, action: string): MosRundownEventResult {
-  const index = state.rundownStories.findIndex((entry) => entry.storyID === story.storyID);
+  return replaceStoryById(state, story.storyID, story, action);
+}
+
+function replaceStoryById(state: MosRundownEventState, storyID: string, story: MosRundownStory, action: string): MosRundownEventResult {
+  const index = state.rundownStories.findIndex((entry) => entry.storyID === storyID || entry.storyID === story.storyID);
   const stories = [...state.rundownStories];
   if (index >= 0) {
     stories[index] = story;
@@ -194,9 +275,9 @@ function replaceOrAppendStory(state: MosRundownEventState, story: MosRundownStor
   };
 }
 
-function moveStory(state: MosRundownEventState, sourceId: string, targetId: string): MosRundownEventResult {
+function moveStory(state: MosRundownEventState, sourceId: string, targetId: string, source: string): MosRundownEventResult {
   if (!sourceId) {
-    return withError(state, "roElementAction MOVE received without source storyID");
+    return withError(state, `${source} received without source storyID`);
   }
 
   const sourceIndex = state.rundownStories.findIndex((entry) => entry.storyID === sourceId);
@@ -218,9 +299,9 @@ function moveStory(state: MosRundownEventState, sourceId: string, targetId: stri
   };
 }
 
-function deleteStory(state: MosRundownEventState, sourceId: string): MosRundownEventResult {
+function deleteStory(state: MosRundownEventState, sourceId: string, source: string): MosRundownEventResult {
   if (!sourceId) {
-    return withError(state, "roElementAction DELETE received without source storyID");
+    return withError(state, `${source} received without source storyID`);
   }
 
   const stories = state.rundownStories.filter((entry) => entry.storyID !== sourceId);
@@ -267,6 +348,18 @@ function sourceStoryID(actionPayload: Record<string, unknown> | null): string {
 
 function targetStoryID(actionPayload: Record<string, unknown> | null): string {
   return stringify(asRecord(actionPayload?.element_target)?.storyID).trim();
+}
+
+function storyIDs(payload: Record<string, unknown> | null): string[] {
+  return toStoryIdArray(payload?.storyID);
+}
+
+function toStoryIdArray(value: unknown): string[] {
+  const values = Array.isArray(value) ? value : [value];
+  return values.flatMap((entry) => {
+    const storyID = stringify(entry).trim();
+    return storyID ? [storyID] : [];
+  });
 }
 
 function isSelectedRundown(state: MosRundownEventState, roID: string): boolean {

@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.0.8`
+Version: `2.0.9`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -12,7 +12,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - TSL tally listener with on-air warning support.
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
-- Read-only Octopus story display via `roReq` / `roList`.
+- Read-only Octopus story display via `roReq` / `roList` with live Octopus story updates.
 - Advanced MOS console for raw XML inspection.
 
 ## Default MOS Settings
@@ -65,6 +65,11 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.0.9
+
+- Added Octopus story command handling for `roStoryReplace`, `roStoryMove`, `roStoryInsert`, `roStoryDelete`, and `roStoryAppend`.
+- Normalized Octopus story metadata columns and display `col17` as the Newsroom VTR mapper.
 
 ### 2.0.8
 

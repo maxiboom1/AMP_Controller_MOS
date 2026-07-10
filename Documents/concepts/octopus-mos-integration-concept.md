@@ -22,9 +22,10 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 4. The operator selects a rundown; the app requests it with `roReq`.
 5. The app caches the Octopus rundown state separately from the manual playlist.
 6. The Newsroom rundown view is read-only for ordering and reflects Octopus updates.
-7. Later milestones filter the rundown to rows with a VTR_ID field, compare VTR_ID with TRIA inventory, and mark rows red/green.
-8. Later milestones use the ABCD Octopus column to auto-assign rows to TRIA channels A/B/C/D.
-9. Later milestones send clip readiness/status feedback back to Octopus.
+7. The app normalizes Octopus story metadata columns; `cols.col17` is the current VTR channel mapper.
+8. Later milestones filter the rundown to rows with a clip-name field, compare that clip name with TRIA inventory, and mark rows red/green.
+9. Later milestones use the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
+10. Later milestones send clip readiness/status feedback back to Octopus.
 
 ## Expected Octopus Data
 
@@ -41,7 +42,7 @@ Known fields from current parsing and reference material:
   - optional `item[]`
   - optional `mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols`
 
-The real Octopus column keys for VTR_ID and ABCD must be confirmed from live MOS logs. Reference examples show custom story fields under keys such as `cols.col90`, but production field names can differ.
+Live Octopus logs confirm `cols.col17` as the story VTR channel mapper (`A`, `B`, `C`, `D`). The clip-name column still needs to be confirmed from live MOS logs before TRIA inventory matching is enabled.
 
 ## Event Handling Targets
 
@@ -54,6 +55,11 @@ Events to support:
 - `roMetadataReplace`
 - `roReadyToAir`
 - `roStorySend`
+- `roStoryReplace`
+- `roStoryMove`
+- `roStoryInsert`
+- `roStoryDelete`
+- `roStoryAppend`
 - `roElementAction`
 
 Known `roElementAction` operations:

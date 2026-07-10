@@ -766,6 +766,12 @@ button {
   color: #a5a2a2;
 }
 
+.newsroom-table th:nth-child(3),
+.newsroom-table td:nth-child(3) {
+  width: 70px;
+  color: #d5d5d5;
+}
+
 .newsroom-table th:last-child,
 .newsroom-table td:last-child {
   width: 170px;
