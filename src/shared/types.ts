@@ -33,6 +33,7 @@ export interface AppSettings {
   port: number;
   shortcuts: ShortcutSettings;
   workingFolder: string;
+  showEmptyStories: boolean;
   idChangePollMs: number;
   inventoryFullRefreshMs: number;
   transportPollMs: number;
@@ -166,6 +167,7 @@ export interface NewsroomRundownItem {
   mosVtrChannel: ChannelId | null;
   pendingMosVtrChannel?: ChannelId;
   channelSynced: boolean;
+  channelSyncState: "idle" | "syncing" | "error";
   state: CuePlayState;
 }
 
@@ -237,6 +239,7 @@ export interface AppApi {
   playNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
   setNewsroomStoryLoop: (storyID: string, enabled: boolean) => Promise<AppSnapshot>;
   assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) => Promise<AppSnapshot>;
+  syncNewsroomStoryChannel: (storyID: string) => Promise<AppSnapshot>;
   refreshInventory: () => Promise<AppSnapshot>;
   setInventoryFolder: (folder: string) => Promise<AppSnapshot>;
   saveState: (state: PersistedState) => Promise<AppSnapshot>;

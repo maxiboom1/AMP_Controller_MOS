@@ -15,6 +15,7 @@ export interface AppIpcController {
   playNewsroomStory: (storyID: unknown) => AppSnapshot;
   setNewsroomStoryLoop: (storyID: unknown, enabled: unknown) => AppSnapshot;
   assignNewsroomStoryChannel: (storyID: unknown, channel: unknown) => AppSnapshot;
+  syncNewsroomStoryChannel: (storyID: unknown) => AppSnapshot;
   refreshInventory: () => AppSnapshot;
   setInventoryFolder: (folder: unknown) => AppSnapshot;
   saveState: (state: unknown) => AppSnapshot;
@@ -48,6 +49,7 @@ export function installAppIpc(controller: AppIpcController): void {
   ipcMain.handle("app:assignNewsroomStoryChannel", async (_event, storyID: unknown, channel: unknown) =>
     controller.assignNewsroomStoryChannel(storyID, channel)
   );
+  ipcMain.handle("app:syncNewsroomStoryChannel", async (_event, storyID: unknown) => controller.syncNewsroomStoryChannel(storyID));
   ipcMain.handle("app:refreshInventory", async () => controller.refreshInventory());
   ipcMain.handle("app:setInventoryFolder", async (_event, folder: unknown) => controller.setInventoryFolder(folder));
   ipcMain.handle("app:saveState", async (_event, state: unknown) => controller.saveState(state));

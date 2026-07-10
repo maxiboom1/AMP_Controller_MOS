@@ -26,7 +26,8 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 8. The app uses `cols.col18` as the story clip name, compares that clip name with TRIA inventory, and marks rows red/green.
 9. The app uses the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
 10. Operators can override Newsroom loop/channel state in session while Octopus remains the source of truth for ordering and story lifecycle.
-11. Later milestones send clip readiness/status feedback back to Octopus.
+11. Idle unsynced channel overrides can be pushed back to Octopus with `roStoryReplace`; cued/playing rows are protected.
+12. Later milestones send clip readiness/status feedback back to Octopus.
 
 ## Expected Octopus Data
 
@@ -43,7 +44,7 @@ Known fields from current parsing and reference material:
   - optional `item[]`
   - optional `mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols`
 
-Live Octopus logs confirm `cols.col17` as the story VTR channel mapper (`A`, `B`, `C`, `D`). Production configuration uses `cols.col18` as the VTR ID / clip-name field; this value is compared with TRIA inventory without requiring a file extension.
+Live Octopus logs confirm `cols.col17` as the story VTR channel mapper (`A`, `B`, `C`, `D`). Values outside `A-D` are ignored. Production configuration uses `cols.col18` as the VTR ID / clip-name field; this value is compared with TRIA inventory without requiring a file extension.
 
 ## Event Handling Targets
 

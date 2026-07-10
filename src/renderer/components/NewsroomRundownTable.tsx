@@ -16,6 +16,7 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
           <thead>
             <tr>
               <th>Item</th>
+              <th>Story</th>
               <th>Clip name</th>
               <th>Loop</th>
               <th>Cue/Play</th>
@@ -25,17 +26,20 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
           <tbody>
             {snapshot.newsroom.items.length === 0 ? (
               <tr className="newsroom-table-empty">
-                <td colSpan={5}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No stories loaded"}</td>
+                <td colSpan={6}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No stories loaded"}</td>
               </tr>
             ) : (
               snapshot.newsroom.items.map((item) => (
                 <tr
                   key={item.storyID}
                   data-item-id={item.storyID}
-                  className={classNames(snapshot.newsroom.selectedStoryId === item.storyID && "selected", !item.online && "offline")}
+                  className={classNames(snapshot.newsroom.selectedStoryId === item.storyID && "selected")}
                   onClick={() => void window.tria.selectNewsroomStory(item.storyID)}
                 >
                   <td>{item.item || "-"}</td>
+                  <td className="clip-cell" title={item.storySlug}>
+                    {item.storySlug || "-"}
+                  </td>
                   <td className={classNames("clip-cell", item.online ? "online" : "offline")} title={item.storySlug || item.clipName}>
                     {item.clipName || "-"}
                   </td>
@@ -53,20 +57,31 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                     )}
                   </td>
                   <td>
-                    <span
-                      className={classNames("channel-chip", !item.channelSynced && "unsynced")}
-                      title={
-                        item.channelSynced
-                          ? item.assignedChannel
-                            ? `Channel ${item.assignedChannel}`
-                            : "No channel"
-                          : item.pendingMosVtrChannel
-                            ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingMosVtrChannel}`
-                            : `Using ${item.assignedChannel ?? "-"}, Octopus ${item.mosVtrChannel ?? "-"}`
-                      }
-                    >
-                      {item.assignedChannel ?? "-"}
-                    </span>
+                    {item.channelSynced ? (
+                      <span className="channel-chip" title={item.assignedChannel ? `Channel ${item.assignedChannel}` : "No channel"}>
+                        {item.assignedChannel ?? "-"}
+                      </span>
+                    ) : (
+                      <button
+                        className={classNames("channel-chip channel-sync-button unsynced", item.channelSyncState)}
+                        disabled={!item.assignedChannel || item.channelSyncState === "syncing"}
+                        title={
+                          item.state !== "idle"
+                            ? "Channel sync blocked while clip is cued/playing"
+                            : item.channelSyncState === "syncing"
+                              ? "Syncing channel to Octopus"
+                              : item.pendingMosVtrChannel
+                                ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingMosVtrChannel}`
+                                : `Click to sync ${item.assignedChannel ?? "-"} to Octopus (${item.mosVtrChannel ?? "-"})`
+                        }
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void window.tria.syncNewsroomStoryChannel(item.storyID);
+                        }}
+                      >
+                        {item.assignedChannel ?? "-"}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))

@@ -749,6 +749,7 @@ button {
   padding: 0 10px;
   border-bottom: 1px solid #303030;
   text-align: left;
+  cursor: default;
 }
 
 .newsroom-table th {
@@ -764,26 +765,37 @@ button {
 .newsroom-table td:first-child {
   width: 62px;
   color: #a5a2a2;
-}
-
-.newsroom-table th:nth-child(n + 3),
-.newsroom-table td:nth-child(n + 3) {
   text-align: center;
 }
 
-.newsroom-table th:nth-child(3),
-.newsroom-table td:nth-child(3) {
-  width: 70px;
+.newsroom-table th:nth-child(n + 4),
+.newsroom-table td:nth-child(n + 4) {
+  text-align: center;
 }
 
 .newsroom-table th:nth-child(4),
 .newsroom-table td:nth-child(4) {
-  width: 96px;
+  width: 70px;
 }
 
 .newsroom-table th:nth-child(5),
 .newsroom-table td:nth-child(5) {
+  width: 96px;
+}
+
+.newsroom-table th:nth-child(6),
+.newsroom-table td:nth-child(6) {
   width: 72px;
+}
+
+.newsroom-table tbody tr {
+  height: 42px;
+  background: #212121;
+  cursor: default;
+}
+
+.newsroom-table tbody td {
+  height: 42px;
 }
 
 .newsroom-table tbody tr:hover {
@@ -795,12 +807,12 @@ button {
   box-shadow: inset 0 0 0 2px #31ce8a;
 }
 
-.newsroom-table tr.offline {
-  background: #2b1f22;
-}
-
 .newsroom-table .clip-cell.online {
   color: #31ce8a;
+}
+
+.newsroom-table .clip-cell {
+  cursor: default;
 }
 
 .newsroom-table .clip-cell.offline {
@@ -810,6 +822,21 @@ button {
 .channel-chip.unsynced {
   color: #fff2b4;
   animation: newsroomUnsyncedChannel 1100ms ease-in-out infinite;
+}
+
+.channel-sync-button {
+  border: 1px solid #333333;
+  font: inherit;
+  cursor: pointer;
+}
+
+.channel-sync-button:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.channel-sync-button.error {
+  color: #ffd7d7;
 }
 
 @keyframes newsroomUnsyncedChannel {

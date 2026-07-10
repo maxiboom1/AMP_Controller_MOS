@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRundownListAll, parseRundownStories } from "../src/main/mos/mosRundownParser.js";
-import { parseMosXml } from "../src/main/mos/mosXml.js";
+import { buildRoStoryReplace, parseMosXml } from "../src/main/mos/mosXml.js";
+import type { MosSettings } from "../src/shared/types.js";
 
 describe("MOS rundown parser", () => {
   it("parses empty roListAll", () => {
@@ -103,6 +104,72 @@ describe("MOS rundown parser", () => {
         col17: "A",
         col18: "PATIAH noMUSIC new-",
         col90: "VTR"
+      }
+    });
+  });
+
+  it("builds roStoryReplace channel sync with updated col17", () => {
+    const settings: MosSettings = {
+      enabled: true,
+      mosID: "ABSMOS",
+      ncsID: "OCTOPUS",
+      octopusIp: "192.168.10.13",
+      localHost: "192.168.10.154",
+      mediaPort: 10640,
+      rundownPort: 10641,
+      reconnectMs: 5000,
+      replyToHeartbeats: true
+    };
+    const rawXml = buildRoStoryReplace(
+      settings,
+      "12",
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "1",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: {
+          storyID: "s1",
+          storySlug: "Story",
+          mosExternalMetadata: {
+            mosPayload: {
+              octext_payloadStoryExtra: {
+                cols: {
+                  col17: { "@_name": "VTR", "#text": "A" },
+                  col18: "CLIP_ONE"
+                }
+              }
+            }
+          }
+        }
+      },
+      "B",
+      22
+    );
+    const parsed = parseMosXml(rawXml);
+
+    expect(parsed).toMatchObject({
+      mos: {
+        messageID: 22,
+        roStoryReplace: {
+          roID: 12,
+          storyID: "s1",
+          story: {
+            mosExternalMetadata: {
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col17: {
+                      "#text": "B"
+                    },
+                    col18: "CLIP_ONE"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     });
   });

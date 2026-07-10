@@ -16,6 +16,7 @@ const api: AppApi = {
   setNewsroomStoryLoop: (storyID: string, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", storyID, enabled),
   assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) =>
     ipcRenderer.invoke("app:assignNewsroomStoryChannel", storyID, channel),
+  syncNewsroomStoryChannel: (storyID: string) => ipcRenderer.invoke("app:syncNewsroomStoryChannel", storyID),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
   saveState: (state: PersistedState) => ipcRenderer.invoke("app:saveState", state),

@@ -1,10 +1,10 @@
-import type { AppSettings, MosDebugEntry, MosStatus } from "../../shared/types.js";
+import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosStatus } from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownStories } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
-import { buildRoReq, buildRoReqAll } from "./mosXml.js";
+import { buildRoReq, buildRoReqAll, buildRoStoryReplace } from "./mosXml.js";
 import type { MosEndpointName, MosEndpointStatusUpdate } from "./mosTypes.js";
 
 const defaultEndpoint = {
@@ -32,6 +32,7 @@ export class MosService {
   private endpoints: Record<MosEndpointName, MosEndpoint>;
   private router: MosRouter;
   private statusListeners = new Set<() => void>();
+  private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
   private messageID = 1;
   private connected = false;
   private pendingAutoRundownRequest = false;
@@ -51,6 +52,11 @@ export class MosService {
   onStatus(listener: () => void): () => void {
     this.statusListeners.add(listener);
     return () => this.statusListeners.delete(listener);
+  }
+
+  onRoAck(listener: (ack: { messageID: string; roID: string | null }) => void): () => void {
+    this.roAckListeners.add(listener);
+    return () => this.roAckListeners.delete(listener);
   }
 
   updateSettings(settings: AppSettings): void {
@@ -147,6 +153,44 @@ export class MosService {
     return sent;
   }
 
+  replaceStoryChannel(story: MosRundownStory, channel: ChannelId): { sent: boolean; messageID: string; roID: string } {
+    const roID = this.status.selectedRundownId.trim();
+    if (!roID || !story.storyID) {
+      this.status.lastError = "roStoryReplace failed: missing rundown or story";
+      this.status.lastRundownError = this.status.lastError;
+      this.notify();
+      return { sent: false, messageID: "", roID };
+    }
+
+    const messageID = this.messageID++;
+    const rawXml = buildRoStoryReplace(this.settings.mos, roID, story, channel, messageID);
+    const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
+    this.recordDebug({
+      direction: "TX",
+      endpoint: endpointName,
+      messageType: "roStoryReplace",
+      messageID: String(messageID),
+      roID,
+      rawXml
+    });
+    void this.logger.write(sent ? "TX" : "WARN", "MOS roStoryReplace channel sync", {
+      endpoint: endpointName,
+      messageID,
+      roID,
+      storyID: story.storyID,
+      channel,
+      sent
+    });
+    if (!sent) {
+      this.status.lastError = "roStoryReplace failed: no active rundown socket";
+      this.status.lastRundownError = this.status.lastError;
+    } else {
+      this.status.lastRundownError = "";
+    }
+    this.notify();
+    return { sent, messageID: String(messageID), roID };
+  }
+
   shutdown(): void {
     this.disconnect();
   }
@@ -193,6 +237,9 @@ export class MosService {
           }
           if (result.error) {
             this.status.lastError = result.error;
+          }
+          if (result.messageType === "roAck") {
+            this.notifyRoAck({ messageID: result.messageID, roID: result.roID });
           }
           this.applyRundownPayload(result.messageType, result.parsed);
           this.notify();
@@ -308,6 +355,12 @@ export class MosService {
   private notify(): void {
     for (const listener of this.statusListeners) {
       listener();
+    }
+  }
+
+  private notifyRoAck(ack: { messageID: string; roID: string | null }): void {
+    for (const listener of this.roAckListeners) {
+      listener(ack);
     }
   }
 

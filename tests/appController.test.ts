@@ -21,6 +21,7 @@ const settings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
+  showEmptyStories: false,
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
@@ -104,6 +105,10 @@ function emptyMosStatus(): MosStatus {
 class FakeMos {
   status = emptyMosStatus();
   private listeners = new Set<() => void>();
+  private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
+  replaceRequests: Array<{ storyID: string; channel: ChannelId; messageID: string }> = [];
+  replaceShouldSend = true;
+  private messageID = 100;
 
   snapshot(): MosStatus {
     return {
@@ -119,9 +124,20 @@ class FakeMos {
     return () => this.listeners.delete(listener);
   }
 
+  onRoAck(listener: (ack: { messageID: string; roID: string | null }) => void): () => void {
+    this.roAckListeners.add(listener);
+    return () => this.roAckListeners.delete(listener);
+  }
+
   emitStatus(): void {
     for (const listener of this.listeners) {
       listener();
+    }
+  }
+
+  emitRoAck(messageID: string): void {
+    for (const listener of this.roAckListeners) {
+      listener({ messageID, roID: this.status.selectedRundownId });
     }
   }
 
@@ -129,6 +145,11 @@ class FakeMos {
   disconnect = vi.fn();
   requestRundowns = vi.fn(() => true);
   loadRundown = vi.fn(() => true);
+  replaceStoryChannel = vi.fn((story: { storyID: string }, channel: ChannelId) => {
+    const messageID = String(this.messageID++);
+    this.replaceRequests.push({ storyID: story.storyID, channel, messageID });
+    return { sent: this.replaceShouldSend, messageID: this.replaceShouldSend ? messageID : "", roID: this.status.selectedRundownId };
+  });
   updateSettings = vi.fn();
   shutdown = vi.fn();
 }
@@ -291,6 +312,36 @@ describe("AppController transport state", () => {
     ]);
   });
 
+  it("filters empty newsroom stories unless the setting is enabled", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "With VTR", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} },
+      { storyID: "s2", storySlug: "Empty", storyNum: "2", mosVtrChannel: "B", raw: {} }
+    ];
+    const defaultController = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos }).controller;
+    const showingController = createController(
+      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      { mos, settings: { showEmptyStories: true } }
+    ).controller;
+
+    expect(defaultController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1"]);
+    expect(showingController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1", "s2"]);
+  });
+
+  it("ignores invalid Octopus channel mappings", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "Invalid", storyNum: "1", mosVtrChannel: "w", mosClipName: "CLIP_ONE", raw: {} }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: null,
+      mosVtrChannel: null,
+      channelSynced: true
+    });
+  });
+
   it("cues and plays an online newsroom story", () => {
     const mos = new FakeMos();
     mos.status.rundownStories = [
@@ -409,6 +460,69 @@ describe("AppController transport state", () => {
       state: "idle"
     });
     expect(controller.snapshot().newsroom.items[0]).not.toHaveProperty("pendingMosVtrChannel");
+  });
+
+  it("syncs an idle newsroom channel override back to Octopus after ACK", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "1",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: { storyID: "s1", storySlug: "Story" }
+      }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    controller.assignNewsroomStoryChannel("s1", "B");
+    controller.syncNewsroomStoryChannel("s1");
+
+    expect(mos.replaceRequests).toEqual([{ storyID: "s1", channel: "B", messageID: "100" }]);
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ channelSyncState: "syncing", channelSynced: false });
+
+    mos.emitRoAck("100");
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: "B",
+      mosVtrChannel: "B",
+      channelSyncState: "idle",
+      channelSynced: true
+    });
+  });
+
+  it("blocks channel sync while a newsroom story is cued", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "Story", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      { id: "IMPORTS/CLIP_ONE", name: "CLIP_ONE", folder: "IMPORTS", fullPath: "IMPORTS/CLIP_ONE", commandId: "CLIP_ONE", online: true }
+    ];
+
+    controller.assignNewsroomStoryChannel("s1", "B");
+    controller.cueNewsroomStory("s1");
+    controller.syncNewsroomStoryChannel("s1");
+
+    expect(mos.replaceRequests).toEqual([]);
+    expect(controller.snapshot().status).toMatchObject({ level: "warn" });
+  });
+
+  it("marks newsroom channel sync errors when MOS send fails", () => {
+    const mos = new FakeMos();
+    mos.replaceShouldSend = false;
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "Story", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    controller.assignNewsroomStoryChannel("s1", "B");
+    controller.syncNewsroomStoryChannel("s1");
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ channelSyncState: "error", channelSynced: false });
   });
 
   it("eject clears channel playlist states", () => {

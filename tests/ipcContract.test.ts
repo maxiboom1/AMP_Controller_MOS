@@ -17,6 +17,7 @@ const expectedChannels = [
   "app:playNewsroomStory",
   "app:setNewsroomStoryLoop",
   "app:assignNewsroomStoryChannel",
+  "app:syncNewsroomStoryChannel",
   "app:refreshInventory",
   "app:setInventoryFolder",
   "app:saveState",
