@@ -6,6 +6,8 @@ export type CuePlayState = "idle" | "cued" | "playing";
 
 export type LoggingLevel = "normal" | "debug";
 
+export type VtrStoryStatus = "READY" | "NOT_READY";
+
 export interface ShortcutSettings {
   play: string;
   cue: string;
@@ -152,6 +154,7 @@ export interface MosRundownStory {
   storyNum: string;
   mosVtrChannel?: string;
   mosClipName?: string;
+  mosStatus?: string;
   metadataColumns?: Record<string, string>;
   raw: unknown;
 }
@@ -163,6 +166,7 @@ export interface NewsroomRundownItem {
   clipName: string;
   commandId: string;
   online: boolean;
+  mosStatus: VtrStoryStatus;
   loop: boolean;
   assignedChannel: ChannelId | null;
   newsroomChannel: ChannelId | null;

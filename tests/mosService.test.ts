@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MosService } from "../src/main/mos/mosService.js";
 import { parseMosXml } from "../src/main/mos/mosXml.js";
 import type { AppSettings } from "../src/shared/types.js";
@@ -81,5 +81,161 @@ describe("MosService offline rundown cache", () => {
       lastRundownError: ""
     });
     expect(service.snapshot().debugLog.some((entry) => entry.messageType === "roReq" && entry.roID === "12")).toBe(false);
+  });
+});
+
+describe("MosService story VTR status queue", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("sends one roReqStoryAction at a time and de-duplicates after ACK", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const sentXml: string[] = [];
+    const internals = service as unknown as {
+      sendOnRundownSocket: (rawXml: string) => { endpointName: "rundownClient"; sent: boolean };
+      handleStoryStatusAck: (messageID: string) => void;
+    };
+    internals.sendOnRundownSocket = (rawXml: string) => {
+      sentXml.push(rawXml);
+      return { endpointName: "rundownClient", sent: true };
+    };
+
+    const state = service.snapshot();
+    state.selectedRundownId = "9562509";
+    (service as unknown as { status: typeof state }).status = state;
+
+    const result = service.syncStoryStatus(
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "",
+        mosClipName: "STALE_CLIP",
+        raw: {
+          storyID: "10025670",
+          storySlug: "333",
+          storyBody: "",
+          mosExternalMetadata: {
+            mosPayload: {
+              octext_payloadStoryExtra: {
+                cols: {
+                  col18: "STALE_CLIP"
+                }
+              }
+            }
+          }
+        }
+      },
+      "READY"
+    );
+    const parsed = parseMosXml(sentXml[0]) as {
+      mos: {
+        messageID: number;
+        roReqStoryAction: {
+          roStorySend: { mosExternalMetadata: { mosPayload: { octext_payloadStoryExtra: { cols: Record<string, unknown> } } } };
+        };
+      };
+    };
+
+    expect(result.queued).toBe(true);
+    expect(parsed.mos.roReqStoryAction).toBeTruthy();
+    expect(parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols).toMatchObject({
+      col18: "STALE_CLIP"
+    });
+    expect(service.snapshot().debugLog.at(-1)).toMatchObject({
+      direction: "TX",
+      messageType: "roReqStoryAction",
+      roID: "9562509"
+    });
+
+    internals.handleStoryStatusAck(String(parsed.mos.messageID));
+    service.syncStoryStatus(
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "",
+        mosClipName: "CLIP_ONE",
+        raw: {}
+      },
+      "READY"
+    );
+
+    expect(sentXml).toHaveLength(1);
+    expect(service.snapshot().lastRundownError).toBe("");
+  });
+
+  it("times out a status update without blocking later updates", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const sentXml: string[] = [];
+    const internals = service as unknown as {
+      sendOnRundownSocket: (rawXml: string) => { endpointName: "rundownClient"; sent: boolean };
+    };
+    internals.sendOnRundownSocket = (rawXml: string) => {
+      sentXml.push(rawXml);
+      return { endpointName: "rundownClient", sent: true };
+    };
+
+    const state = service.snapshot();
+    state.selectedRundownId = "9562509";
+    (service as unknown as { status: typeof state }).status = state;
+
+    service.syncStoryStatus({ storyID: "a", storySlug: "A", storyNum: "", raw: { storyID: "a", storySlug: "A", storyBody: "" } }, "READY");
+    service.syncStoryStatus(
+      { storyID: "b", storySlug: "B", storyNum: "", raw: { storyID: "b", storySlug: "B", storyBody: "" } },
+      "NOT_READY"
+    );
+
+    expect(sentXml).toHaveLength(1);
+    vi.advanceTimersByTime(5000);
+
+    expect(sentXml).toHaveLength(2);
+    expect(service.snapshot().lastRundownError).toContain("VTR status update timed out: A");
+  });
+
+  it("skips status updates when only rundown-list story metadata is cached", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const sentXml: string[] = [];
+    const internals = service as unknown as {
+      sendOnRundownSocket: (rawXml: string) => { endpointName: "rundownClient"; sent: boolean };
+    };
+    internals.sendOnRundownSocket = (rawXml: string) => {
+      sentXml.push(rawXml);
+      return { endpointName: "rundownClient", sent: true };
+    };
+
+    const state = service.snapshot();
+    state.selectedRundownId = "9562509";
+    (service as unknown as { status: typeof state }).status = state;
+
+    service.syncStoryStatus(
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "",
+        mosClipName: "CLIP_ONE",
+        raw: {
+          storyID: "10025670",
+          storySlug: "333",
+          mosExternalMetadata: {
+            mosPayload: {
+              octext_payloadStoryExtra: {
+                cols: {
+                  col18: "CLIP_ONE"
+                }
+              }
+            }
+          }
+        }
+      },
+      "READY"
+    );
+
+    expect(sentXml).toEqual([]);
+    expect(service.snapshot().lastRundownError).toContain("no fetched roStorySend payload");
   });
 });

@@ -5,6 +5,7 @@ import {
   buildRoAck,
   buildRoReq,
   buildRoReqAll,
+  buildRoReqStoryStatusUpdate,
   findRoID,
   getMosMessageType,
   parseMosXml
@@ -83,5 +84,157 @@ describe("MOS XML helpers", () => {
 
   it("returns null when no roID exists", () => {
     expect(findRoID(parseMosXml("<mos><heartbeat/></mos>"))).toBeNull();
+  });
+
+  it("builds roReqStoryAction XML that adds missing Octopus VTR_STATUS col19", () => {
+    const xml = buildRoReqStoryStatusUpdate(
+      defaultSettings.mos,
+      "9562509",
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "4",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: {
+          storyID: "10025670",
+          storySlug: "333",
+          storyNum: "4",
+          storyBody: "",
+          mosExternalMetadata: {
+            mosScope: "story",
+            mosSchema: "octopus://STORY/EXTRA",
+            mosPayload: {
+              octext_payloadStoryExtra: {
+                cols: {
+                  col17: { "@_name": "VTR מערך", "#text": "A" },
+                  col18: { "@_name": "VTR ID", "#text": "CLIP_ONE" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "READY",
+      1608
+    );
+
+    const parsed = parseMosXml(xml);
+
+    expect(parsed).toMatchObject({
+      mos: {
+        messageID: 1608,
+        roReqStoryAction: {
+          "@_operation": "UPDATE",
+          "@_leaseLock": "2",
+          "@_username": "AMP_CONTROLLER",
+          roStorySend: {
+            roID: 9562509,
+            storyID: 10025670,
+            storySlug: 333,
+            storyNum: 4,
+            storyBody: "",
+            mosExternalMetadata: {
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col17: { "#text": "A" },
+                    col18: { "#text": "CLIP_ONE" },
+                    col19: { "@_name": "VTR_STATUS", "#text": "READY" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+
+  it("builds roReqStoryAction XML that updates existing Octopus VTR_STATUS col19", () => {
+    const xml = buildRoReqStoryStatusUpdate(
+      defaultSettings.mos,
+      "9562509",
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "",
+        mosVtrChannel: "B",
+        mosClipName: "CLIP_TWO",
+        mosStatus: "NOT_READY",
+        raw: {
+          storyID: "10025670",
+          storySlug: "333",
+          storyNum: "",
+          storyBody: {
+            p: "Existing body"
+          },
+          mosExternalMetadata: [
+            {
+              mosScope: "story",
+              mosSchema: "octopus://STORY/EXTRA",
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col17: { "@_name": "Channel assignment", "#text": "B" },
+                    col18: { "@_name": "VTR ID", "#text": "CLIP_TWO" },
+                    col19: { "@_name": "VTR_STATUS", "#text": "NOT_READY" }
+                  }
+                }
+              }
+            },
+            {
+              mosScope: "STORY",
+              mosSchema: "octopus://STORY/OCTEXT",
+              mosPayload: {
+                octext_storyEdDur: 9000
+              }
+            }
+          ]
+        }
+      },
+      "READY",
+      1609
+    );
+
+    const parsed = parseMosXml(xml) as {
+      mos: {
+        roReqStoryAction: {
+          roStorySend: {
+            mosExternalMetadata: Array<{
+              mosSchema: string;
+              mosPayload?: { octext_payloadStoryExtra?: { cols?: Record<string, unknown> } };
+            }>;
+          };
+        };
+      };
+    };
+    const extra = parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata.find(
+      (entry) => entry.mosSchema.toLowerCase() === "octopus://story/extra"
+    );
+
+    expect(extra?.mosPayload?.octext_payloadStoryExtra?.cols).toMatchObject({
+      col17: { "#text": "B" },
+      col18: { "#text": "CLIP_TWO" },
+      col19: { "@_name": "VTR_STATUS", "#text": "READY" }
+    });
+    expect(parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata).toHaveLength(2);
+  });
+
+  it("refuses to build VTR status updates without fetched story body payload", () => {
+    expect(() =>
+      buildRoReqStoryStatusUpdate(
+        defaultSettings.mos,
+        "9562509",
+        {
+          storyID: "10025670",
+          storySlug: "333",
+          storyNum: "",
+          raw: {}
+        },
+        "READY",
+        1610
+      )
+    ).toThrow("storyBody");
   });
 });

@@ -11,7 +11,8 @@ import type {
   PersistedState,
   PlayerState,
   StatusMessage,
-  TallyRuntimeState
+  TallyRuntimeState,
+  VtrStoryStatus
 } from "../shared/types.js";
 import { CHANNELS, isChannelId } from "../shared/channels.js";
 import {
@@ -230,6 +231,7 @@ export class AppController {
     });
     this.mos?.onStatus(() => {
       this.syncNewsroomFromMos();
+      this.syncNewsroomStoryStatuses();
       this.broadcast();
     });
     this.mos?.onRoAck((ack) => this.handleMosRoAck(ack.messageID));
@@ -951,6 +953,7 @@ export class AppController {
       clipName,
       commandId,
       online,
+      mosStatus: this.deriveNewsroomStoryStatus(story),
       loop: runtime.loop,
       assignedChannel,
       newsroomChannel: runtime.newsroomChannel,
@@ -1010,6 +1013,57 @@ export class AppController {
           commandIdsMatch(`${clip.folder}/${clip.name}`, commandId)
       ) ?? null
     );
+  }
+
+  private deriveNewsroomStoryStatus(story: MosRundownStory): VtrStoryStatus {
+    const clipName = story.mosClipName?.trim() ?? "";
+    if (!clipName) {
+      return "NOT_READY";
+    }
+
+    return this.findInventoryClipForNewsroom(clipName)?.online ? "READY" : "NOT_READY";
+  }
+
+  private syncNewsroomStoryStatuses(): void {
+    if (!this.mos) {
+      return;
+    }
+
+    const snapshot = this.mos.snapshot();
+    const selectedRundown = snapshot.availableRundowns.find((rundown) => rundown.roID === snapshot.selectedRundownId);
+    if (selectedRundown && !selectedRundown.online) {
+      return;
+    }
+
+    for (const story of snapshot.rundownStories) {
+      if (!story.storyID) {
+        continue;
+      }
+
+      const computedStatus = this.deriveNewsroomStoryStatus(story);
+      if (this.normalizeStoryStatus(story.mosStatus) === computedStatus) {
+        continue;
+      }
+      if (!this.hasFetchedStoryBodyPayload(story)) {
+        continue;
+      }
+
+      this.mos.syncStoryStatus(story, computedStatus);
+    }
+  }
+
+  private hasFetchedStoryBodyPayload(story: MosRundownStory): boolean {
+    return (
+      story.raw !== null &&
+      typeof story.raw === "object" &&
+      !Array.isArray(story.raw) &&
+      Object.prototype.hasOwnProperty.call(story.raw, "storyBody")
+    );
+  }
+
+  private normalizeStoryStatus(value: string | undefined): VtrStoryStatus | null {
+    const status = value?.trim().toUpperCase();
+    return status === "READY" || status === "NOT_READY" ? status : null;
   }
 
   private normalizeMosChannel(value: string | undefined): ChannelId | null {
@@ -1269,6 +1323,7 @@ export class AppController {
       this.inventory.loading = false;
       this.reconcilePlaylistOnline();
       this.queueInventoryDurations();
+      this.syncNewsroomStoryStatuses();
       this.setStatus("info", `Inventory loaded: ${this.inventory.clips.length} clips`);
       this.broadcast();
       return;
@@ -1642,6 +1697,7 @@ export class AppController {
     }
     this.reconcilePlaylistOnline();
     this.queueInventoryDurations();
+    this.syncNewsroomStoryStatuses();
   }
 
   private queueInventoryDurations(): void {

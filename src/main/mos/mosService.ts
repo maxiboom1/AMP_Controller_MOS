@@ -1,16 +1,37 @@
-import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosRundownSummary, MosStatus } from "../../shared/types.js";
+import type {
+  AppSettings,
+  ChannelId,
+  MosDebugEntry,
+  MosRundownStory,
+  MosRundownSummary,
+  MosStatus,
+  VtrStoryStatus
+} from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownStories } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
-import { buildRoReq, buildRoReqAll, buildRoStoryReplace } from "./mosXml.js";
+import { buildRoReq, buildRoReqAll, buildRoReqStoryStatusUpdate, buildRoStoryReplace } from "./mosXml.js";
 import type { MosEndpointName, MosEndpointStatusUpdate } from "./mosTypes.js";
 
 const defaultEndpoint = {
   state: "disconnected" as const,
   lastMessage: ""
 };
+
+interface StoryStatusQueueEntry {
+  key: string;
+  roID: string;
+  storyID: string;
+  story: MosRundownStory;
+  status: VtrStoryStatus;
+}
+
+interface ActiveStoryStatusUpdate extends StoryStatusQueueEntry {
+  messageID: string;
+  timer: NodeJS.Timeout;
+}
 
 export class MosService {
   private status: MosStatus = {
@@ -36,6 +57,10 @@ export class MosService {
   private statusListeners = new Set<() => void>();
   private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
   private rundownStoryCache = new Map<string, { roSlug: string; stories: MosRundownStory[] }>();
+  private storyStatusQueue: StoryStatusQueueEntry[] = [];
+  private activeStoryStatusUpdate: ActiveStoryStatusUpdate | null = null;
+  private desiredStoryStatuses = new Map<string, VtrStoryStatus>();
+  private confirmedStoryStatuses = new Map<string, VtrStoryStatus>();
   private messageID = 1;
   private connected = false;
   private pendingAutoRundownRequest = false;
@@ -229,6 +254,24 @@ export class MosService {
     return { sent, messageID: String(messageID), roID };
   }
 
+  syncStoryStatus(story: MosRundownStory, status: VtrStoryStatus): { queued: boolean; messageID: string; roID: string } {
+    const roID = this.status.selectedRundownId.trim();
+    if (!roID || !story.storyID) {
+      return { queued: false, messageID: "", roID };
+    }
+
+    const key = storyStatusKey(roID, story.storyID);
+    if (this.desiredStoryStatuses.get(key) === status || this.confirmedStoryStatuses.get(key) === status) {
+      return { queued: false, messageID: "", roID };
+    }
+
+    this.storyStatusQueue = this.storyStatusQueue.filter((entry) => entry.key !== key);
+    this.storyStatusQueue.push({ key, roID, storyID: story.storyID, story, status });
+    this.desiredStoryStatuses.set(key, status);
+    this.pumpStoryStatusQueue();
+    return { queued: true, messageID: "", roID };
+  }
+
   shutdown(): void {
     this.disconnect();
   }
@@ -283,6 +326,7 @@ export class MosService {
             this.status.lastError = result.error;
           }
           if (result.messageType === "roAck") {
+            this.handleStoryStatusAck(result.messageID);
             this.notifyRoAck({ messageID: result.messageID, roID: result.roID });
           }
           this.applyRundownPayload(result.messageType, result.parsed);
@@ -406,6 +450,89 @@ export class MosService {
     });
   }
 
+  private pumpStoryStatusQueue(): void {
+    if (this.activeStoryStatusUpdate || this.storyStatusQueue.length === 0) {
+      return;
+    }
+
+    const entry = this.storyStatusQueue.shift();
+    if (!entry) {
+      return;
+    }
+
+    if (!hasStoryBodyPayload(entry.story)) {
+      this.desiredStoryStatuses.delete(entry.key);
+      this.status.lastRundownError = `VTR status update skipped: no fetched roStorySend payload for story ${entry.storyID}`;
+      void this.logger.write("WARN", "MOS VTR status skipped without fetched story payload", {
+        roID: entry.roID,
+        storyID: entry.storyID,
+        status: entry.status
+      });
+      this.notify();
+      this.pumpStoryStatusQueue();
+      return;
+    }
+
+    const messageID = this.messageID++;
+    const rawXml = buildRoReqStoryStatusUpdate(this.settings.mos, entry.roID, entry.story, entry.status, messageID);
+    const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
+    this.recordDebug({
+      direction: "TX",
+      endpoint: endpointName,
+      messageType: "roReqStoryAction",
+      messageID: String(messageID),
+      roID: entry.roID,
+      rawXml
+    });
+    void this.logger.write(sent ? "TX" : "WARN", "MOS roReqStoryAction VTR status", {
+      endpoint: endpointName,
+      messageID,
+      roID: entry.roID,
+      storyID: entry.storyID,
+      status: entry.status,
+      sent
+    });
+
+    if (!sent) {
+      this.desiredStoryStatuses.delete(entry.key);
+      this.status.lastRundownError = "roReqStoryAction failed: no active rundown socket";
+      this.notify();
+      this.pumpStoryStatusQueue();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (this.activeStoryStatusUpdate?.messageID !== String(messageID)) {
+        return;
+      }
+      this.desiredStoryStatuses.delete(entry.key);
+      this.activeStoryStatusUpdate = null;
+      this.status.lastRundownError = `VTR status update timed out: ${entry.story.storySlug || entry.storyID}`;
+      this.notify();
+      this.pumpStoryStatusQueue();
+    }, 5000);
+
+    this.activeStoryStatusUpdate = {
+      ...entry,
+      messageID: String(messageID),
+      timer
+    };
+    this.notify();
+  }
+
+  private handleStoryStatusAck(messageID: string): void {
+    if (!this.activeStoryStatusUpdate || this.activeStoryStatusUpdate.messageID !== messageID) {
+      return;
+    }
+
+    clearTimeout(this.activeStoryStatusUpdate.timer);
+    this.confirmedStoryStatuses.set(this.activeStoryStatusUpdate.key, this.activeStoryStatusUpdate.status);
+    this.desiredStoryStatuses.delete(this.activeStoryStatusUpdate.key);
+    this.activeStoryStatusUpdate = null;
+    this.status.lastRundownError = "";
+    this.pumpStoryStatusQueue();
+  }
+
   private tryAutoRequestRundowns(): void {
     if (!this.pendingAutoRundownRequest || !this.connected || !this.hasWritableRundownSocket()) {
       return;
@@ -477,4 +604,17 @@ function mergeRundowns(previous: MosRundownSummary[], incoming: MosRundownSummar
     }
   }
   return next;
+}
+
+function storyStatusKey(roID: string, storyID: string): string {
+  return `${roID}:${storyID}`;
+}
+
+function hasStoryBodyPayload(story: MosRundownStory): boolean {
+  return (
+    story.raw !== null &&
+    typeof story.raw === "object" &&
+    !Array.isArray(story.raw) &&
+    Object.prototype.hasOwnProperty.call(story.raw, "storyBody")
+  );
 }

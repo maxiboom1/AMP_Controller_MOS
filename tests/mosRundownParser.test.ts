@@ -86,6 +86,7 @@ describe("MOS rundown parser", () => {
                     <cols>
                       <col17 name="VTR">A</col17>
                       <col18 name="VTR ID">PATIAH noMUSIC new-</col18>
+                      <col19 name="VTR_STATUS">READY</col19>
                       <col90>VTR</col90>
                     </cols>
                   </octext_payloadStoryExtra>
@@ -100,9 +101,11 @@ describe("MOS rundown parser", () => {
     expect(result.stories[0]).toMatchObject({
       mosVtrChannel: "A",
       mosClipName: "PATIAH noMUSIC new-",
+      mosStatus: "READY",
       metadataColumns: {
         col17: "A",
         col18: "PATIAH noMUSIC new-",
+        col19: "READY",
         col90: "VTR"
       }
     });

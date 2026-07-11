@@ -1,5 +1,5 @@
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
-import type { ChannelId, MosRundownStory, MosSettings } from "../../shared/types.js";
+import type { ChannelId, MosRundownStory, MosSettings, VtrStoryStatus } from "../../shared/types.js";
 
 const parserOptions = {
   ignoreAttributes: false,
@@ -123,6 +123,40 @@ export function buildRoStoryReplace(
   });
 }
 
+export function buildRoReqStoryStatusUpdate(
+  settings: MosSettings,
+  roID: string,
+  story: MosRundownStory,
+  status: VtrStoryStatus,
+  messageID: number
+): string {
+  const storyPayload = storyPayloadWithColumn(story, "col19", status, "VTR_STATUS");
+  if (!Object.prototype.hasOwnProperty.call(storyPayload, "storyBody")) {
+    throw new Error("Cannot build VTR status update without fetched storyBody payload");
+  }
+
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      roReqStoryAction: {
+        "@_operation": "UPDATE",
+        "@_leaseLock": "2",
+        "@_username": "AMP_CONTROLLER",
+        roStorySend: {
+          roID,
+          storyID: story.storyID,
+          storySlug: storyPayload.storySlug ?? story.storySlug,
+          storyNum: storyPayload.storyNum ?? story.storyNum,
+          storyBody: storyPayload.storyBody,
+          mosExternalMetadata: storyPayload.mosExternalMetadata
+        }
+      }
+    }
+  });
+}
+
 function getMosRoot(parsed: unknown): Record<string, unknown> | null {
   if (!parsed || typeof parsed !== "object") {
     return null;
@@ -176,18 +210,22 @@ function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
-function storyPayloadWithColumn(story: MosRundownStory, columnKey: string, value: string): Record<string, unknown> {
+function storyPayloadWithColumn(story: MosRundownStory, columnKey: string, value: string, columnName?: string): Record<string, unknown> {
   const payload = cloneStoryPayload(story);
   payload.storyID = payload.storyID || story.storyID;
   payload.storySlug = payload.storySlug ?? story.storySlug;
   payload.storyNum = payload.storyNum ?? story.storyNum;
 
-  const metadata = ensureRecord(payload, "mosExternalMetadata");
+  const metadata = ensureStoryExtraMetadata(payload);
   const mosPayload = ensureRecord(metadata, "mosPayload");
   const extra = ensureRecord(mosPayload, "octext_payloadStoryExtra");
   const cols = ensureRecord(extra, "cols");
   const existing = asRecord(cols[columnKey]);
-  cols[columnKey] = existing ? { ...existing, "#text": value } : value;
+  cols[columnKey] = existing
+    ? { ...existing, ...(columnName ? { "@_name": columnName } : {}), "#text": value }
+    : columnName
+      ? { "@_name": columnName, "#text": value }
+      : value;
   return payload;
 }
 
@@ -210,4 +248,43 @@ function ensureRecord(record: Record<string, unknown>, key: string): Record<stri
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function ensureStoryExtraMetadata(payload: Record<string, unknown>): Record<string, unknown> {
+  const metadataEntries = Array.isArray(payload.mosExternalMetadata)
+    ? payload.mosExternalMetadata
+    : payload.mosExternalMetadata === undefined
+      ? []
+      : [payload.mosExternalMetadata];
+
+  const existing = metadataEntries
+    .map((entry) => asRecord(entry))
+    .find((entry) => {
+      const schema = stringifyValue(entry?.mosSchema).toLowerCase();
+      return schema === "octopus://story/extra" || Boolean(asRecord(asRecord(entry?.mosPayload)?.octext_payloadStoryExtra));
+    });
+
+  if (existing) {
+    payload.mosExternalMetadata = Array.isArray(payload.mosExternalMetadata) ? metadataEntries : existing;
+    return existing;
+  }
+
+  const next = {
+    mosScope: "story",
+    mosSchema: "octopus://STORY/EXTRA",
+    mosPayload: {
+      octext_payloadStoryExtra: {
+        cols: {}
+      }
+    }
+  };
+
+  if (Array.isArray(payload.mosExternalMetadata)) {
+    payload.mosExternalMetadata = [...metadataEntries, next];
+  } else if (payload.mosExternalMetadata === undefined) {
+    payload.mosExternalMetadata = next;
+  } else {
+    payload.mosExternalMetadata = [...metadataEntries, next];
+  }
+  return next;
 }

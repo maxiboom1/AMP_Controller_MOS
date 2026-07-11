@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
-import type { AppSettings, ChannelId, MosStatus, PersistedState } from "../src/shared/types.js";
+import type { AppSettings, ChannelId, MosStatus, PersistedState, VtrStoryStatus } from "../src/shared/types.js";
 
 vi.mock("electron", () => ({
   app: {
@@ -109,6 +109,7 @@ class FakeMos {
   private listeners = new Set<() => void>();
   private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
   replaceRequests: Array<{ storyID: string; channel: ChannelId; messageID: string }> = [];
+  statusRequests: Array<{ storyID: string; status: VtrStoryStatus }> = [];
   replaceShouldSend = true;
   private messageID = 100;
 
@@ -159,6 +160,10 @@ class FakeMos {
     const messageID = String(this.messageID++);
     this.replaceRequests.push({ storyID: story.storyID, channel, messageID });
     return { sent: this.replaceShouldSend, messageID: this.replaceShouldSend ? messageID : "", roID: this.status.selectedRundownId };
+  });
+  syncStoryStatus = vi.fn((story: { storyID: string }, status: VtrStoryStatus) => {
+    this.statusRequests.push({ storyID: story.storyID, status });
+    return { queued: true, messageID: "", roID: this.status.selectedRundownId };
   });
   updateSettings = vi.fn();
   shutdown = vi.fn();
@@ -320,6 +325,131 @@ describe("AppController transport state", () => {
         assignedChannel: "B"
       }
     ]);
+  });
+
+  it("derives and sends READY VTR status for an online newsroom clip", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: { storyBody: "" }
+      }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      {
+        id: "IMPORTS/CLIP_ONE",
+        name: "CLIP_ONE",
+        folder: "IMPORTS",
+        fullPath: "IMPORTS/CLIP_ONE",
+        commandId: "CLIP_ONE",
+        online: true
+      }
+    ];
+
+    mos.emitStatus();
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ mosStatus: "READY" });
+    expect(mos.statusRequests).toEqual([{ storyID: "s1", status: "READY" }]);
+  });
+
+  it("derives and sends NOT_READY VTR status for a missing newsroom clip", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        mosClipName: "MISSING",
+        raw: { storyBody: "" }
+      }
+    ];
+    createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([{ storyID: "s1", status: "NOT_READY" }]);
+  });
+
+  it("does not send VTR status when Octopus already has the computed status", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        mosClipName: "MISSING",
+        mosStatus: "NOT_READY",
+        raw: {}
+      }
+    ];
+    createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([]);
+  });
+
+  it("resends VTR status when inventory changes the computed readiness", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: { storyBody: "" }
+      }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+
+    mos.emitStatus();
+    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosStatus: "NOT_READY" }];
+    internals.inventory.clips = [
+      {
+        id: "IMPORTS/CLIP_ONE",
+        name: "CLIP_ONE",
+        folder: "IMPORTS",
+        fullPath: "IMPORTS/CLIP_ONE",
+        commandId: "CLIP_ONE",
+        online: true
+      }
+    ];
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([
+      { storyID: "s1", status: "NOT_READY" },
+      { storyID: "s1", status: "READY" }
+    ]);
+  });
+
+  it("does not send VTR status for a selected offline Octopus rundown", () => {
+    const mos = new FakeMos();
+    mos.status.availableRundowns = [{ roID: "12", roSlug: "Offline", receivedAt: "2026-07-11T10:00:00.000Z", online: false }];
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: {}
+      }
+    ];
+    createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([]);
   });
 
   it("filters empty newsroom stories unless the setting is enabled", () => {
