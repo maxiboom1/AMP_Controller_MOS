@@ -131,7 +131,7 @@ export function buildRoReqStoryStatusUpdate(
   messageID: number
 ): string {
   const storyPayload = storyPayloadWithColumn(story, "col19", status, "VTR_STATUS");
-  storyPayload.storyBody = storyPayload.storyBody ?? "";
+  storyPayload.storyBody = storyPayload.storyBody ?? storyBodyFromRundownItems(storyPayload) ?? "";
 
   return builder.build({
     mos: {
@@ -225,6 +225,16 @@ function storyPayloadWithColumn(story: MosRundownStory, columnKey: string, value
       ? { "@_name": columnName, "#text": value }
       : value;
   return payload;
+}
+
+function storyBodyFromRundownItems(payload: Record<string, unknown>): Record<string, unknown> | null {
+  if (payload.item === undefined || payload.item === null || payload.item === "") {
+    return null;
+  }
+
+  return {
+    storyItem: payload.item
+  };
 }
 
 function cloneStoryPayload(story: MosRundownStory): Record<string, unknown> {

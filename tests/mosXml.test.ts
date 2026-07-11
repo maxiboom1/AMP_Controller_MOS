@@ -259,4 +259,85 @@ describe("MOS XML helpers", () => {
       }
     });
   });
+
+  it("builds experimental VTR status updates by converting roList items into storyBody storyItems", () => {
+    const xml = buildRoReqStoryStatusUpdate(
+      defaultSettings.mos,
+      "9562509",
+      {
+        storyID: "10025669",
+        storySlug: "TEST_MOS",
+        storyNum: "",
+        mosClipName: "VTR_09SHAY",
+        mosStatus: "0",
+        raw: {
+          storyID: "10025669",
+          storySlug: "TEST_MOS",
+          storyNum: "",
+          item: {
+            itemID: "1",
+            itemSlug: "",
+            objID: "",
+            mosID: "",
+            itemEdStart: 0,
+            itemTrigger: "CHAINED",
+            mosExternalMetadata: {
+              mosScope: "STORY",
+              mosSchema: "octopus://ITEM/OCTEXT",
+              mosPayload: {
+                octext_elemLabel: "VTR",
+                octext_elemType: "video"
+              }
+            }
+          },
+          mosExternalMetadata: [
+            {
+              mosScope: "story",
+              mosSchema: "octopus://STORY/EXTRA",
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col18: { "@_name": "VTR ID", "#text": "VTR_09SHAY" },
+                    col19: { "@_name": "VTR_STATUS", "#text": "0" },
+                    col90: "VTR"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "READY",
+      1700
+    );
+
+    expect(parseMosXml(xml)).toMatchObject({
+      mos: {
+        roReqStoryAction: {
+          roStorySend: {
+            storyBody: {
+              storyItem: {
+                itemID: 1,
+                itemTrigger: "CHAINED",
+                mosExternalMetadata: {
+                  mosSchema: "octopus://ITEM/OCTEXT"
+                }
+              }
+            },
+            mosExternalMetadata: {
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col18: { "#text": "VTR_09SHAY" },
+                    col19: { "#text": "READY" },
+                    col90: "VTR"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+  });
 });
