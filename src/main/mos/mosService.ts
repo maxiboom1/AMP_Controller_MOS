@@ -35,6 +35,7 @@ export class MosService {
   private router: MosRouter;
   private statusListeners = new Set<() => void>();
   private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
+  private rundownStoryCache = new Map<string, { roSlug: string; stories: MosRundownStory[] }>();
   private messageID = 1;
   private connected = false;
   private pendingAutoRundownRequest = false;
@@ -132,10 +133,14 @@ export class MosService {
       return false;
     }
 
+    const rundown = this.status.availableRundowns.find((entry) => entry.roID === safeRoID);
+    if (rundown && !rundown.online) {
+      return this.restoreOfflineRundown(safeRoID, rundown.roSlug);
+    }
+
     const messageID = this.messageID++;
     const rawXml = buildRoReq(this.settings.mos, safeRoID, messageID);
     const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
-    const rundown = this.status.availableRundowns.find((entry) => entry.roID === safeRoID);
 
     this.status.loadingRundownId = sent ? safeRoID : "";
     this.status.selectedRundownId = safeRoID;
@@ -174,6 +179,7 @@ export class MosService {
     }
 
     this.status.availableRundowns = this.status.availableRundowns.filter((entry) => entry.roID !== safeRoID);
+    this.rundownStoryCache.delete(safeRoID);
     if (this.status.selectedRundownId === safeRoID) {
       this.status.selectedRundownId = "";
       this.status.selectedRundownSlug = "";
@@ -327,6 +333,9 @@ export class MosService {
         ]);
       }
       this.status.rundownStories = result.stories;
+      if (this.status.selectedRundownId) {
+        this.cacheSelectedRundown();
+      }
       this.status.loadingRundownId = "";
       this.status.lastRundownError = result.error;
       void this.logger.write("INFO", `MOS roList parsed: ${result.stories.length} stories`, {
@@ -361,8 +370,40 @@ export class MosService {
       this.status.rundownStories = result.rundownStories;
       this.status.loadingRundownId = result.loadingRundownId;
       this.status.lastRundownError = "";
+      this.cacheSelectedRundown();
       void this.logger.write("INFO", `MOS ${messageType} updated rundown state`, { description: result.description });
     }
+  }
+
+  private restoreOfflineRundown(roID: string, roSlug: string): boolean {
+    const cached = this.rundownStoryCache.get(roID);
+    this.status.selectedRundownId = roID;
+    this.status.selectedRundownSlug = cached?.roSlug || roSlug || roID;
+    this.status.loadingRundownId = "";
+    this.status.rundownStories = cached ? [...cached.stories] : [];
+    this.status.lastRundownError = cached ? "" : "Offline rundown has no cached stories";
+    void this.logger.write(
+      cached ? "INFO" : "WARN",
+      cached ? "MOS offline rundown restored from cache" : "MOS offline rundown cache missing",
+      {
+        roID,
+        roSlug: this.status.selectedRundownSlug,
+        stories: this.status.rundownStories.length
+      }
+    );
+    this.notify();
+    return Boolean(cached);
+  }
+
+  private cacheSelectedRundown(): void {
+    if (!this.status.selectedRundownId) {
+      return;
+    }
+
+    this.rundownStoryCache.set(this.status.selectedRundownId, {
+      roSlug: this.status.selectedRundownSlug || this.rundownSlugFor(this.status.selectedRundownId) || this.status.selectedRundownId,
+      stories: [...this.status.rundownStories]
+    });
   }
 
   private tryAutoRequestRundowns(): void {

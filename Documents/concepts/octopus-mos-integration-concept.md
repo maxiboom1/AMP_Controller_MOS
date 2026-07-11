@@ -22,7 +22,7 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 4. The operator selects a rundown; the app requests it with `roReq`.
 5. The app caches the Octopus rundown state separately from the manual playlist.
 6. The Newsroom rundown view is read-only for ordering and reflects Octopus updates.
-7. If Octopus deactivates a monitored rundown, the app keeps it visible as offline until the operator removes it or Octopus reactivates it.
+7. If Octopus deactivates a monitored rundown, the app keeps it visible as offline until the operator removes it or Octopus reactivates it; selecting that offline rundown restores the last cached story list locally.
 8. The app normalizes Octopus story metadata columns; `cols.col17` is the current VTR channel mapper.
 9. The app uses `cols.col18` as the story clip name, compares that clip name with TRIA inventory, and marks rows red/green.
 10. The app uses the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.

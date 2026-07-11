@@ -345,8 +345,19 @@ export class AppController {
 
   loadMosRundown(roID: unknown): AppSnapshot {
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
+    const rundown = this.mos?.snapshot().availableRundowns.find((entry) => entry.roID === safeRoID);
+    const offline = Boolean(rundown && !rundown.online);
     const sent = safeRoID ? (this.mos?.loadRundown(safeRoID) ?? false) : false;
-    this.setStatus(sent ? "info" : "warn", sent ? `MOS roReq sent: ${safeRoID}` : "MOS roReq failed");
+    this.setStatus(
+      sent ? "info" : "warn",
+      offline
+        ? sent
+          ? `Offline rundown restored: ${safeRoID}`
+          : "Offline rundown restore failed"
+        : sent
+          ? `MOS roReq sent: ${safeRoID}`
+          : "MOS roReq failed"
+    );
     return this.snapshotAndBroadcast();
   }
 
