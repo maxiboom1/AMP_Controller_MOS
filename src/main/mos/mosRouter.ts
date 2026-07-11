@@ -1,5 +1,14 @@
 import type { AppLogger } from "../logger.js";
-import { buildHeartbeat, buildListMachInfo, buildRoAck, findRoID, getMosMessageID, getMosMessageType, parseMosXml } from "./mosXml.js";
+import {
+  buildHeartbeat,
+  buildListMachInfo,
+  buildRoAck,
+  findRoID,
+  getMosMessageID,
+  getMosMessageType,
+  getRoAckDetails,
+  parseMosXml
+} from "./mosXml.js";
 import type { MosRouteResult, MosRouterOptions, MosWritableEndpoint } from "./mosTypes.js";
 
 export class MosRouter {
@@ -28,6 +37,7 @@ export class MosRouter {
     const messageType = getMosMessageType(parsed);
     const messageID = getMosMessageID(parsed);
     const roID = findRoID(parsed);
+    const ack = messageType === "roAck" ? getRoAckDetails(parsed) : null;
 
     await this.logger.write("RX", `MOS ${messageType} on ${endpoint.name}`, {
       endpoint: endpoint.name,
@@ -84,6 +94,7 @@ export class MosRouter {
       messageID,
       roID,
       ackSent,
+      ...(ack ? { ackStatus: ack.status, ackDescription: ack.description } : {}),
       parsed
     };
   }

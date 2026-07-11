@@ -1,5 +1,6 @@
 import type { MosRundownStory, MosRundownSummary } from "../../shared/types.js";
 import { asRecord, mosRoot, normalizeRundownStory, stringify } from "./mosRundownParser.js";
+import { extractRoStorySendXml } from "./mosXml.js";
 
 export interface MosRundownEventState {
   availableRundowns: MosRundownSummary[];
@@ -21,6 +22,7 @@ export function applyRundownEvent(
   state: MosRundownEventState,
   messageType: string,
   parsed: unknown,
+  rawXml = "",
   receivedAt = new Date().toISOString()
 ): MosRundownEventResult {
   const mos = mosRoot(parsed);
@@ -43,7 +45,7 @@ export function applyRundownEvent(
   }
 
   if (messageType === "roStorySend") {
-    return applyStorySend(next, mos.roStorySend);
+    return applyStorySend(next, mos.roStorySend, rawXml);
   }
 
   if (messageType === "roStoryReplace") {
@@ -132,14 +134,16 @@ function applyRundownMetadataReplace(state: MosRundownEventState, payload: unkno
   };
 }
 
-function applyStorySend(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+function applyStorySend(state: MosRundownEventState, payload: unknown, rawXml: string): MosRundownEventResult {
   const record = asRecord(payload);
   const roID = stringify(record?.roID).trim();
   if (!isSelectedRundown(state, roID)) {
     return unchanged(state);
   }
 
-  const story = normalizeRundownStory(record);
+  const normalized = normalizeRundownStory(record);
+  const rawStorySendXml = rawXml ? extractRoStorySendXml(rawXml) : null;
+  const story = normalized && rawStorySendXml ? { ...normalized, rawStorySendXml } : normalized;
   if (!story) {
     return unchanged(state);
   }

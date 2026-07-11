@@ -144,6 +144,7 @@ describe("MOS rundown event updates", () => {
   });
 
   it("stores direct roStorySend payloads so status updates can preserve the full story", () => {
+    const rawXml = `<mos><mosID>ABSMOS</mosID><ncsID>OCTOPUS</ncsID><messageID>1681</messageID><roStorySend><roID>9562509</roID><storyID>10025669</storyID><storySlug>TEST_MOS</storySlug><storyNum></storyNum><storyBody><p><pi>VTR</pi></p><storyItem><itemID>1</itemID><itemSlug></itemSlug><objID></objID><mosID></mosID><itemEdStart>0</itemEdStart><itemTrigger>CHAINED</itemTrigger><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://ITEM/OCTEXT</mosSchema><mosPayload><octext_elemLabel>VTR</octext_elemLabel><octext_elemType>video</octext_elemType></mosPayload></mosExternalMetadata></storyItem><colf>0</colf><colb>7</colb><p><pkg><colf>0</colf><colb>7</colb>sdfsdf</pkg></p></storyBody><mosExternalMetadata><mosScope>story</mosScope><mosSchema>octopus://STORY/EXTRA</mosSchema><mosPayload><octext_payloadStoryExtra><cols><col18 name="VTR ID">VTR_09SHAY</col18><col19 name="VTR_STATUS">0</col19><col90>VTR</col90></cols></octext_payloadStoryExtra></mosPayload></mosExternalMetadata><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://STORY/OCTEXT</mosSchema><mosPayload><octext_storyEdDur>9000</octext_storyEdDur><octext_slugTotalDur>9000</octext_slugTotalDur><octext_storyPlanDur>9000</octext_storyPlanDur><octext_storyType>0</octext_storyType><octext_storyRepname></octext_storyRepname><octext_storyPresname></octext_storyPresname></mosPayload></mosExternalMetadata></roStorySend></mos>`;
     const result = applyRundownEvent(
       {
         ...state(),
@@ -151,16 +152,16 @@ describe("MOS rundown event updates", () => {
         rundownStories: []
       },
       "roStorySend",
-      parseMosXml(
-        `<mos><mosID>ABSMOS</mosID><ncsID>OCTOPUS</ncsID><messageID>1681</messageID><roStorySend><roID>9562509</roID><storyID>10025669</storyID><storySlug>TEST_MOS</storySlug><storyNum></storyNum><storyBody><p><pi>VTR</pi></p><storyItem><itemID>1</itemID><itemSlug></itemSlug><objID></objID><mosID></mosID><itemEdStart>0</itemEdStart><itemTrigger>CHAINED</itemTrigger><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://ITEM/OCTEXT</mosSchema><mosPayload><octext_elemLabel>VTR</octext_elemLabel><octext_elemType>video</octext_elemType></mosPayload></mosExternalMetadata></storyItem><colf>0</colf><colb>7</colb><p><pkg><colf>0</colf><colb>7</colb>sdfsdf</pkg></p></storyBody><mosExternalMetadata><mosScope>story</mosScope><mosSchema>octopus://STORY/EXTRA</mosSchema><mosPayload><octext_payloadStoryExtra><cols><col18 name="VTR ID">VTR_09SHAY</col18><col19 name="VTR_STATUS">0</col19><col90>VTR</col90></cols></octext_payloadStoryExtra></mosPayload></mosExternalMetadata><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://STORY/OCTEXT</mosSchema><mosPayload><octext_storyEdDur>9000</octext_storyEdDur><octext_slugTotalDur>9000</octext_slugTotalDur><octext_storyPlanDur>9000</octext_storyPlanDur><octext_storyType>0</octext_storyType><octext_storyRepname></octext_storyRepname><octext_storyPresname></octext_storyPresname></mosPayload></mosExternalMetadata></roStorySend></mos>`
-      )
+      parseMosXml(rawXml),
+      rawXml
     );
 
     expect(result.rundownStories[0]).toMatchObject({
       storyID: "10025669",
       storySlug: "TEST_MOS",
       mosClipName: "VTR_09SHAY",
-      mosStatus: "0"
+      mosStatus: "0",
+      rawStorySendXml: expect.stringContaining("<roStorySend>")
     });
 
     const updateXml = buildRoReqStoryStatusUpdate(

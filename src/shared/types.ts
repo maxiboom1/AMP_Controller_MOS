@@ -156,6 +156,7 @@ export interface MosRundownStory {
   mosClipName?: string;
   mosStatus?: string;
   metadataColumns?: Record<string, string>;
+  rawStorySendXml?: string;
   raw: unknown;
 }
 

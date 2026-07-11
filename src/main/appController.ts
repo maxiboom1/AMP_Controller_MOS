@@ -234,7 +234,7 @@ export class AppController {
       this.syncNewsroomStoryStatuses();
       this.broadcast();
     });
-    this.mos?.onRoAck((ack) => this.handleMosRoAck(ack.messageID));
+    this.mos?.onRoAck((ack) => this.handleMosRoAck(ack.messageID, ack.accepted, ack.description || ack.status));
     this.syncTallyListener();
   }
 
@@ -1042,6 +1042,9 @@ export class AppController {
       if (!story.mosClipName?.trim()) {
         continue;
       }
+      if (!story.rawStorySendXml) {
+        continue;
+      }
 
       const computedStatus = this.deriveNewsroomStoryStatus(story);
       if (this.normalizeStoryStatus(story.mosStatus) === computedStatus) {
@@ -1098,7 +1101,7 @@ export class AppController {
     return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
   }
 
-  private handleMosRoAck(messageID: string): void {
+  private handleMosRoAck(messageID: string, accepted = true, detail = ""): void {
     const storyID = this.newsroomSyncByMessageID.get(messageID);
     if (!storyID) {
       return;
@@ -1107,6 +1110,16 @@ export class AppController {
     this.newsroomSyncByMessageID.delete(messageID);
     this.clearNewsroomSyncTimeout(storyID);
     const runtime = this.newsroomRuntime.get(storyID);
+    if (!accepted) {
+      if (runtime?.channelSyncState === "syncing") {
+        runtime.channelSyncState = "error";
+      }
+      const reason = detail ? `: ${detail}` : "";
+      this.setStatus("warn", `Octopus channel sync rejected${reason}`);
+      this.broadcast();
+      return;
+    }
+
     if (runtime?.operatorChannel) {
       const syncedChannel = runtime.operatorChannel;
       runtime.staleNewsroomChannel = runtime.newsroomChannel;

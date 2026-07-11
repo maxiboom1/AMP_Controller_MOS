@@ -21,8 +21,18 @@ export interface MosRouteResult {
   messageID: string;
   roID: string | null;
   ackSent: boolean;
+  ackStatus?: string;
+  ackDescription?: string;
   parsed?: unknown;
   error?: string;
+}
+
+export interface MosRoAck {
+  messageID: string;
+  roID: string | null;
+  accepted: boolean;
+  status: string;
+  description: string;
 }
 
 export interface MosRouterOptions {

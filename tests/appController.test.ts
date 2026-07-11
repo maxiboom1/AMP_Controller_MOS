@@ -107,7 +107,9 @@ function emptyMosStatus(): MosStatus {
 class FakeMos {
   status = emptyMosStatus();
   private listeners = new Set<() => void>();
-  private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
+  private roAckListeners = new Set<
+    (ack: { messageID: string; roID: string | null; accepted: boolean; status: string; description: string }) => void
+  >();
   replaceRequests: Array<{ storyID: string; channel: ChannelId; messageID: string }> = [];
   statusRequests: Array<{ storyID: string; status: VtrStoryStatus }> = [];
   replaceShouldSend = true;
@@ -127,7 +129,9 @@ class FakeMos {
     return () => this.listeners.delete(listener);
   }
 
-  onRoAck(listener: (ack: { messageID: string; roID: string | null }) => void): () => void {
+  onRoAck(
+    listener: (ack: { messageID: string; roID: string | null; accepted: boolean; status: string; description: string }) => void
+  ): () => void {
     this.roAckListeners.add(listener);
     return () => this.roAckListeners.delete(listener);
   }
@@ -138,9 +142,15 @@ class FakeMos {
     }
   }
 
-  emitRoAck(messageID: string): void {
+  emitRoAck(messageID: string, accepted = true): void {
     for (const listener of this.roAckListeners) {
-      listener({ messageID, roID: this.status.selectedRundownId });
+      listener({
+        messageID,
+        roID: this.status.selectedRundownId,
+        accepted,
+        status: accepted ? "" : "NACK",
+        description: ""
+      });
     }
   }
 
@@ -336,6 +346,7 @@ describe("AppController transport state", () => {
         storyNum: "7",
         mosVtrChannel: "A",
         mosClipName: "CLIP_ONE",
+        rawStorySendXml: "<roStorySend><roID>12</roID><storyID>s1</storyID><storyBody/></roStorySend>",
         raw: { storyBody: "" }
       }
     ];
@@ -367,6 +378,7 @@ describe("AppController transport state", () => {
         storyNum: "7",
         mosVtrChannel: "A",
         mosClipName: "MISSING",
+        rawStorySendXml: "<roStorySend><roID>12</roID><storyID>s1</storyID><storyBody/></roStorySend>",
         raw: { storyBody: "" }
       }
     ];
@@ -388,6 +400,27 @@ describe("AppController transport state", () => {
         mosClipName: "MISSING",
         mosStatus: "NOT_READY",
         raw: {}
+      }
+    ];
+    createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([]);
+  });
+
+  it("waits for a direct roStorySend before sending VTR status", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "7",
+        mosClipName: "MISSING",
+        raw: {
+          storyID: "s1",
+          item: { itemID: "1" }
+        }
       }
     ];
     createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
@@ -424,6 +457,7 @@ describe("AppController transport state", () => {
         storyNum: "7",
         mosVtrChannel: "A",
         mosClipName: "CLIP_ONE",
+        rawStorySendXml: "<roStorySend><roID>12</roID><storyID>s1</storyID><storyBody/></roStorySend>",
         raw: { storyBody: "" }
       }
     ];

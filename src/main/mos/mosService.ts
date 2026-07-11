@@ -13,7 +13,7 @@ import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownStories } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
 import { buildRoReq, buildRoReqAll, buildRoReqStoryStatusUpdate, buildRoStoryReplace } from "./mosXml.js";
-import type { MosEndpointName, MosEndpointStatusUpdate } from "./mosTypes.js";
+import type { MosEndpointName, MosEndpointStatusUpdate, MosRoAck } from "./mosTypes.js";
 
 const defaultEndpoint = {
   state: "disconnected" as const,
@@ -22,6 +22,7 @@ const defaultEndpoint = {
 
 interface StoryStatusQueueEntry {
   key: string;
+  fingerprint: string;
   roID: string;
   storyID: string;
   story: MosRundownStory;
@@ -55,12 +56,13 @@ export class MosService {
   private endpoints: Record<MosEndpointName, MosEndpoint>;
   private router: MosRouter;
   private statusListeners = new Set<() => void>();
-  private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
+  private roAckListeners = new Set<(ack: MosRoAck) => void>();
   private rundownStoryCache = new Map<string, { roSlug: string; stories: MosRundownStory[] }>();
   private storyStatusQueue: StoryStatusQueueEntry[] = [];
   private activeStoryStatusUpdate: ActiveStoryStatusUpdate | null = null;
   private desiredStoryStatuses = new Map<string, VtrStoryStatus>();
-  private confirmedStoryStatuses = new Map<string, VtrStoryStatus>();
+  private confirmedStoryStatuses = new Map<string, string>();
+  private rejectedStoryStatuses = new Map<string, string>();
   private messageID = 1;
   private connected = false;
   private pendingAutoRundownRequest = false;
@@ -82,7 +84,7 @@ export class MosService {
     return () => this.statusListeners.delete(listener);
   }
 
-  onRoAck(listener: (ack: { messageID: string; roID: string | null }) => void): () => void {
+  onRoAck(listener: (ack: MosRoAck) => void): () => void {
     this.roAckListeners.add(listener);
     return () => this.roAckListeners.delete(listener);
   }
@@ -256,17 +258,22 @@ export class MosService {
 
   syncStoryStatus(story: MosRundownStory, status: VtrStoryStatus): { queued: boolean; messageID: string; roID: string } {
     const roID = this.status.selectedRundownId.trim();
-    if (!roID || !story.storyID) {
+    if (!roID || !story.storyID || !story.rawStorySendXml) {
       return { queued: false, messageID: "", roID };
     }
 
     const key = storyStatusKey(roID, story.storyID);
-    if (this.desiredStoryStatuses.get(key) === status || this.confirmedStoryStatuses.get(key) === status) {
+    const fingerprint = storyStatusFingerprint(story, status);
+    if (
+      this.desiredStoryStatuses.get(key) === status ||
+      this.confirmedStoryStatuses.get(key) === fingerprint ||
+      this.rejectedStoryStatuses.get(key) === fingerprint
+    ) {
       return { queued: false, messageID: "", roID };
     }
 
     this.storyStatusQueue = this.storyStatusQueue.filter((entry) => entry.key !== key);
-    this.storyStatusQueue.push({ key, roID, storyID: story.storyID, story, status });
+    this.storyStatusQueue.push({ key, fingerprint, roID, storyID: story.storyID, story, status });
     this.desiredStoryStatuses.set(key, status);
     this.pumpStoryStatusQueue();
     return { queued: true, messageID: "", roID };
@@ -326,10 +333,13 @@ export class MosService {
             this.status.lastError = result.error;
           }
           if (result.messageType === "roAck") {
-            this.handleStoryStatusAck(result.messageID);
-            this.notifyRoAck({ messageID: result.messageID, roID: result.roID });
+            const status = result.ackStatus ?? "";
+            const description = result.ackDescription ?? "";
+            const accepted = !status.toUpperCase().startsWith("NACK");
+            this.handleStoryStatusAck(result.messageID, accepted, description || status);
+            this.notifyRoAck({ messageID: result.messageID, roID: result.roID, accepted, status, description });
           }
-          this.applyRundownPayload(result.messageType, result.parsed);
+          this.applyRundownPayload(result.messageType, result.parsed, rawXml);
           this.notify();
         });
       });
@@ -350,7 +360,7 @@ export class MosService {
     this.notify();
   }
 
-  private applyRundownPayload(messageType: string, parsed: unknown): void {
+  private applyRundownPayload(messageType: string, parsed: unknown, rawXml = ""): void {
     if (messageType === "roListAll") {
       const result = parseRundownListAll(parsed);
       this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, result.rundowns);
@@ -398,7 +408,8 @@ export class MosService {
         loadingRundownId: this.status.loadingRundownId
       },
       messageType,
-      parsed
+      parsed,
+      rawXml
     );
 
     if (result.error) {
@@ -492,6 +503,7 @@ export class MosService {
       if (this.activeStoryStatusUpdate?.messageID !== String(messageID)) {
         return;
       }
+      this.rejectedStoryStatuses.set(entry.key, entry.fingerprint);
       this.desiredStoryStatuses.delete(entry.key);
       this.activeStoryStatusUpdate = null;
       this.status.lastRundownError = `VTR status update timed out: ${entry.story.storySlug || entry.storyID}`;
@@ -507,13 +519,26 @@ export class MosService {
     this.notify();
   }
 
-  private handleStoryStatusAck(messageID: string): void {
+  private handleStoryStatusAck(messageID: string, accepted = true, detail = ""): void {
     if (!this.activeStoryStatusUpdate || this.activeStoryStatusUpdate.messageID !== messageID) {
       return;
     }
 
     clearTimeout(this.activeStoryStatusUpdate.timer);
-    this.confirmedStoryStatuses.set(this.activeStoryStatusUpdate.key, this.activeStoryStatusUpdate.status);
+    if (!accepted) {
+      const rejected = this.activeStoryStatusUpdate;
+      this.rejectedStoryStatuses.set(rejected.key, rejected.fingerprint);
+      this.desiredStoryStatuses.delete(rejected.key);
+      this.activeStoryStatusUpdate = null;
+      const reason = detail ? ` (${detail})` : "";
+      this.status.lastRundownError = `VTR status update rejected by Octopus: ${rejected.story.storySlug || rejected.storyID}${reason}`;
+      this.notify();
+      this.pumpStoryStatusQueue();
+      return;
+    }
+
+    this.confirmedStoryStatuses.set(this.activeStoryStatusUpdate.key, this.activeStoryStatusUpdate.fingerprint);
+    this.rejectedStoryStatuses.delete(this.activeStoryStatusUpdate.key);
     this.desiredStoryStatuses.delete(this.activeStoryStatusUpdate.key);
     this.activeStoryStatusUpdate = null;
     this.status.lastRundownError = "";
@@ -561,7 +586,7 @@ export class MosService {
     }
   }
 
-  private notifyRoAck(ack: { messageID: string; roID: string | null }): void {
+  private notifyRoAck(ack: MosRoAck): void {
     for (const listener of this.roAckListeners) {
       listener(ack);
     }
@@ -595,4 +620,8 @@ function mergeRundowns(previous: MosRundownSummary[], incoming: MosRundownSummar
 
 function storyStatusKey(roID: string, storyID: string): string {
   return `${roID}:${storyID}`;
+}
+
+function storyStatusFingerprint(story: MosRundownStory, status: VtrStoryStatus): string {
+  return `${status}\u0000${story.rawStorySendXml ?? ""}`;
 }

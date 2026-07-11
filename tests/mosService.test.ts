@@ -45,6 +45,10 @@ const settings: AppSettings = {
   }
 };
 
+function directStoryXml(storyID: string, clipName: string): string {
+  return `<roStorySend><roID>9562509</roID><storyID>${storyID}</storyID><storySlug>${storyID}</storySlug><storyNum></storyNum><storyBody/><mosExternalMetadata><mosScope>story</mosScope><mosSchema>octopus://STORY/EXTRA</mosSchema><mosPayload><octext_payloadStoryExtra><cols><col18 name="VTR ID">${clipName}</col18></cols></octext_payloadStoryExtra></mosPayload></mosExternalMetadata></roStorySend>`;
+}
+
 describe("MosService offline rundown cache", () => {
   it("restores an offline rundown from cached stories instead of requesting it", () => {
     const service = new MosService(settings, { write: vi.fn(async () => undefined) });
@@ -99,7 +103,7 @@ describe("MosService story VTR status queue", () => {
     const sentXml: string[] = [];
     const internals = service as unknown as {
       sendOnRundownSocket: (rawXml: string) => { endpointName: "rundownClient"; sent: boolean };
-      handleStoryStatusAck: (messageID: string) => void;
+      handleStoryStatusAck: (messageID: string, accepted?: boolean, detail?: string) => void;
     };
     internals.sendOnRundownSocket = (rawXml: string) => {
       sentXml.push(rawXml);
@@ -116,6 +120,7 @@ describe("MosService story VTR status queue", () => {
         storySlug: "333",
         storyNum: "",
         mosClipName: "STALE_CLIP",
+        rawStorySendXml: directStoryXml("10025670", "STALE_CLIP"),
         raw: {
           storyID: "10025670",
           storySlug: "333",
@@ -145,7 +150,7 @@ describe("MosService story VTR status queue", () => {
     expect(result.queued).toBe(true);
     expect(parsed.mos.roReqStoryAction).toBeTruthy();
     expect(parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata.mosPayload.octext_payloadStoryExtra.cols).toMatchObject({
-      col18: "STALE_CLIP"
+      col18: { "#text": "STALE_CLIP" }
     });
     expect(service.snapshot().debugLog.at(-1)).toMatchObject({
       direction: "TX",
@@ -159,7 +164,8 @@ describe("MosService story VTR status queue", () => {
         storyID: "10025670",
         storySlug: "333",
         storyNum: "",
-        mosClipName: "CLIP_ONE",
+        mosClipName: "STALE_CLIP",
+        rawStorySendXml: directStoryXml("10025670", "STALE_CLIP"),
         raw: {}
       },
       "READY"
@@ -184,9 +190,24 @@ describe("MosService story VTR status queue", () => {
     state.selectedRundownId = "9562509";
     (service as unknown as { status: typeof state }).status = state;
 
-    service.syncStoryStatus({ storyID: "a", storySlug: "A", storyNum: "", raw: { storyID: "a", storySlug: "A", storyBody: "" } }, "READY");
     service.syncStoryStatus(
-      { storyID: "b", storySlug: "B", storyNum: "", raw: { storyID: "b", storySlug: "B", storyBody: "" } },
+      {
+        storyID: "a",
+        storySlug: "A",
+        storyNum: "",
+        rawStorySendXml: directStoryXml("a", "A"),
+        raw: { storyID: "a", storySlug: "A", storyBody: "" }
+      },
+      "READY"
+    );
+    service.syncStoryStatus(
+      {
+        storyID: "b",
+        storySlug: "B",
+        storyNum: "",
+        rawStorySendXml: directStoryXml("b", "B"),
+        raw: { storyID: "b", storySlug: "B", storyBody: "" }
+      },
       "NOT_READY"
     );
 
@@ -197,7 +218,7 @@ describe("MosService story VTR status queue", () => {
     expect(service.snapshot().lastRundownError).toContain("VTR status update timed out: A");
   });
 
-  it("sends status updates from rundown-list story metadata with empty story body for the experiment", () => {
+  it("does not send status updates from rundown-list metadata before direct roStorySend", () => {
     const service = new MosService(settings, { write: vi.fn(async () => undefined) });
     const sentXml: string[] = [];
     const internals = service as unknown as {
@@ -235,27 +256,49 @@ describe("MosService story VTR status queue", () => {
       "READY"
     );
 
+    expect(sentXml).toHaveLength(0);
+  });
+
+  it("treats NACK as rejection and suppresses an immediate retry", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const sentXml: string[] = [];
+    const internals = service as unknown as {
+      sendOnRundownSocket: (rawXml: string) => { endpointName: "rundownClient"; sent: boolean };
+      handleStoryStatusAck: (messageID: string, accepted?: boolean, detail?: string) => void;
+    };
+    internals.sendOnRundownSocket = (rawXml: string) => {
+      sentXml.push(rawXml);
+      return { endpointName: "rundownClient", sent: true };
+    };
+
+    const state = service.snapshot();
+    state.selectedRundownId = "9562509";
+    (service as unknown as { status: typeof state }).status = state;
+    const story = {
+      storyID: "10025669",
+      storySlug: "TEST_MOS",
+      storyNum: "",
+      mosClipName: "VTR_09SHAY",
+      rawStorySendXml: directStoryXml("10025669", "VTR_09SHAY"),
+      raw: {}
+    };
+
+    service.syncStoryStatus(story, "READY");
+    const messageID = String((parseMosXml(sentXml[0]) as { mos: { messageID: number } }).mos.messageID);
+    internals.handleStoryStatusAck(messageID, false, "NACK");
+    service.syncStoryStatus(story, "READY");
+
     expect(sentXml).toHaveLength(1);
-    expect(parseMosXml(sentXml[0])).toMatchObject({
-      mos: {
-        roReqStoryAction: {
-          roStorySend: {
-            storyBody: "",
-            mosExternalMetadata: {
-              mosPayload: {
-                octext_payloadStoryExtra: {
-                  cols: {
-                    col18: "CLIP_ONE",
-                    col19: {
-                      "#text": "READY"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    });
+    expect(service.snapshot().lastRundownError).toContain("rejected by Octopus: TEST_MOS (NACK)");
+
+    service.syncStoryStatus(
+      {
+        ...story,
+        rawStorySendXml: directStoryXml("10025669", "VTR_09SHAY_CHANGED")
+      },
+      "READY"
+    );
+
+    expect(sentXml).toHaveLength(2);
   });
 });
