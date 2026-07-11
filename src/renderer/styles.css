@@ -647,16 +647,14 @@ button {
   width: 100%;
   min-height: 34px;
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 0;
   border-bottom: 1px solid #252525;
   background: transparent;
   color: #d7d7d7;
   text-align: left;
-  cursor: pointer;
 }
 
 .rundown-list-item:hover {
@@ -668,17 +666,64 @@ button {
   box-shadow: inset 3px 0 0 #31ce8a;
 }
 
-.rundown-list-item span {
+.rundown-list-item.offline {
+  animation: offline-rundown-blink 1.2s ease-in-out infinite;
+  color: #ffb5b5;
+  box-shadow: inset 3px 0 0 #d84d4d;
+}
+
+.rundown-select-button {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rundown-select-button span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.rundown-remove-button {
+  width: 18px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #824343;
+  border-radius: 3px;
+  background: #321d1f;
+  color: #ff9d9d;
+  cursor: pointer;
+}
+
+.rundown-remove-button:hover {
+  border-color: #d15a5a;
+  color: #ffffff;
+}
+
 .rundown-list-item strong {
   color: #bbc037;
   font-size: 11px;
   font-weight: 500;
+}
+
+@keyframes offline-rundown-blink {
+  0%,
+  100% {
+    background: rgba(105, 32, 37, 0.42);
+  }
+
+  50% {
+    background: rgba(175, 44, 49, 0.18);
+  }
 }
 
 .newsroom-empty,
@@ -692,6 +737,11 @@ button {
   color: #d37d7d;
   border-bottom: 1px solid #303030;
   background: #2b1f22;
+}
+
+.footer-offline-warning {
+  color: #ff6969;
+  font-weight: 800;
 }
 
 .inventory-clip {

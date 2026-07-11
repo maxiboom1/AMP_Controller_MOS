@@ -11,7 +11,7 @@ const baseStories: MosRundownStory[] = [
 
 function state(): MosRundownEventState {
   return {
-    availableRundowns: [{ roID: "12", roSlug: "Evening", receivedAt: "2026-07-10T00:00:00.000Z" }],
+    availableRundowns: [{ roID: "12", roSlug: "Evening", receivedAt: "2026-07-10T00:00:00.000Z", online: true }],
     selectedRundownId: "12",
     selectedRundownSlug: "Evening",
     rundownStories: baseStories,
@@ -31,12 +31,23 @@ describe("MOS rundown event updates", () => {
     expect(result.availableRundowns[0].roSlug).toBe("Late News");
   });
 
-  it("clears the selected rundown when Octopus deletes it", () => {
+  it("marks the selected rundown offline when Octopus deactivates it", () => {
     const result = applyRundownEvent(state(), "roDelete", parseMosXml("<mos><roDelete><roID>12</roID></roDelete></mos>"));
 
-    expect(result.selectedRundownId).toBe("");
-    expect(result.rundownStories).toEqual([]);
-    expect(result.availableRundowns).toEqual([]);
+    expect(result.selectedRundownId).toBe("12");
+    expect(result.rundownStories).toEqual(baseStories);
+    expect(result.availableRundowns).toMatchObject([{ roID: "12", roSlug: "Evening", online: false }]);
+  });
+
+  it("reactivates an offline rundown when Octopus creates it again", () => {
+    const offline = applyRundownEvent(state(), "roDelete", parseMosXml("<mos><roDelete><roID>12</roID></roDelete></mos>"));
+    const result = applyRundownEvent(
+      offline,
+      "roCreate",
+      parseMosXml("<mos><roCreate><roID>12</roID><roSlug>Evening</roSlug></roCreate></mos>")
+    );
+
+    expect(result.availableRundowns).toMatchObject([{ roID: "12", roSlug: "Evening", online: true }]);
   });
 
   it("inserts a new story before the target story", () => {

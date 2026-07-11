@@ -1,4 +1,4 @@
-import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosStatus } from "../../shared/types.js";
+import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosRundownSummary, MosStatus } from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
@@ -159,6 +159,32 @@ export class MosService {
     return sent;
   }
 
+  removeOfflineRundown(roID: string): boolean {
+    const safeRoID = roID.trim();
+    const rundown = this.status.availableRundowns.find((entry) => entry.roID === safeRoID);
+    if (!safeRoID || !rundown) {
+      this.status.lastRundownError = "Cannot remove rundown: missing offline rundown";
+      this.notify();
+      return false;
+    }
+    if (rundown.online) {
+      this.status.lastRundownError = "Cannot remove rundown while it is online";
+      this.notify();
+      return false;
+    }
+
+    this.status.availableRundowns = this.status.availableRundowns.filter((entry) => entry.roID !== safeRoID);
+    if (this.status.selectedRundownId === safeRoID) {
+      this.status.selectedRundownId = "";
+      this.status.selectedRundownSlug = "";
+      this.status.rundownStories = [];
+      this.status.loadingRundownId = "";
+    }
+    this.status.lastRundownError = "";
+    this.notify();
+    return true;
+  }
+
   replaceStoryChannel(story: MosRundownStory, channel: ChannelId): { sent: boolean; messageID: string; roID: string } {
     const roID = this.status.selectedRundownId.trim();
     if (!roID || !story.storyID) {
@@ -277,7 +303,7 @@ export class MosService {
   private applyRundownPayload(messageType: string, parsed: unknown): void {
     if (messageType === "roListAll") {
       const result = parseRundownListAll(parsed);
-      this.status.availableRundowns = result.rundowns;
+      this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, result.rundowns);
       this.status.lastRundownError = result.error;
       void this.logger.write("INFO", `MOS roListAll parsed: ${result.rundowns.length} rundowns`);
       return;
@@ -290,6 +316,16 @@ export class MosService {
       }
       this.status.selectedRundownId = result.roID || this.status.loadingRundownId || this.status.selectedRundownId;
       this.status.selectedRundownSlug = result.roSlug || this.rundownSlugFor(this.status.selectedRundownId);
+      if (this.status.selectedRundownId) {
+        this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, [
+          {
+            roID: this.status.selectedRundownId,
+            roSlug: this.status.selectedRundownSlug || this.status.selectedRundownId,
+            receivedAt: new Date().toISOString(),
+            online: true
+          }
+        ]);
+      }
       this.status.rundownStories = result.stories;
       this.status.loadingRundownId = "";
       this.status.lastRundownError = result.error;
@@ -387,4 +423,17 @@ export class MosService {
     ].slice(-200);
     this.notify();
   }
+}
+
+function mergeRundowns(previous: MosRundownSummary[], incoming: MosRundownSummary[]): MosRundownSummary[] {
+  const next = [...previous];
+  for (const rundown of incoming) {
+    const index = next.findIndex((entry) => entry.roID === rundown.roID);
+    if (index < 0) {
+      next.push(rundown);
+    } else {
+      next[index] = { ...next[index], ...rundown, online: true };
+    }
+  }
+  return next;
 }

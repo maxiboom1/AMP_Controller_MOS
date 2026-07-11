@@ -19,7 +19,7 @@ describe("MOS rundown parser", () => {
       "2026-07-09T00:00:00.000Z"
     );
 
-    expect(result.rundowns).toEqual([{ roID: "12", roSlug: "Evening", receivedAt: "2026-07-09T00:00:00.000Z" }]);
+    expect(result.rundowns).toEqual([{ roID: "12", roSlug: "Evening", receivedAt: "2026-07-09T00:00:00.000Z", online: true }]);
   });
 
   it("normalizes multiple roListAll rundowns", () => {

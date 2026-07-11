@@ -33,7 +33,7 @@ export function parseRundownListAll(parsed: unknown, receivedAt = new Date().toI
       const record = asRecord(entry);
       const roID = stringify(record?.roID).trim();
       const roSlug = stringify(record?.roSlug).trim();
-      return roID ? [{ roID, roSlug: roSlug || roID, receivedAt }] : [];
+      return roID ? [{ roID, roSlug: roSlug || roID, receivedAt, online: true }] : [];
     })
     .filter((rundown, index, list) => list.findIndex((entry) => entry.roID === rundown.roID) === index);
 

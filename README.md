@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.0.13`
+Version: `2.0.14`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -65,6 +65,12 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.0.14
+
+- Keep Octopus-deactivated rundowns in the rundown list as offline instead of immediately removing them.
+- Added blinking red offline rundown rows, an operator-only minus remove control for offline rundowns, and a footer warning for the selected offline rundown.
+- Reactivate retained offline rundowns automatically when Octopus publishes them again.
 
 ### 2.0.13
 

@@ -22,13 +22,14 @@ Integrate the Electron TRIA AMP Controller with Octopus NRCS over MOS 2.8.5 so o
 4. The operator selects a rundown; the app requests it with `roReq`.
 5. The app caches the Octopus rundown state separately from the manual playlist.
 6. The Newsroom rundown view is read-only for ordering and reflects Octopus updates.
-7. The app normalizes Octopus story metadata columns; `cols.col17` is the current VTR channel mapper.
-8. The app uses `cols.col18` as the story clip name, compares that clip name with TRIA inventory, and marks rows red/green.
-9. The app uses the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
-10. Operators can override Newsroom loop/channel state in session while Octopus remains the source of truth for ordering and story lifecycle.
-11. Idle unsynced channel overrides can be pushed back to Octopus with `roStoryReplace`; cued/playing rows are protected.
-12. Newsroom channel authority is split into the latest valid Octopus `newsroomChannel`, the session-only `operatorChannel`, and a derived playback assignment. Operator overrides keep priority until the operator restores the latest Octopus mapping.
-13. Later milestones send clip readiness/status feedback back to Octopus.
+7. If Octopus deactivates a monitored rundown, the app keeps it visible as offline until the operator removes it or Octopus reactivates it.
+8. The app normalizes Octopus story metadata columns; `cols.col17` is the current VTR channel mapper.
+9. The app uses `cols.col18` as the story clip name, compares that clip name with TRIA inventory, and marks rows red/green.
+10. The app uses the A/B/C/D value from `cols.col17` to auto-assign rows to TRIA channels A/B/C/D.
+11. Operators can override Newsroom loop/channel state in session while Octopus remains the source of truth for ordering and story lifecycle.
+12. Idle unsynced channel overrides can be restored to the latest Octopus mapping; cued/playing rows are protected.
+13. Newsroom channel authority is split into the latest valid Octopus `newsroomChannel`, the session-only `operatorChannel`, and a derived playback assignment. Operator overrides keep priority until the operator restores the latest Octopus mapping.
+14. Later milestones send clip readiness/status feedback back to Octopus.
 
 ## Expected Octopus Data
 

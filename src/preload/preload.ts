@@ -10,6 +10,7 @@ const api: AppApi = {
   disconnectMos: () => ipcRenderer.invoke("app:disconnectMos"),
   requestMosRundowns: () => ipcRenderer.invoke("app:requestMosRundowns"),
   loadMosRundown: (roID: string) => ipcRenderer.invoke("app:loadMosRundown", roID),
+  removeOfflineMosRundown: (roID: string) => ipcRenderer.invoke("app:removeOfflineMosRundown", roID),
   selectNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
   cueNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:cueNewsroomStory", storyID),
   playNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:playNewsroomStory", storyID),

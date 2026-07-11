@@ -10,6 +10,7 @@ export interface AppIpcController {
   disconnectMos: () => AppSnapshot;
   requestMosRundowns: () => AppSnapshot;
   loadMosRundown: (roID: unknown) => AppSnapshot;
+  removeOfflineMosRundown: (roID: unknown) => AppSnapshot;
   selectNewsroomStory: (storyID: unknown) => AppSnapshot;
   cueNewsroomStory: (storyID: unknown) => AppSnapshot;
   playNewsroomStory: (storyID: unknown) => AppSnapshot;
@@ -40,6 +41,7 @@ export function installAppIpc(controller: AppIpcController): void {
   ipcMain.handle("app:disconnectMos", async () => controller.disconnectMos());
   ipcMain.handle("app:requestMosRundowns", async () => controller.requestMosRundowns());
   ipcMain.handle("app:loadMosRundown", async (_event, roID: unknown) => controller.loadMosRundown(roID));
+  ipcMain.handle("app:removeOfflineMosRundown", async (_event, roID: unknown) => controller.removeOfflineMosRundown(roID));
   ipcMain.handle("app:selectNewsroomStory", async (_event, storyID: unknown) => controller.selectNewsroomStory(storyID));
   ipcMain.handle("app:cueNewsroomStory", async (_event, storyID: unknown) => controller.cueNewsroomStory(storyID));
   ipcMain.handle("app:playNewsroomStory", async (_event, storyID: unknown) => controller.playNewsroomStory(storyID));

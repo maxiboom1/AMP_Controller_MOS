@@ -143,6 +143,7 @@ export interface MosRundownSummary {
   roID: string;
   roSlug: string;
   receivedAt: string;
+  online: boolean;
 }
 
 export interface MosRundownStory {
@@ -237,6 +238,7 @@ export interface AppApi {
   disconnectMos: () => Promise<AppSnapshot>;
   requestMosRundowns: () => Promise<AppSnapshot>;
   loadMosRundown: (roID: string) => Promise<AppSnapshot>;
+  removeOfflineMosRundown: (roID: string) => Promise<AppSnapshot>;
   selectNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
   cueNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
   playNewsroomStory: (storyID: string) => Promise<AppSnapshot>;

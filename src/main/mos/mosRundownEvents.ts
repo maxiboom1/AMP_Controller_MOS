@@ -35,7 +35,7 @@ export function applyRundownEvent(
   }
 
   if (messageType === "roDelete") {
-    return applyRundownDelete(next, mos.roDelete);
+    return applyRundownDelete(next, mos.roDelete, receivedAt);
   }
 
   if (messageType === "roMetadataReplace") {
@@ -83,29 +83,31 @@ function applyRundownCreate(state: MosRundownEventState, payload: unknown, recei
 
   return {
     ...state,
-    availableRundowns: upsertRundown(state.availableRundowns, { roID, roSlug, receivedAt }),
+    availableRundowns: upsertRundown(state.availableRundowns, { roID, roSlug, receivedAt, online: true }),
     applied: true,
     description: `Rundown created: ${roSlug}`,
     error: ""
   };
 }
 
-function applyRundownDelete(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
+function applyRundownDelete(state: MosRundownEventState, payload: unknown, receivedAt: string): MosRundownEventResult {
   const roID = stringify(asRecord(payload)?.roID).trim();
   if (!roID) {
     return withError(state, "roDelete received without roID");
   }
 
-  const selectedDeleted = state.selectedRundownId === roID;
+  const existing = state.availableRundowns.find((rundown) => rundown.roID === roID);
   return {
     ...state,
-    availableRundowns: state.availableRundowns.filter((rundown) => rundown.roID !== roID),
-    selectedRundownId: selectedDeleted ? "" : state.selectedRundownId,
-    selectedRundownSlug: selectedDeleted ? "" : state.selectedRundownSlug,
-    rundownStories: selectedDeleted ? [] : state.rundownStories,
+    availableRundowns: upsertRundown(state.availableRundowns, {
+      roID,
+      roSlug: existing?.roSlug || roID,
+      receivedAt: existing?.receivedAt || receivedAt,
+      online: false
+    }),
     loadingRundownId: state.loadingRundownId === roID ? "" : state.loadingRundownId,
     applied: true,
-    description: `Rundown deleted: ${roID}`,
+    description: `Rundown offline: ${roID}`,
     error: ""
   };
 }

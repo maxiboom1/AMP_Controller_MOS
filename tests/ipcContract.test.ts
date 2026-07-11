@@ -12,6 +12,7 @@ const expectedChannels = [
   "app:disconnectMos",
   "app:requestMosRundowns",
   "app:loadMosRundown",
+  "app:removeOfflineMosRundown",
   "app:selectNewsroomStory",
   "app:cueNewsroomStory",
   "app:playNewsroomStory",

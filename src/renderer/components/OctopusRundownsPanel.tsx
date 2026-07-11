@@ -1,4 +1,4 @@
-import { Circle, RefreshCcw } from "lucide-react";
+import { Circle, Minus, RefreshCcw } from "lucide-react";
 import type { ReactElement } from "react";
 import type { AppSnapshot } from "../../shared/types.js";
 import { classNames } from "../utils.js";
@@ -6,11 +6,13 @@ import { classNames } from "../utils.js";
 export function OctopusRundownsPanel({
   snapshot,
   onRefresh,
-  onLoadRundown
+  onLoadRundown,
+  onRemoveOfflineRundown
 }: {
   snapshot: AppSnapshot;
   onRefresh: () => Promise<void>;
   onLoadRundown: (roID: string) => Promise<void>;
+  onRemoveOfflineRundown: (roID: string) => Promise<void>;
 }): ReactElement {
   return (
     <section className="inventory-column newsroom-column" aria-label="Octopus rundowns">
@@ -32,17 +34,32 @@ export function OctopusRundownsPanel({
             snapshot.mos.availableRundowns.map((rundown) => {
               const selected = snapshot.mos.selectedRundownId === rundown.roID;
               const loading = snapshot.mos.loadingRundownId === rundown.roID;
+              const offline = !rundown.online;
               return (
-                <button
+                <div
                   key={rundown.roID}
-                  className={classNames("rundown-list-item", selected && "selected")}
+                  className={classNames("rundown-list-item", selected && "selected", offline && "offline")}
                   title={rundown.roID}
-                  onClick={() => void onLoadRundown(rundown.roID)}
                 >
-                  <Circle size={8} className="clip-dot" />
-                  <span>{rundown.roSlug || rundown.roID}</span>
+                  {offline ? (
+                    <button
+                      className="rundown-remove-button"
+                      title={`Remove offline rundown ${rundown.roSlug || rundown.roID}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void onRemoveOfflineRundown(rundown.roID);
+                      }}
+                    >
+                      <Minus size={12} />
+                    </button>
+                  ) : (
+                    <Circle size={8} className="clip-dot" />
+                  )}
+                  <button className="rundown-select-button" onClick={() => void onLoadRundown(rundown.roID)}>
+                    <span>{rundown.roSlug || rundown.roID}</span>
+                  </button>
                   {loading && <strong>Loading</strong>}
-                </button>
+                </div>
               );
             })
           )}

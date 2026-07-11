@@ -350,6 +350,13 @@ export class AppController {
     return this.snapshotAndBroadcast();
   }
 
+  removeOfflineMosRundown(roID: unknown): AppSnapshot {
+    const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
+    const removed = safeRoID ? (this.mos?.removeOfflineRundown(safeRoID) ?? false) : false;
+    this.setStatus(removed ? "info" : "warn", removed ? `Offline rundown removed: ${safeRoID}` : "Offline rundown remove failed");
+    return this.snapshotAndBroadcast();
+  }
+
   selectNewsroomStory(storyID: unknown): AppSnapshot {
     const safeStoryID = this.safeStoryID(storyID);
     this.syncNewsroomFromMos();

@@ -126,6 +126,11 @@ export function App(): ReactElement {
     setSnapshot(next);
   }, []);
 
+  const removeOfflineMosRundown = useCallback(async (roID: string) => {
+    const next = await window.tria.removeOfflineMosRundown(roID);
+    setSnapshot(next);
+  }, []);
+
   usePlaylistShortcuts(snapshot, saveState, updatePlaylist, appMode === "manual");
   useNewsroomShortcuts(snapshot, appMode === "newsroom");
   useSelectedItemAutoScroll(appMode === "manual" ? snapshot?.state.selectedItemId : snapshot?.newsroom.selectedStoryId);
@@ -146,6 +151,8 @@ export function App(): ReactElement {
   const triaIndicatorState = isConnected ? "ok" : hasTriaError ? "error" : "error";
   const tallyIndicatorState = !snapshot.tally.enabled ? "disabled" : snapshot.tally.clientCount > 0 ? "ok" : "error";
   const mosUi = deriveMosUiState(snapshot.mos);
+  const selectedRundown = snapshot.mos.availableRundowns.find((rundown) => rundown.roID === snapshot.mos.selectedRundownId);
+  const selectedRundownOffline = Boolean(selectedRundown && !selectedRundown.online);
 
   return (
     <div className="app-shell">
@@ -209,7 +216,12 @@ export function App(): ReactElement {
         {appMode === "manual" ? (
           <InventoryPanel snapshot={snapshot} title={workingFolderTitle} addClipToPlaylist={addClipToPlaylist} />
         ) : (
-          <OctopusRundownsPanel snapshot={snapshot} onRefresh={refreshMosRundowns} onLoadRundown={loadMosRundown} />
+          <OctopusRundownsPanel
+            snapshot={snapshot}
+            onRefresh={refreshMosRundowns}
+            onLoadRundown={loadMosRundown}
+            onRemoveOfflineRundown={removeOfflineMosRundown}
+          />
         )}
       </main>
 
@@ -217,6 +229,7 @@ export function App(): ReactElement {
         <div className="status-main">
           <span>{connectedCount}/4 connected</span>
           <span>v{snapshot.appVersion}</span>
+          {selectedRundownOffline && <strong className="footer-offline-warning">Rundown is offline!</strong>}
           <span>{snapshot.status.text}</span>
         </div>
         <div className="footer-indicators" aria-label="System indicators">

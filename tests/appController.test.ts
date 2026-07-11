@@ -147,6 +147,14 @@ class FakeMos {
   disconnect = vi.fn();
   requestRundowns = vi.fn(() => true);
   loadRundown = vi.fn(() => true);
+  removeOfflineRundown = vi.fn((roID: string) => {
+    const rundown = this.status.availableRundowns.find((entry) => entry.roID === roID);
+    if (!rundown || rundown.online) {
+      return false;
+    }
+    this.status.availableRundowns = this.status.availableRundowns.filter((entry) => entry.roID !== roID);
+    return true;
+  });
   replaceStoryChannel = vi.fn((story: { storyID: string }, channel: ChannelId) => {
     const messageID = String(this.messageID++);
     this.replaceRequests.push({ storyID: story.storyID, channel, messageID });
@@ -328,6 +336,23 @@ describe("AppController transport state", () => {
 
     expect(defaultController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1"]);
     expect(showingController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1", "s2"]);
+  });
+
+  it("removes only offline Octopus rundowns on operator request", () => {
+    const mos = new FakeMos();
+    mos.status.availableRundowns = [
+      { roID: "online", roSlug: "Online", receivedAt: "2026-07-11T10:00:00.000Z", online: true },
+      { roID: "offline", roSlug: "Offline", receivedAt: "2026-07-11T10:00:00.000Z", online: false }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    controller.removeOfflineMosRundown("online");
+    expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online", "offline"]);
+    expect(controller.snapshot().status).toMatchObject({ level: "warn" });
+
+    controller.removeOfflineMosRundown("offline");
+    expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online"]);
+    expect(controller.snapshot().status).toMatchObject({ level: "info" });
   });
 
   it("ignores invalid Octopus channel mappings", () => {
