@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MosRundownStory } from "../src/shared/types.js";
 import { applyRundownEvent, type MosRundownEventState } from "../src/main/mos/mosRundownEvents.js";
-import { parseMosXml } from "../src/main/mos/mosXml.js";
+import { buildRoReqStoryStatusUpdate, parseMosXml } from "../src/main/mos/mosXml.js";
 
 const baseStories: MosRundownStory[] = [
   { storyID: "a", storySlug: "A", storyNum: "1", raw: { storyID: "a", storySlug: "A" } },
@@ -141,6 +141,73 @@ describe("MOS rundown event updates", () => {
 
     expect(result.rundownStories.map((story) => story.storySlug)).toEqual(["A", "333", "C"]);
     expect(result.rundownStories[1]).toMatchObject({ mosVtrChannel: "A", metadataColumns: { col17: "A" } });
+  });
+
+  it("stores direct roStorySend payloads so status updates can preserve the full story", () => {
+    const result = applyRundownEvent(
+      {
+        ...state(),
+        selectedRundownId: "9562509",
+        rundownStories: []
+      },
+      "roStorySend",
+      parseMosXml(
+        `<mos><mosID>ABSMOS</mosID><ncsID>OCTOPUS</ncsID><messageID>1681</messageID><roStorySend><roID>9562509</roID><storyID>10025669</storyID><storySlug>TEST_MOS</storySlug><storyNum></storyNum><storyBody><p><pi>VTR</pi></p><storyItem><itemID>1</itemID><itemSlug></itemSlug><objID></objID><mosID></mosID><itemEdStart>0</itemEdStart><itemTrigger>CHAINED</itemTrigger><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://ITEM/OCTEXT</mosSchema><mosPayload><octext_elemLabel>VTR</octext_elemLabel><octext_elemType>video</octext_elemType></mosPayload></mosExternalMetadata></storyItem><colf>0</colf><colb>7</colb><p><pkg><colf>0</colf><colb>7</colb>sdfsdf</pkg></p></storyBody><mosExternalMetadata><mosScope>story</mosScope><mosSchema>octopus://STORY/EXTRA</mosSchema><mosPayload><octext_payloadStoryExtra><cols><col18 name="VTR ID">VTR_09SHAY</col18><col19 name="VTR_STATUS">0</col19><col90>VTR</col90></cols></octext_payloadStoryExtra></mosPayload></mosExternalMetadata><mosExternalMetadata><mosScope>STORY</mosScope><mosSchema>octopus://STORY/OCTEXT</mosSchema><mosPayload><octext_storyEdDur>9000</octext_storyEdDur><octext_slugTotalDur>9000</octext_slugTotalDur><octext_storyPlanDur>9000</octext_storyPlanDur><octext_storyType>0</octext_storyType><octext_storyRepname></octext_storyRepname><octext_storyPresname></octext_storyPresname></mosPayload></mosExternalMetadata></roStorySend></mos>`
+      )
+    );
+
+    expect(result.rundownStories[0]).toMatchObject({
+      storyID: "10025669",
+      storySlug: "TEST_MOS",
+      mosClipName: "VTR_09SHAY",
+      mosStatus: "0"
+    });
+
+    const updateXml = buildRoReqStoryStatusUpdate(
+      {
+        enabled: true,
+        mosID: "ABSMOS",
+        ncsID: "OCTOPUS",
+        octopusIp: "192.168.10.13",
+        localHost: "192.168.10.154",
+        mediaPort: 10640,
+        rundownPort: 10641,
+        reconnectMs: 5000,
+        replyToHeartbeats: true
+      },
+      "9562509",
+      result.rundownStories[0],
+      "READY",
+      1682
+    );
+    const parsed = parseMosXml(updateXml) as {
+      mos: {
+        roReqStoryAction: {
+          roStorySend: {
+            storyBody: unknown;
+            mosExternalMetadata: Array<{
+              mosSchema: string;
+              mosPayload?: { octext_payloadStoryExtra?: { cols?: Record<string, unknown> } };
+            }>;
+          };
+        };
+      };
+    };
+
+    const extra = parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata.find(
+      (metadata) => metadata.mosSchema.toLowerCase() === "octopus://story/extra"
+    );
+
+    expect(parsed.mos.roReqStoryAction.roStorySend.storyBody).toMatchObject({
+      storyItem: {
+        itemTrigger: "CHAINED"
+      }
+    });
+    expect(extra?.mosPayload?.octext_payloadStoryExtra?.cols).toMatchObject({
+      col18: { "#text": "VTR_09SHAY" },
+      col19: { "@_name": "VTR_STATUS", "#text": "READY" },
+      col90: "VTR"
+    });
   });
 
   it("moves a story from Octopus roStoryMove repeated storyID values", () => {

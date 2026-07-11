@@ -139,7 +139,7 @@ function applyStorySend(state: MosRundownEventState, payload: unknown): MosRundo
     return unchanged(state);
   }
 
-  const story = normalizeRundownStory(record?.story);
+  const story = normalizeRundownStory(record);
   if (!story) {
     return unchanged(state);
   }
