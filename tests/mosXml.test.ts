@@ -128,7 +128,6 @@ describe("MOS XML helpers", () => {
           "@_operation": "UPDATE",
           "@_leaseLock": "2",
           "@_username": "octopus",
-          "@_password": "octopus1",
           roStorySend: {
             roID: 9562509,
             storyID: 10025670,
