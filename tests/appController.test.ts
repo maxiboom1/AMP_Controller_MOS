@@ -397,6 +397,24 @@ describe("AppController transport state", () => {
     expect(mos.statusRequests).toEqual([]);
   });
 
+  it("does not send VTR status for stories without VTR ID", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Empty",
+        storyNum: "7",
+        mosVtrChannel: "A",
+        raw: {}
+      }
+    ];
+    createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos, settings: { showEmptyStories: true } });
+
+    mos.emitStatus();
+
+    expect(mos.statusRequests).toEqual([]);
+  });
+
   it("resends VTR status when inventory changes the computed readiness", () => {
     const mos = new FakeMos();
     mos.status.rundownStories = [

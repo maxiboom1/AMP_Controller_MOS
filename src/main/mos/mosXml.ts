@@ -141,7 +141,8 @@ export function buildRoReqStoryStatusUpdate(
       roReqStoryAction: {
         "@_operation": "UPDATE",
         "@_leaseLock": "2",
-        "@_username": "AMP_CONTROLLER",
+        "@_username": "octopus",
+        "@_password": "octopus1",
         roStorySend: {
           roID,
           storyID: story.storyID,

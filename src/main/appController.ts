@@ -1039,6 +1039,9 @@ export class AppController {
       if (!story.storyID) {
         continue;
       }
+      if (!story.mosClipName?.trim()) {
+        continue;
+      }
 
       const computedStatus = this.deriveNewsroomStoryStatus(story);
       if (this.normalizeStoryStatus(story.mosStatus) === computedStatus) {

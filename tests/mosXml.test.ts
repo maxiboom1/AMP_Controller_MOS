@@ -127,7 +127,8 @@ describe("MOS XML helpers", () => {
         roReqStoryAction: {
           "@_operation": "UPDATE",
           "@_leaseLock": "2",
-          "@_username": "AMP_CONTROLLER",
+          "@_username": "octopus",
+          "@_password": "octopus1",
           roStorySend: {
             roID: 9562509,
             storyID: 10025670,
