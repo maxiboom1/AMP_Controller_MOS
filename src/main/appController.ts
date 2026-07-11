@@ -483,17 +483,13 @@ export class AppController {
       return this.snapshotAndBroadcast();
     }
 
-    const result = this.mos?.replaceStoryChannel(story, runtime.operatorChannel) ?? { sent: false, messageID: "", roID: "" };
-    if (!result.sent || !result.messageID) {
-      runtime.channelSyncState = "error";
-      this.setStatus("warn", "Channel sync failed: no active MOS rundown socket");
-      return this.snapshotAndBroadcast();
-    }
-
-    runtime.channelSyncState = "syncing";
-    this.newsroomSyncByMessageID.set(result.messageID, safeStoryID);
-    this.startNewsroomSyncTimeout(safeStoryID, result.messageID);
-    this.setStatus("info", `Channel sync sent to Octopus: ${runtime.operatorChannel}`);
+    const newsroomChannel = runtime.newsroomChannel;
+    runtime.operatorChannel = null;
+    runtime.protectedChannel = null;
+    runtime.pendingNewsroomChannel = null;
+    runtime.pendingNewsroomClear = false;
+    runtime.channelSyncState = "idle";
+    this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} restored to Octopus channel ${newsroomChannel ?? "-"}`);
     return this.snapshotAndBroadcast();
   }
 

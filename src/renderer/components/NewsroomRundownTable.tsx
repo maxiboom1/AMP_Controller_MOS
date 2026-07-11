@@ -73,7 +73,7 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                               : item.pendingNewsroomChannel
                                 ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingNewsroomChannel}`
                                 : item.operatorChannel
-                                  ? `Click to sync ${item.operatorChannel} to Octopus (${item.newsroomChannel ?? "-"})`
+                                  ? `Click to restore Octopus channel ${item.newsroomChannel ?? "-"}`
                                   : `Octopus channel ${item.newsroomChannel ?? "-"}`
                         }
                         onClick={(event) => {
