@@ -44,13 +44,13 @@ import { TallyListener } from "./tally/tallyListener.js";
 
 interface NewsroomStoryRuntime {
   loop: boolean;
-  assignedChannel: ChannelId | null;
-  manualOverride: boolean;
-  pendingMosVtrChannel: ChannelId | null;
-  pendingMosVtrClear: boolean;
-  lastMosVtrChannel: ChannelId | null;
-  localSyncedMosVtrChannel: ChannelId | null;
-  staleMosVtrChannel: ChannelId | null;
+  newsroomChannel: ChannelId | null;
+  operatorChannel: ChannelId | null;
+  protectedChannel: ChannelId | null;
+  pendingNewsroomChannel: ChannelId | null;
+  pendingNewsroomClear: boolean;
+  localSyncedNewsroomChannel: ChannelId | null;
+  staleNewsroomChannel: ChannelId | null;
   channelSyncState: NewsroomRundownItem["channelSyncState"];
   state: PlayerState["state"];
 }
@@ -453,15 +453,14 @@ export class AppController {
     const runtime = this.runtimeForStoryID(safeStoryID);
     const story = this.findNewsroomStory(safeStoryID);
     if (runtime && story) {
-      runtime.assignedChannel = runtime.assignedChannel === channel ? null : channel;
-      runtime.manualOverride = true;
+      runtime.operatorChannel = runtime.operatorChannel === channel ? null : channel;
+      runtime.protectedChannel = null;
+      runtime.pendingNewsroomChannel = null;
+      runtime.pendingNewsroomClear = false;
       runtime.channelSyncState = "idle";
-      if (runtime.state === "idle") {
-        runtime.pendingMosVtrChannel = null;
-        runtime.pendingMosVtrClear = false;
-      }
       this.newsroomSelectedStoryId = safeStoryID;
-      this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} assigned to ${runtime.assignedChannel ?? "-"}`);
+      const assignedChannel = this.assignedNewsroomChannel(runtime);
+      this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} assigned to ${assignedChannel ?? "-"}`);
     }
     return this.snapshotAndBroadcast();
   }
@@ -479,16 +478,12 @@ export class AppController {
       this.setStatus("warn", "Channel sync blocked while clip is cued/playing");
       return this.snapshotAndBroadcast();
     }
-    if (!runtime.assignedChannel) {
-      this.setStatus("warn", "Channel sync ignored: no channel assigned");
-      return this.snapshotAndBroadcast();
-    }
-    if (runtime.lastMosVtrChannel === runtime.assignedChannel && !runtime.manualOverride) {
+    if (!runtime.operatorChannel) {
       this.setStatus("info", "Channel already synced with Octopus");
       return this.snapshotAndBroadcast();
     }
 
-    const result = this.mos?.replaceStoryChannel(story, runtime.assignedChannel) ?? { sent: false, messageID: "", roID: "" };
+    const result = this.mos?.replaceStoryChannel(story, runtime.operatorChannel) ?? { sent: false, messageID: "", roID: "" };
     if (!result.sent || !result.messageID) {
       runtime.channelSyncState = "error";
       this.setStatus("warn", "Channel sync failed: no active MOS rundown socket");
@@ -498,7 +493,7 @@ export class AppController {
     runtime.channelSyncState = "syncing";
     this.newsroomSyncByMessageID.set(result.messageID, safeStoryID);
     this.startNewsroomSyncTimeout(safeStoryID, result.messageID);
-    this.setStatus("info", `Channel sync sent to Octopus: ${runtime.assignedChannel}`);
+    this.setStatus("info", `Channel sync sent to Octopus: ${runtime.operatorChannel}`);
     return this.snapshotAndBroadcast();
   }
 
@@ -807,6 +802,8 @@ export class AppController {
       rundownClient: { ...endpoint },
       rundownListener: { ...endpoint },
       lastReceivedType: "",
+      lastRundownReceivedType: "",
+      lastRundownReceivedAt: "",
       lastAck: "",
       lastError: "",
       debugLog: [],
@@ -860,54 +857,42 @@ export class AppController {
       if (!runtime) {
         continue;
       }
-      const mosChannel = this.effectiveMosChannel(story, runtime);
+      const newsroomChannel = this.effectiveNewsroomChannel(story, runtime);
+      const newsroomChanged = runtime.newsroomChannel !== newsroomChannel;
 
-      const mosChanged = runtime.lastMosVtrChannel !== mosChannel;
-      if (runtime.pendingMosVtrClear && runtime.state === "idle") {
-        runtime.assignedChannel = null;
-        runtime.pendingMosVtrClear = false;
-        runtime.pendingMosVtrChannel = null;
-        runtime.manualOverride = false;
-        runtime.channelSyncState = "idle";
-      } else if (runtime.pendingMosVtrChannel && runtime.state === "idle") {
-        runtime.assignedChannel = runtime.pendingMosVtrChannel;
-        runtime.pendingMosVtrChannel = null;
-        runtime.pendingMosVtrClear = false;
-        runtime.manualOverride = false;
-        runtime.channelSyncState = "idle";
-      }
+      if (newsroomChanged) {
+        const currentAssignedChannel = this.assignedNewsroomChannel(runtime);
+        runtime.newsroomChannel = newsroomChannel;
 
-      if (!mosChanged) {
-        continue;
-      }
-
-      runtime.lastMosVtrChannel = mosChannel;
-      if (!mosChannel) {
-        runtime.pendingMosVtrChannel = null;
-        if (runtime.state === "idle") {
-          runtime.assignedChannel = null;
-          runtime.pendingMosVtrClear = false;
-          runtime.manualOverride = false;
-          runtime.channelSyncState = "idle";
-        } else {
-          runtime.pendingMosVtrClear = true;
+        if (runtime.operatorChannel) {
+          runtime.protectedChannel = null;
+          runtime.pendingNewsroomChannel = null;
+          runtime.pendingNewsroomClear = false;
+          if (runtime.channelSyncState !== "syncing") {
+            runtime.channelSyncState = "idle";
+          }
+          continue;
         }
-        continue;
+
+        if (runtime.state === "idle") {
+          runtime.protectedChannel = null;
+          runtime.pendingNewsroomChannel = null;
+          runtime.pendingNewsroomClear = false;
+          runtime.channelSyncState = "idle";
+        } else if (currentAssignedChannel !== newsroomChannel) {
+          runtime.protectedChannel = currentAssignedChannel;
+          runtime.pendingNewsroomChannel = newsroomChannel;
+          runtime.pendingNewsroomClear = newsroomChannel === null;
+        } else {
+          runtime.protectedChannel = null;
+          runtime.pendingNewsroomChannel = null;
+          runtime.pendingNewsroomClear = false;
+          runtime.channelSyncState = "idle";
+        }
       }
 
-      if (runtime.state === "idle") {
-        runtime.assignedChannel = mosChannel;
-        runtime.pendingMosVtrChannel = null;
-        runtime.pendingMosVtrClear = false;
-        runtime.manualOverride = false;
-        runtime.channelSyncState = "idle";
-      } else if (runtime.assignedChannel !== mosChannel) {
-        runtime.pendingMosVtrChannel = mosChannel;
-        runtime.pendingMosVtrClear = false;
-      } else {
-        runtime.pendingMosVtrChannel = null;
-        runtime.pendingMosVtrClear = false;
-        runtime.channelSyncState = "idle";
+      if (!runtime.operatorChannel && runtime.state === "idle") {
+        this.applyIdleNewsroomChannel(runtime);
       }
     }
   }
@@ -935,10 +920,14 @@ export class AppController {
     const clip = this.findInventoryClipForNewsroom(clipName);
     const online = Boolean(clip?.online);
     const commandId = normalizeClipCommandId(clip?.commandId ?? clipName);
-    const mosVtrChannel = runtime.lastMosVtrChannel;
-    const pendingMosVtrChannel = runtime.pendingMosVtrChannel ?? undefined;
+    const assignedChannel = this.assignedNewsroomChannel(runtime);
+    const pendingNewsroomChannel = runtime.pendingNewsroomChannel ?? undefined;
     const channelSynced = Boolean(
-      !pendingMosVtrChannel && !runtime.pendingMosVtrClear && runtime.assignedChannel === mosVtrChannel && !runtime.manualOverride
+      !pendingNewsroomChannel &&
+      !runtime.pendingNewsroomClear &&
+      !runtime.operatorChannel &&
+      !runtime.protectedChannel &&
+      assignedChannel === runtime.newsroomChannel
     );
 
     return {
@@ -949,9 +938,10 @@ export class AppController {
       commandId,
       online,
       loop: runtime.loop,
-      assignedChannel: runtime.assignedChannel,
-      mosVtrChannel,
-      ...(pendingMosVtrChannel ? { pendingMosVtrChannel } : {}),
+      assignedChannel,
+      newsroomChannel: runtime.newsroomChannel,
+      operatorChannel: runtime.operatorChannel,
+      ...(pendingNewsroomChannel ? { pendingNewsroomChannel } : {}),
       channelSynced,
       channelSyncState: runtime.channelSyncState,
       state: runtime.state
@@ -970,13 +960,13 @@ export class AppController {
     const mosChannel = this.normalizeMosChannel(story.mosVtrChannel);
     const runtime: NewsroomStoryRuntime = {
       loop: false,
-      assignedChannel: mosChannel,
-      manualOverride: false,
-      pendingMosVtrChannel: null,
-      pendingMosVtrClear: false,
-      lastMosVtrChannel: mosChannel,
-      localSyncedMosVtrChannel: null,
-      staleMosVtrChannel: null,
+      newsroomChannel: mosChannel,
+      operatorChannel: null,
+      protectedChannel: null,
+      pendingNewsroomChannel: null,
+      pendingNewsroomClear: false,
+      localSyncedNewsroomChannel: null,
+      staleNewsroomChannel: null,
       channelSyncState: "idle",
       state: "idle"
     };
@@ -1013,24 +1003,35 @@ export class AppController {
     return isChannelId(channel) ? channel : null;
   }
 
-  private effectiveMosChannel(story: MosRundownStory, runtime: NewsroomStoryRuntime): ChannelId | null {
+  private assignedNewsroomChannel(runtime: NewsroomStoryRuntime): ChannelId | null {
+    return runtime.operatorChannel ?? runtime.protectedChannel ?? runtime.newsroomChannel;
+  }
+
+  private applyIdleNewsroomChannel(runtime: NewsroomStoryRuntime): void {
+    runtime.protectedChannel = null;
+    runtime.pendingNewsroomChannel = null;
+    runtime.pendingNewsroomClear = false;
+    runtime.channelSyncState = "idle";
+  }
+
+  private effectiveNewsroomChannel(story: MosRundownStory, runtime: NewsroomStoryRuntime): ChannelId | null {
     const incoming = this.normalizeMosChannel(story.mosVtrChannel);
-    if (!runtime.localSyncedMosVtrChannel) {
+    if (!runtime.localSyncedNewsroomChannel) {
       return incoming;
     }
 
-    if (incoming === runtime.localSyncedMosVtrChannel) {
-      runtime.localSyncedMosVtrChannel = null;
-      runtime.staleMosVtrChannel = null;
+    if (incoming === runtime.localSyncedNewsroomChannel) {
+      runtime.localSyncedNewsroomChannel = null;
+      runtime.staleNewsroomChannel = null;
       return incoming;
     }
 
-    if (incoming === runtime.staleMosVtrChannel) {
-      return runtime.localSyncedMosVtrChannel;
+    if (incoming === runtime.staleNewsroomChannel) {
+      return runtime.localSyncedNewsroomChannel;
     }
 
-    runtime.localSyncedMosVtrChannel = null;
-    runtime.staleMosVtrChannel = null;
+    runtime.localSyncedNewsroomChannel = null;
+    runtime.staleNewsroomChannel = null;
     return incoming;
   }
 
@@ -1047,15 +1048,17 @@ export class AppController {
     this.newsroomSyncByMessageID.delete(messageID);
     this.clearNewsroomSyncTimeout(storyID);
     const runtime = this.newsroomRuntime.get(storyID);
-    if (runtime?.assignedChannel) {
-      runtime.staleMosVtrChannel = runtime.lastMosVtrChannel;
-      runtime.localSyncedMosVtrChannel = runtime.assignedChannel;
-      runtime.lastMosVtrChannel = runtime.assignedChannel;
-      runtime.manualOverride = false;
-      runtime.pendingMosVtrChannel = null;
-      runtime.pendingMosVtrClear = false;
+    if (runtime?.operatorChannel) {
+      const syncedChannel = runtime.operatorChannel;
+      runtime.staleNewsroomChannel = runtime.newsroomChannel;
+      runtime.localSyncedNewsroomChannel = syncedChannel;
+      runtime.newsroomChannel = syncedChannel;
+      runtime.operatorChannel = null;
+      runtime.protectedChannel = null;
+      runtime.pendingNewsroomChannel = null;
+      runtime.pendingNewsroomClear = false;
       runtime.channelSyncState = "idle";
-      this.setStatus("info", `Octopus channel synced: ${runtime.assignedChannel}`);
+      this.setStatus("info", `Octopus channel synced: ${syncedChannel}`);
       this.broadcast();
     }
   }
@@ -1480,7 +1483,7 @@ export class AppController {
     const loadedPath = this.players[channel].loadedPath;
     for (const story of this.newsroomStories()) {
       const runtime = this.runtimeForStory(story);
-      if (!runtime || runtime.assignedChannel !== channel) {
+      if (!runtime || this.assignedNewsroomChannel(runtime) !== channel) {
         continue;
       }
 
@@ -1489,17 +1492,9 @@ export class AppController {
       );
       if (!loadedPath || !commandId || !commandIdsMatch(commandId, loadedPath)) {
         runtime.state = "idle";
-        if (runtime.pendingMosVtrClear) {
-          runtime.assignedChannel = null;
-          runtime.pendingMosVtrClear = false;
-          runtime.pendingMosVtrChannel = null;
-          runtime.manualOverride = false;
-          runtime.channelSyncState = "idle";
-        } else if (runtime.pendingMosVtrChannel) {
-          runtime.assignedChannel = runtime.pendingMosVtrChannel;
-          runtime.pendingMosVtrChannel = null;
-          runtime.pendingMosVtrClear = false;
-          runtime.manualOverride = false;
+        if (!runtime.operatorChannel) {
+          this.applyIdleNewsroomChannel(runtime);
+        } else {
           runtime.channelSyncState = "idle";
         }
         continue;
@@ -1516,26 +1511,17 @@ export class AppController {
     }
 
     target.state = state;
-    if (state !== "idle" && target.assignedChannel) {
+    const targetChannel = this.assignedNewsroomChannel(target);
+    if (state !== "idle" && targetChannel) {
       for (const [otherStoryID, runtime] of this.newsroomRuntime) {
-        if (otherStoryID !== storyID && runtime.assignedChannel === target.assignedChannel && runtime.state !== "idle") {
+        if (otherStoryID !== storyID && this.assignedNewsroomChannel(runtime) === targetChannel && runtime.state !== "idle") {
           runtime.state = "idle";
         }
       }
     }
 
-    if (state === "idle" && target.pendingMosVtrClear) {
-      target.assignedChannel = null;
-      target.pendingMosVtrClear = false;
-      target.pendingMosVtrChannel = null;
-      target.manualOverride = false;
-      target.channelSyncState = "idle";
-    } else if (state === "idle" && target.pendingMosVtrChannel) {
-      target.assignedChannel = target.pendingMosVtrChannel;
-      target.pendingMosVtrChannel = null;
-      target.pendingMosVtrClear = false;
-      target.manualOverride = false;
-      target.channelSyncState = "idle";
+    if (state === "idle" && !target.operatorChannel) {
+      this.applyIdleNewsroomChannel(target);
     }
   }
 

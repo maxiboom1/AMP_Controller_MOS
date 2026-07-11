@@ -13,6 +13,7 @@ import { SettingsDialog } from "./components/SettingsDialog.js";
 import { SplashOverlay } from "./components/SplashOverlay.js";
 import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll } from "./hooks/usePlaylistShortcuts.js";
 import { useSmoothedTimecodes } from "./hooks/useSmoothedTimecodes.js";
+import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
 
 type AppMode = "manual" | "newsroom";
@@ -144,16 +145,7 @@ export function App(): ReactElement {
   const hasTriaError = CHANNELS.some((channel) => snapshot.players[channel].connection === "error");
   const triaIndicatorState = isConnected ? "ok" : hasTriaError ? "error" : "error";
   const tallyIndicatorState = !snapshot.tally.enabled ? "disabled" : snapshot.tally.clientCount > 0 ? "ok" : "error";
-  const mosEndpointStates = [
-    snapshot.mos.mediaClient.state,
-    snapshot.mos.mediaListener.state,
-    snapshot.mos.rundownClient.state,
-    snapshot.mos.rundownListener.state
-  ];
-  const mosConnectedCount = mosEndpointStates.filter((state) => state === "connected").length;
-  const mosActive = mosEndpointStates.some((state) => state === "connected" || state === "connecting");
-  const mosHasError = mosEndpointStates.some((state) => state === "error") || Boolean(snapshot.mos.lastError);
-  const mosIndicatorState = mosHasError ? "error" : mosActive ? "ok" : "disabled";
+  const mosUi = deriveMosUiState(snapshot.mos);
 
   return (
     <div className="app-shell">
@@ -179,12 +171,12 @@ export function App(): ReactElement {
             {isConnected ? `Connected ${connectedCount}/4` : "Connect"}
           </button>
           <button
-            className={classNames("text-button", mosActive && "connected", mosHasError && "danger")}
-            onClick={() => void (mosActive ? window.tria.disconnectMos() : window.tria.connectMos())}
-            title={mosActive ? "Disconnect MOS" : "Connect MOS"}
+            className={classNames("text-button", mosUi.indicatorState === "ok" && "connected", mosUi.hasError && "danger")}
+            onClick={() => void (mosUi.active ? window.tria.disconnectMos() : window.tria.connectMos())}
+            title={mosUi.active ? "Disconnect MOS" : "Connect MOS"}
           >
             <Radio size={15} />
-            {mosActive ? `MOS ${mosConnectedCount}/4` : "MOS"}
+            {mosUi.label}
           </button>
           <button className="icon-button" title="Settings" onClick={() => setSettingsOpen(true)}>
             <Settings size={17} />
@@ -236,10 +228,7 @@ export function App(): ReactElement {
             <span className="indicator-dot" />
             TSL
           </span>
-          <span
-            className={classNames("footer-indicator", mosIndicatorState)}
-            title={snapshot.mos.lastError || snapshot.mos.lastReceivedType || "MOS"}
-          >
+          <span className={classNames("footer-indicator", mosUi.indicatorState)} title={mosUi.title}>
             <span className="indicator-dot" />
             MOS
           </span>

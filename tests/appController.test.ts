@@ -90,6 +90,8 @@ function emptyMosStatus(): MosStatus {
     rundownClient: { ...endpoint },
     rundownListener: { ...endpoint },
     lastReceivedType: "",
+    lastRundownReceivedType: "",
+    lastRundownReceivedAt: "",
     lastAck: "",
     lastError: "",
     debugLog: [],
@@ -337,7 +339,28 @@ describe("AppController transport state", () => {
 
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({
       assignedChannel: null,
-      mosVtrChannel: null,
+      newsroomChannel: null,
+      operatorChannel: null,
+      channelSynced: true
+    });
+  });
+
+  it("clears an idle newsroom mapping when Octopus sends an invalid channel", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "Invalid later", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: "A", newsroomChannel: "A" });
+
+    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "w" }];
+    mos.emitStatus();
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: null,
+      newsroomChannel: null,
+      operatorChannel: null,
       channelSynced: true
     });
   });
@@ -393,7 +416,7 @@ describe("AppController transport state", () => {
     expect(controller.snapshot().status).toMatchObject({ level: "warn" });
   });
 
-  it("marks newsroom channel overrides unsynced until Octopus changes idle mapping", () => {
+  it("keeps operator channel overrides active after Octopus changes idle mapping", () => {
     const mos = new FakeMos();
     mos.status.rundownStories = [
       {
@@ -408,12 +431,22 @@ describe("AppController transport state", () => {
     const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
 
     controller.assignNewsroomStoryChannel("s1", "B");
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: "B", channelSynced: false });
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: "B",
+      newsroomChannel: "A",
+      operatorChannel: "B",
+      channelSynced: false
+    });
 
     mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "C" }];
     mos.emitStatus();
 
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: "C", channelSynced: true });
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: "B",
+      newsroomChannel: "C",
+      operatorChannel: "B",
+      channelSynced: false
+    });
   });
 
   it("defers Octopus channel changes while a newsroom story is cued", () => {
@@ -447,7 +480,8 @@ describe("AppController transport state", () => {
 
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({
       assignedChannel: "A",
-      pendingMosVtrChannel: "B",
+      newsroomChannel: "B",
+      pendingNewsroomChannel: "B",
       channelSynced: false,
       state: "cued"
     });
@@ -456,10 +490,101 @@ describe("AppController transport state", () => {
 
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({
       assignedChannel: "B",
+      newsroomChannel: "B",
       channelSynced: true,
       state: "idle"
     });
-    expect(controller.snapshot().newsroom.items[0]).not.toHaveProperty("pendingMosVtrChannel");
+    expect(controller.snapshot().newsroom.items[0]).not.toHaveProperty("pendingNewsroomChannel");
+  });
+
+  it("keeps operator override after idle when Octopus changes an active story", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "1",
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: {}
+      }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      {
+        id: "IMPORTS/CLIP_ONE",
+        name: "CLIP_ONE",
+        folder: "IMPORTS",
+        fullPath: "IMPORTS/CLIP_ONE",
+        commandId: "CLIP_ONE",
+        online: true
+      }
+    ];
+
+    controller.assignNewsroomStoryChannel("s1", "B");
+    controller.cueNewsroomStory("s1");
+    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "C" }];
+    mos.emitStatus();
+    controller.ejectChannel("B");
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      assignedChannel: "B",
+      newsroomChannel: "C",
+      operatorChannel: "B",
+      channelSynced: false,
+      state: "idle"
+    });
+  });
+
+  it("updates story fields from Octopus while preserving operator channel override", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Old story",
+        storyNum: "1",
+        mosVtrChannel: "A",
+        mosClipName: "OLD_CLIP",
+        raw: {}
+      }
+    ];
+    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      {
+        id: "IMPORTS/NEW_CLIP",
+        name: "NEW_CLIP",
+        folder: "IMPORTS",
+        fullPath: "IMPORTS/NEW_CLIP",
+        commandId: "NEW_CLIP",
+        online: true
+      }
+    ];
+
+    controller.assignNewsroomStoryChannel("s1", "B");
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "New story",
+        storyNum: "9",
+        mosVtrChannel: "C",
+        mosClipName: "NEW_CLIP",
+        raw: {}
+      }
+    ];
+    mos.emitStatus();
+
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+      storySlug: "New story",
+      item: "9",
+      clipName: "NEW_CLIP",
+      online: true,
+      assignedChannel: "B",
+      newsroomChannel: "C",
+      operatorChannel: "B",
+      channelSynced: false
+    });
   });
 
   it("syncs an idle newsroom channel override back to Octopus after ACK", () => {
@@ -486,7 +611,8 @@ describe("AppController transport state", () => {
 
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({
       assignedChannel: "B",
-      mosVtrChannel: "B",
+      newsroomChannel: "B",
+      operatorChannel: null,
       channelSyncState: "idle",
       channelSynced: true
     });

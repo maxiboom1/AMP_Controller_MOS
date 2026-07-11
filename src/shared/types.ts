@@ -164,8 +164,9 @@ export interface NewsroomRundownItem {
   online: boolean;
   loop: boolean;
   assignedChannel: ChannelId | null;
-  mosVtrChannel: ChannelId | null;
-  pendingMosVtrChannel?: ChannelId;
+  newsroomChannel: ChannelId | null;
+  operatorChannel: ChannelId | null;
+  pendingNewsroomChannel?: ChannelId;
   channelSynced: boolean;
   channelSyncState: "idle" | "syncing" | "error";
   state: CuePlayState;
@@ -182,6 +183,8 @@ export interface MosStatus {
   rundownClient: MosEndpointState;
   rundownListener: MosEndpointState;
   lastReceivedType: string;
+  lastRundownReceivedType: string;
+  lastRundownReceivedAt: string;
   lastAck: string;
   lastError: string;
   debugLog: MosDebugEntry[];

@@ -19,6 +19,8 @@ export class MosService {
     rundownClient: { ...defaultEndpoint },
     rundownListener: { ...defaultEndpoint },
     lastReceivedType: "",
+    lastRundownReceivedType: "",
+    lastRundownReceivedAt: "",
     lastAck: "",
     lastError: "",
     debugLog: [],
@@ -75,6 +77,8 @@ export class MosService {
     this.connected = true;
     this.pendingAutoRundownRequest = true;
     this.status.lastError = "";
+    this.status.lastRundownReceivedType = "";
+    this.status.lastRundownReceivedAt = "";
     for (const endpoint of Object.values(this.endpoints)) {
       endpoint.start();
     }
@@ -84,6 +88,8 @@ export class MosService {
 
   disconnect(): void {
     this.connected = false;
+    this.status.lastRundownReceivedType = "";
+    this.status.lastRundownReceivedAt = "";
     for (const endpoint of Object.values(this.endpoints)) {
       endpoint.stop();
     }
@@ -202,6 +208,8 @@ export class MosService {
       rundownClient: { ...this.status.rundownClient },
       rundownListener: { ...this.status.rundownListener },
       lastReceivedType: this.status.lastReceivedType,
+      lastRundownReceivedType: this.status.lastRundownReceivedType,
+      lastRundownReceivedAt: this.status.lastRundownReceivedAt,
       lastAck: this.status.lastAck,
       lastError: this.status.lastError,
       debugLog: [...this.status.debugLog],
@@ -232,6 +240,10 @@ export class MosService {
       endpoint.on("message", (rawXml, source) => {
         void this.router.route(rawXml, source).then((result) => {
           this.status.lastReceivedType = result.messageType;
+          if (source.name === "rundownClient" || source.name === "rundownListener") {
+            this.status.lastRundownReceivedType = result.messageType;
+            this.status.lastRundownReceivedAt = new Date().toISOString();
+          }
           if (result.ackSent && result.roID) {
             this.status.lastAck = `${result.roID} (${source.name})`;
           }

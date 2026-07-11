@@ -64,15 +64,17 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                     ) : (
                       <button
                         className={classNames("channel-chip channel-sync-button unsynced", item.channelSyncState)}
-                        disabled={!item.assignedChannel || item.channelSyncState === "syncing"}
+                        disabled={!item.operatorChannel || item.state !== "idle" || item.channelSyncState === "syncing"}
                         title={
                           item.state !== "idle"
                             ? "Channel sync blocked while clip is cued/playing"
                             : item.channelSyncState === "syncing"
                               ? "Syncing channel to Octopus"
-                              : item.pendingMosVtrChannel
-                                ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingMosVtrChannel}`
-                                : `Click to sync ${item.assignedChannel ?? "-"} to Octopus (${item.mosVtrChannel ?? "-"})`
+                              : item.pendingNewsroomChannel
+                                ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingNewsroomChannel}`
+                                : item.operatorChannel
+                                  ? `Click to sync ${item.operatorChannel} to Octopus (${item.newsroomChannel ?? "-"})`
+                                  : `Octopus channel ${item.newsroomChannel ?? "-"}`
                         }
                         onClick={(event) => {
                           event.stopPropagation();
