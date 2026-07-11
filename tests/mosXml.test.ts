@@ -221,20 +221,42 @@ describe("MOS XML helpers", () => {
     expect(parsed.mos.roReqStoryAction.roStorySend.mosExternalMetadata).toHaveLength(2);
   });
 
-  it("refuses to build VTR status updates without fetched story body payload", () => {
-    expect(() =>
-      buildRoReqStoryStatusUpdate(
-        defaultSettings.mos,
-        "9562509",
-        {
-          storyID: "10025670",
-          storySlug: "333",
-          storyNum: "",
-          raw: {}
-        },
-        "READY",
-        1610
-      )
-    ).toThrow("storyBody");
+  it("builds experimental VTR status updates with an empty story body when one was not fetched", () => {
+    const xml = buildRoReqStoryStatusUpdate(
+      defaultSettings.mos,
+      "9562509",
+      {
+        storyID: "10025670",
+        storySlug: "333",
+        storyNum: "",
+        raw: {}
+      },
+      "READY",
+      1610
+    );
+
+    expect(parseMosXml(xml)).toMatchObject({
+      mos: {
+        roReqStoryAction: {
+          roStorySend: {
+            storyID: 10025670,
+            storySlug: 333,
+            storyBody: "",
+            mosExternalMetadata: {
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col19: {
+                      "@_name": "VTR_STATUS",
+                      "#text": "READY"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
   });
 });

@@ -197,7 +197,7 @@ describe("MosService story VTR status queue", () => {
     expect(service.snapshot().lastRundownError).toContain("VTR status update timed out: A");
   });
 
-  it("skips status updates when only rundown-list story metadata is cached", () => {
+  it("sends status updates from rundown-list story metadata with empty story body for the experiment", () => {
     const service = new MosService(settings, { write: vi.fn(async () => undefined) });
     const sentXml: string[] = [];
     const internals = service as unknown as {
@@ -235,7 +235,27 @@ describe("MosService story VTR status queue", () => {
       "READY"
     );
 
-    expect(sentXml).toEqual([]);
-    expect(service.snapshot().lastRundownError).toContain("no fetched roStorySend payload");
+    expect(sentXml).toHaveLength(1);
+    expect(parseMosXml(sentXml[0])).toMatchObject({
+      mos: {
+        roReqStoryAction: {
+          roStorySend: {
+            storyBody: "",
+            mosExternalMetadata: {
+              mosPayload: {
+                octext_payloadStoryExtra: {
+                  cols: {
+                    col18: "CLIP_ONE",
+                    col19: {
+                      "#text": "READY"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
   });
 });

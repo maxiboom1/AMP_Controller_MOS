@@ -460,19 +460,6 @@ export class MosService {
       return;
     }
 
-    if (!hasStoryBodyPayload(entry.story)) {
-      this.desiredStoryStatuses.delete(entry.key);
-      this.status.lastRundownError = `VTR status update skipped: no fetched roStorySend payload for story ${entry.storyID}`;
-      void this.logger.write("WARN", "MOS VTR status skipped without fetched story payload", {
-        roID: entry.roID,
-        storyID: entry.storyID,
-        status: entry.status
-      });
-      this.notify();
-      this.pumpStoryStatusQueue();
-      return;
-    }
-
     const messageID = this.messageID++;
     const rawXml = buildRoReqStoryStatusUpdate(this.settings.mos, entry.roID, entry.story, entry.status, messageID);
     const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
@@ -608,13 +595,4 @@ function mergeRundowns(previous: MosRundownSummary[], incoming: MosRundownSummar
 
 function storyStatusKey(roID: string, storyID: string): string {
   return `${roID}:${storyID}`;
-}
-
-function hasStoryBodyPayload(story: MosRundownStory): boolean {
-  return (
-    story.raw !== null &&
-    typeof story.raw === "object" &&
-    !Array.isArray(story.raw) &&
-    Object.prototype.hasOwnProperty.call(story.raw, "storyBody")
-  );
 }

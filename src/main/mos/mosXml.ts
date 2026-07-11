@@ -131,9 +131,7 @@ export function buildRoReqStoryStatusUpdate(
   messageID: number
 ): string {
   const storyPayload = storyPayloadWithColumn(story, "col19", status, "VTR_STATUS");
-  if (!Object.prototype.hasOwnProperty.call(storyPayload, "storyBody")) {
-    throw new Error("Cannot build VTR status update without fetched storyBody payload");
-  }
+  storyPayload.storyBody = storyPayload.storyBody ?? "";
 
   return builder.build({
     mos: {

@@ -1044,21 +1044,9 @@ export class AppController {
       if (this.normalizeStoryStatus(story.mosStatus) === computedStatus) {
         continue;
       }
-      if (!this.hasFetchedStoryBodyPayload(story)) {
-        continue;
-      }
 
       this.mos.syncStoryStatus(story, computedStatus);
     }
-  }
-
-  private hasFetchedStoryBodyPayload(story: MosRundownStory): boolean {
-    return (
-      story.raw !== null &&
-      typeof story.raw === "object" &&
-      !Array.isArray(story.raw) &&
-      Object.prototype.hasOwnProperty.call(story.raw, "storyBody")
-    );
   }
 
   private normalizeStoryStatus(value: string | undefined): VtrStoryStatus | null {
