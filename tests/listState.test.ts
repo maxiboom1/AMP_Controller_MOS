@@ -4,6 +4,7 @@ import {
   createPlaylistItem,
   hasClipName,
   reconcileOnlineState,
+  reconcilePlaylistDurations,
   removePlaylistItem,
   removeDuplicateClipNames,
   reorderPlaylist,
@@ -89,5 +90,26 @@ describe("playlist state", () => {
       ] as PlaylistItem[]
     };
     expect(reconcileOnlineState(state, new Set(["B"])).playlist.map((item) => item.online)).toEqual([false, true]);
+  });
+
+  it("ignores boundary spaces when reconciling online state and durations", () => {
+    const state = {
+      selectedFolder: "IMPORTS",
+      selectedItemId: "1",
+      playlist: [
+        {
+          id: "1",
+          fullPath: "V:/IMPORTS/Logo to Green_V2",
+          folder: "IMPORTS",
+          clipName: "Logo to Green_V2",
+          commandId: "Logo to Green_V2",
+          online: false
+        }
+      ] as PlaylistItem[]
+    };
+    const inventoryClip = { ...clip("Logo to Green_V2 "), duration: "00:00:05:00" };
+
+    expect(reconcileOnlineState(state, new Set([inventoryClip.commandId])).playlist[0].online).toBe(true);
+    expect(reconcilePlaylistDurations(state, [inventoryClip]).playlist[0].duration).toBe("00:00:05:00");
   });
 });

@@ -15,8 +15,8 @@ export function createPlaylistItem(clip: InventoryClip): PlaylistItem {
   };
 }
 
-function clipNameKey(clipName: string): string {
-  return clipName.trim().toLocaleLowerCase();
+function clipNameKey(clipName: string | undefined): string {
+  return (clipName ?? "").trim().toLocaleLowerCase();
 }
 
 export function hasClipName(items: PlaylistItem[], clipName: string): boolean {
@@ -94,11 +94,15 @@ export function setItemState(items: PlaylistItem[], itemId: string, state: Playl
 }
 
 export function reconcileOnlineState(state: PersistedState, onlinePaths: Set<string>): PersistedState {
+  const onlineKeys = new Set([...onlinePaths].map(clipNameKey));
   return {
     ...state,
     playlist: state.playlist.map((item) => ({
       ...item,
-      online: onlinePaths.has(item.fullPath) || onlinePaths.has(item.commandId) || onlinePaths.has(`${item.folder}/${item.clipName}`)
+      online:
+        onlineKeys.has(clipNameKey(item.fullPath)) ||
+        onlineKeys.has(clipNameKey(item.commandId)) ||
+        onlineKeys.has(clipNameKey(`${item.folder}/${item.clipName}`))
     }))
   };
 }
@@ -107,11 +111,9 @@ export function reconcilePlaylistDurations(state: PersistedState, clips: Invento
   return {
     ...state,
     playlist: state.playlist.map((item) => {
-      const clip = clips.find(
-        (entry) =>
-          entry.fullPath === item.fullPath ||
-          entry.commandId === item.commandId ||
-          `${entry.folder}/${entry.name}` === `${item.folder}/${item.clipName}`
+      const itemKeys = new Set([item.fullPath, item.commandId, `${item.folder}/${item.clipName}`].map(clipNameKey));
+      const clip = clips.find((entry) =>
+        [entry.fullPath, entry.commandId, `${entry.folder}/${entry.name}`].some((value) => itemKeys.has(clipNameKey(value)))
       );
       return clip ? { ...item, duration: clip.duration } : item;
     })

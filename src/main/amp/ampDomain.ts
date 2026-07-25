@@ -15,7 +15,7 @@ export function normalizeClipCommandId(value: string): string {
 
   const normalized = trimmed.replace(/\\/g, "/").replace(/^V:\//i, "").replace(/^\/+/, "");
   const parts = normalized.split("/").filter(Boolean);
-  return parts.at(-1) ?? normalized;
+  return (parts.at(-1) ?? normalized).trim();
 }
 
 export function normalizeLoadedId(raw: string): NormalizedLoadedId {

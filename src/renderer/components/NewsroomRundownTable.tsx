@@ -33,7 +33,7 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                 <tr
                   key={item.storyID}
                   data-item-id={item.storyID}
-                  className={classNames(snapshot.newsroom.selectedStoryId === item.storyID && "selected")}
+                  className={classNames(item.skipped && "skipped", snapshot.newsroom.selectedStoryId === item.storyID && "selected")}
                   onClick={() => void window.tria.selectNewsroomStory(item.storyID)}
                 >
                   <td>{item.item || "-"}</td>

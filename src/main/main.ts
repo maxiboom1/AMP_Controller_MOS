@@ -5,6 +5,7 @@ import { AmpClient } from "./amp/ampClient.js";
 import { AppController } from "./appController.js";
 import { AppLogger } from "./logger.js";
 import { MosService } from "./mos/mosService.js";
+import { focusExistingWindow } from "./singleInstance.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
 
@@ -14,6 +15,8 @@ let mainWindow: BrowserWindow | null = null;
 let controller: AppController | null = null;
 let closeConfirmationOpen = false;
 let confirmedClose = false;
+
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
 async function createWindow(): Promise<void> {
   const logger = new AppLogger();
@@ -107,19 +110,27 @@ async function createWindow(): Promise<void> {
   }
 }
 
-app.whenReady().then(async () => {
-  await createWindow();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    focusExistingWindow(mainWindow);
+  });
 
-  app.on("activate", async () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      await createWindow();
+  app.whenReady().then(async () => {
+    await createWindow();
+
+    app.on("activate", async () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        await createWindow();
+      }
+    });
+  });
+
+  app.on("window-all-closed", () => {
+    controller?.shutdown();
+    if (process.platform !== "darwin") {
+      app.quit();
     }
   });
-});
-
-app.on("window-all-closed", () => {
-  controller?.shutdown();
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
-});
+}

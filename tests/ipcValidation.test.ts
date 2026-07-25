@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizePersistedState, sanitizeSettings } from "../src/main/ipcValidation.js";
-import { defaultSettings } from "../src/main/storage.js";
+import { defaultSettings, sanitizeNewsroomOperatorState } from "../src/main/storage.js";
 
 describe("IPC validation", () => {
   it("sanitizes malformed settings without trusting renderer input", () => {
@@ -9,6 +9,7 @@ describe("IPC validation", () => {
         triaIp: "  ",
         port: "3812",
         workingFolder: " IMPORTS ",
+        showSkippedStories: true,
         transportPollMs: "750",
         shortClipThresholdSeconds: "12",
         tallyEnabled: false,
@@ -40,6 +41,7 @@ describe("IPC validation", () => {
       triaIp: defaultSettings.triaIp,
       port: 3812,
       workingFolder: "IMPORTS",
+      showSkippedStories: true,
       transportPollMs: 750,
       shortClipThresholdSeconds: 12,
       tallyEnabled: false,
@@ -76,6 +78,7 @@ describe("IPC validation", () => {
       tallyPort: defaultSettings.tallyPort,
       tallyEnabled: true,
       onAirGuardEnabled: true,
+      showSkippedStories: false,
       loggingLevel: "normal"
     });
   });
@@ -130,6 +133,41 @@ describe("IPC validation", () => {
           state: "playing"
         }
       ]
+    });
+  });
+
+  it("preserves boundary spaces in Tria command IDs", () => {
+    expect(
+      sanitizePersistedState({
+        selectedItemId: "clip",
+        selectedFolder: "IMPORTS",
+        playlist: [
+          {
+            id: "clip",
+            clipName: "Logo to Green_V2",
+            commandId: " Logo to Green_V2 ",
+            assignedChannel: "A",
+            state: "idle"
+          }
+        ]
+      }).playlist[0].commandId
+    ).toBe(" Logo to Green_V2 ");
+  });
+
+  it("sanitizes persisted newsroom operator preferences", () => {
+    expect(
+      sanitizeNewsroomOperatorState({
+        " 12 ": {
+          " story ": { loop: true, operatorChannel: "B" },
+          invalidChannel: { loop: false, operatorChannel: "Z" },
+          empty: { loop: false, operatorChannel: null }
+        },
+        broken: "not-an-object"
+      })
+    ).toEqual({
+      "12": {
+        story: { loop: true, operatorChannel: "B" }
+      }
     });
   });
 });

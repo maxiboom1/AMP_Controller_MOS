@@ -57,6 +57,7 @@ export function sanitizeSettings(value: unknown): AppSettings {
     port: numberValue(input.port, defaultSettings.port),
     workingFolder: stringValue(input.workingFolder, defaultSettings.workingFolder).trim(),
     showEmptyStories: input.showEmptyStories === true,
+    showSkippedStories: input.showSkippedStories === true,
     idChangePollMs: numberValue(input.idChangePollMs, defaultSettings.idChangePollMs),
     inventoryFullRefreshMs: numberValue(input.inventoryFullRefreshMs, defaultSettings.inventoryFullRefreshMs),
     transportPollMs: numberValue(input.transportPollMs, defaultSettings.transportPollMs),
@@ -84,7 +85,8 @@ function sanitizePlaylistItem(value: unknown): PlaylistItem | null {
   const item = value as Partial<PlaylistItem>;
   const id = stringValue(item.id).trim();
   const clipName = stringValue(item.clipName).trim();
-  const commandId = stringValue(item.commandId, clipName).trim();
+  const rawCommandId = stringValue(item.commandId, clipName);
+  const commandId = rawCommandId.trim() ? rawCommandId : clipName;
   const fullPath = stringValue(item.fullPath, commandId).trim();
   if (!id || !clipName) {
     return null;

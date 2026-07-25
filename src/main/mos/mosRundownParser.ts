@@ -11,6 +11,14 @@ export interface ParsedMosRundownStories {
   roSlug: string;
   stories: MosRundownStory[];
   isRoList: boolean;
+  isFullRundown: boolean;
+  error: string;
+}
+
+export interface ParsedMosStorySend {
+  roID: string;
+  story: MosRundownStory | null;
+  isStorySend: boolean;
   error: string;
 }
 
@@ -41,14 +49,41 @@ export function parseRundownListAll(parsed: unknown, receivedAt = new Date().toI
 }
 
 export function parseRundownStories(parsed: unknown): ParsedMosRundownStories {
-  const roList = asRecord(mosRoot(parsed)?.roList);
-  if (!roList) {
-    return { roID: "", roSlug: "", stories: [], isRoList: false, error: "" };
+  return parseFullRundown(parsed, "roList");
+}
+
+export function parseRundownReplace(parsed: unknown): ParsedMosRundownStories {
+  return parseFullRundown(parsed, "roReplace");
+}
+
+export function parseRundownStorySend(parsed: unknown): ParsedMosStorySend {
+  const storySend = asRecord(mosRoot(parsed)?.roStorySend);
+  if (!storySend) {
+    return { roID: "", story: null, isStorySend: false, error: "" };
   }
 
-  const roID = stringify(roList.roID).trim();
-  const roSlug = stringify(roList.roSlug).trim();
-  const storySource = roList.story;
+  const roID = stringify(storySend.roID).trim();
+  const nestedStory = asRecord(storySend.story);
+  const directStory = nestedStory ? null : storyWithoutEnvelope(storySend);
+  const story = normalizeRundownStory(nestedStory ?? directStory);
+
+  return {
+    roID,
+    story,
+    isStorySend: true,
+    error: !roID ? "roStorySend received without roID" : story ? "" : "roStorySend received without story"
+  };
+}
+
+function parseFullRundown(parsed: unknown, messageType: "roList" | "roReplace"): ParsedMosRundownStories {
+  const rundown = asRecord(mosRoot(parsed)?.[messageType]);
+  if (!rundown) {
+    return { roID: "", roSlug: "", stories: [], isRoList: false, isFullRundown: false, error: "" };
+  }
+
+  const roID = stringify(rundown.roID).trim();
+  const roSlug = stringify(rundown.roSlug).trim();
+  const storySource = rundown.story;
   const stories =
     storySource === undefined || storySource === "" || storySource === null
       ? []
@@ -61,8 +96,9 @@ export function parseRundownStories(parsed: unknown): ParsedMosRundownStories {
     roID,
     roSlug,
     stories,
-    isRoList: true,
-    error: roID ? "" : "roList received without roID"
+    isRoList: messageType === "roList",
+    isFullRundown: true,
+    error: roID ? "" : `${messageType} received without roID`
   };
 }
 
@@ -72,14 +108,18 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
     return null;
   }
 
+  const rawStorySlug = stringify(story.storySlug).trim();
+  const skipped = /\s*\[SKIP\]\s*$/i.test(rawStorySlug);
+  const storySlug = skipped ? rawStorySlug.replace(/\s*\[SKIP\]\s*$/i, "").trim() : rawStorySlug;
   const metadataColumns = extractStoryColumns(story);
   const mosVtrChannel = metadataColumns.col17?.trim();
   const mosClipName = metadataColumns.col18?.trim();
 
   return {
     storyID: stringify(story.storyID).trim(),
-    storySlug: stringify(story.storySlug).trim(),
+    storySlug,
     storyNum: stringify(story.storyNum).trim(),
+    skipped,
     ...(mosVtrChannel ? { mosVtrChannel } : {}),
     ...(mosClipName ? { mosClipName } : {}),
     ...(Object.keys(metadataColumns).length > 0 ? { metadataColumns } : {}),
@@ -157,4 +197,9 @@ function stringifyColumnValue(value: unknown): string {
 
   const firstTextValue = Object.entries(record).find(([key, entry]) => !key.startsWith("@_") && stringify(entry).trim());
   return stringify(firstTextValue?.[1]);
+}
+
+function storyWithoutEnvelope(storySend: Record<string, unknown>): Record<string, unknown> {
+  const { roID: _roID, ...story } = storySend;
+  return story;
 }

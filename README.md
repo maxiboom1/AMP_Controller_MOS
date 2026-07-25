@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.0.15`
+Version: `2.0.18`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -13,6 +13,11 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
 - Octopus-managed Newsroom playlist with Tria inventory matching and manual-like operator controls.
+- Live Octopus `roReplace` renumber updates without manually reloading the rundown.
+- Per-rundown loop and operator channel assignments that survive lineup switches and app restarts.
+- Optional display of skipped Octopus stories as gray, fully operable rows.
+- Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
+- Single-instance startup protection that restores and focuses the running app when it is launched again.
 - Advanced MOS console for raw XML inspection.
 
 ## Default MOS Settings
@@ -65,6 +70,22 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.0.18
+
+- Match Octopus and playlist clip names to TRIA inventory while ignoring accidental leading or trailing spaces.
+- Preserve the exact inventory ID, including boundary spaces, in AMP cue and duration commands so TRIA can load the clip.
+
+### 2.0.17
+
+- Prevent multiple app instances from running on the same PC.
+- Restore, show, and focus the existing app window when another launch is attempted.
+
+### 2.0.16
+
+- Apply authoritative Octopus `roReplace` snapshots and direct `roStorySend` updates so story page numbers refresh live.
+- Persist Newsroom loop and operator channel assignments independently for every rundown and story.
+- Added the Newsroom `Show skipped stories` setting; trailing `[SKIP]` markers are removed from display slugs and visible skipped rows are gray.
 
 ### 2.0.15
 

@@ -852,9 +852,24 @@ button {
   background: #28282c;
 }
 
+.newsroom-table tbody tr.skipped,
+.newsroom-table tbody tr.skipped:hover {
+  background: #343434;
+  color: #929292;
+}
+
+.newsroom-table tbody tr.skipped .clip-cell.online,
+.newsroom-table tbody tr.skipped .clip-cell.offline {
+  color: #929292;
+}
+
 .newsroom-table tr.selected {
   background: #1d3a37;
   box-shadow: inset 0 0 0 2px #31ce8a;
+}
+
+.newsroom-table tr.skipped.selected {
+  background: #3b3b3b;
 }
 
 .newsroom-table .clip-cell.online {

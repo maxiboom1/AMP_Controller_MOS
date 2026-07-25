@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
-import type { AppSettings, ChannelId, MosStatus, PersistedState } from "../src/shared/types.js";
+import type { AppSettings, ChannelId, MosStatus, NewsroomOperatorState, PersistedState } from "../src/shared/types.js";
 
 vi.mock("electron", () => ({
   app: {
@@ -22,6 +22,7 @@ const settings: AppSettings = {
   port: 3811,
   workingFolder: "IMPORTS",
   showEmptyStories: false,
+  showSkippedStories: false,
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
@@ -166,13 +167,19 @@ class FakeMos {
 
 function createController(
   state: PersistedState,
-  options: { settings?: Partial<AppSettings>; tally?: FakeTally; mos?: FakeMos } = {}
+  options: {
+    settings?: Partial<AppSettings>;
+    tally?: FakeTally;
+    mos?: FakeMos;
+    stored?: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState };
+  } = {}
 ): {
   controller: AppController;
   amp: FakeAmp;
   logger: { setLevel: ReturnType<typeof vi.fn>; write: ReturnType<typeof vi.fn> };
   tally?: FakeTally;
   mos?: FakeMos;
+  stored: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState };
 } {
   const amp = new FakeAmp();
   const currentSettings = {
@@ -187,12 +194,18 @@ function createController(
       ...options.settings?.tallyChannelIds
     }
   };
+  const stored = options.stored ?? { state, newsroomOperatorState: {} };
   const storage = {
     getSettings: () => currentSettings,
     saveSettings: (next: AppSettings) => next,
-    getState: () => state,
+    getState: () => stored.state,
     saveState: (next: PersistedState) => {
-      state = next;
+      stored.state = next;
+      return next;
+    },
+    getNewsroomOperatorState: () => stored.newsroomOperatorState,
+    saveNewsroomOperatorState: (next: NewsroomOperatorState) => {
+      stored.newsroomOperatorState = next;
       return next;
     }
   };
@@ -207,7 +220,8 @@ function createController(
     amp,
     logger,
     tally: options.tally,
-    mos: options.mos
+    mos: options.mos,
+    stored
   };
 }
 
@@ -244,6 +258,45 @@ describe("AppController transport state", () => {
     expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue TEST", "play TEST"]);
     expect(amp.sent.map((entry) => entry.label)).toContain("duration TEST");
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ state: "playing" });
+  });
+
+  it.each([" TEST", "TEST "])("preserves the exact Tria ID for manual cue and duration commands (%j)", (exactCommandId) => {
+    const { controller, amp } = createController({
+      selectedFolder: "IMPORTS",
+      selectedItemId: "1",
+      playlist: [
+        {
+          id: "1",
+          clipName: "TEST",
+          folder: "IMPORTS",
+          fullPath: `V:/IMPORTS/${exactCommandId}`,
+          commandId: exactCommandId,
+          online: true,
+          loop: false,
+          assignedChannel: "A",
+          state: "idle"
+        }
+      ]
+    });
+    const internals = controller as unknown as {
+      handleAmpMessage: (channel: ChannelId, code: string, payloadHex?: string) => void;
+      players: Record<ChannelId, ReturnType<typeof defaultPlayerState>>;
+    };
+
+    controller.playItem("1");
+
+    expect(amp.sent[0]).toMatchObject({
+      label: `cue ${exactCommandId}`,
+      command: buildAmpStringCommand(exactCommandId, AMP.LOAD_CLIP)
+    });
+    expect(amp.sent[2]).toMatchObject({
+      label: `duration ${exactCommandId}`,
+      command: buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST)
+    });
+
+    internals.players.A.timecode = "00:00:00:00";
+    internals.handleAmpMessage("A", AMP.ID_DURATION_RETURN, "05000000");
+    expect(controller.snapshot().players.A.remaining).toBe("00:00:00:05");
   });
 
   it("inhibits offline cue without sending AMP commands", () => {
@@ -338,20 +391,159 @@ describe("AppController transport state", () => {
     expect(showingController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1", "s2"]);
   });
 
+  it("hides skipped stories by default and shows them as operable rows when enabled", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [
+      {
+        storyID: "skip",
+        storySlug: "Opening Jingle",
+        storyNum: "2",
+        skipped: true,
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: { storySlug: "Opening Jingle [SKIP]" }
+      }
+    ];
+    const hidden = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos }).controller;
+    const { controller: shown, amp } = createController(
+      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      { mos, settings: { showSkippedStories: true } }
+    );
+    const internals = shown as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      {
+        id: "clip",
+        name: "CLIP_ONE",
+        folder: "IMPORTS",
+        fullPath: "IMPORTS/CLIP_ONE",
+        commandId: "CLIP_ONE",
+        online: true
+      }
+    ];
+
+    expect(hidden.snapshot().newsroom.items).toEqual([]);
+    expect(shown.snapshot().newsroom.items).toMatchObject([{ storyID: "skip", storySlug: "Opening Jingle", skipped: true }]);
+
+    shown.playNewsroomStory("skip");
+    expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
+  });
+
+  it("keeps the skipped and empty story filters independent", () => {
+    const mos = new FakeMos();
+    mos.status.rundownStories = [{ storyID: "skip-empty", storySlug: "Skipped empty", storyNum: "1", skipped: true, raw: {} }];
+    const skippedOnly = createController(
+      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      { mos, settings: { showSkippedStories: true } }
+    ).controller;
+    const both = createController(
+      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      { mos, settings: { showSkippedStories: true, showEmptyStories: true } }
+    ).controller;
+
+    expect(skippedOnly.snapshot().newsroom.items).toEqual([]);
+    expect(both.snapshot().newsroom.items).toMatchObject([{ storyID: "skip-empty", skipped: true }]);
+  });
+
+  it("preserves loop and channel overrides by rundown across switches and restarts", () => {
+    const story = {
+      storyID: "shared",
+      storySlug: "Story",
+      storyNum: "1",
+      skipped: false,
+      mosVtrChannel: "A",
+      mosClipName: "CLIP_ONE",
+      raw: {}
+    };
+    const mos = new FakeMos();
+    mos.status.selectedRundownId = "A";
+    mos.status.selectedRundownSlug = "Rundown A";
+    mos.status.rundownStories = [story];
+    const first = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+
+    first.controller.assignNewsroomStoryChannel("shared", "B");
+    first.controller.setNewsroomStoryLoop("shared", true);
+    expect(first.stored.newsroomOperatorState).toEqual({
+      A: { shared: { loop: true, operatorChannel: "B" } }
+    });
+
+    mos.status.selectedRundownId = "B";
+    mos.status.selectedRundownSlug = "Rundown B";
+    mos.status.rundownStories = [{ ...story, mosVtrChannel: "C" }];
+    mos.emitStatus();
+    expect(first.controller.snapshot().newsroom.items[0]).toMatchObject({
+      storyID: "shared",
+      loop: false,
+      assignedChannel: "C",
+      operatorChannel: null
+    });
+
+    mos.status.selectedRundownId = "A";
+    mos.status.selectedRundownSlug = "Rundown A";
+    mos.status.rundownStories = [story];
+    mos.emitStatus();
+    expect(first.controller.snapshot().newsroom.items[0]).toMatchObject({
+      storyID: "shared",
+      loop: true,
+      assignedChannel: "B",
+      newsroomChannel: "A",
+      operatorChannel: "B"
+    });
+
+    const restartedMos = new FakeMos();
+    restartedMos.status.selectedRundownId = "A";
+    restartedMos.status.selectedRundownSlug = "Rundown A";
+    restartedMos.status.rundownStories = [story];
+    const restarted = createController(first.stored.state, { mos: restartedMos, stored: first.stored }).controller;
+    expect(restarted.snapshot().newsroom.items[0]).toMatchObject({
+      loop: true,
+      assignedChannel: "B",
+      operatorChannel: "B"
+    });
+  });
+
+  it("prunes persisted story preferences after an authoritative story removal", () => {
+    const mos = new FakeMos();
+    mos.status.selectedRundownId = "A";
+    mos.status.rundownStories = [
+      {
+        storyID: "removed",
+        storySlug: "Removed",
+        storyNum: "1",
+        skipped: false,
+        mosVtrChannel: "A",
+        mosClipName: "CLIP_ONE",
+        raw: {}
+      }
+    ];
+    const result = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    result.controller.setNewsroomStoryLoop("removed", true);
+    expect(result.stored.newsroomOperatorState.A).toHaveProperty("removed");
+
+    mos.status.rundownStories = [];
+    mos.emitStatus();
+    expect(result.stored.newsroomOperatorState).not.toHaveProperty("A");
+  });
+
   it("removes only offline Octopus rundowns on operator request", () => {
     const mos = new FakeMos();
     mos.status.availableRundowns = [
       { roID: "online", roSlug: "Online", receivedAt: "2026-07-11T10:00:00.000Z", online: true },
       { roID: "offline", roSlug: "Offline", receivedAt: "2026-07-11T10:00:00.000Z", online: false }
     ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const stored: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState } = {
+      state: { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      newsroomOperatorState: { offline: { story: { loop: true, operatorChannel: "A" as const } } }
+    };
+    const { controller } = createController(stored.state, { mos, stored });
 
     controller.removeOfflineMosRundown("online");
     expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online", "offline"]);
+    expect(stored.newsroomOperatorState).toHaveProperty("offline");
     expect(controller.snapshot().status).toMatchObject({ level: "warn" });
 
     controller.removeOfflineMosRundown("offline");
     expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online"]);
+    expect(stored.newsroomOperatorState).not.toHaveProperty("offline");
     expect(controller.snapshot().status).toMatchObject({ level: "info" });
   });
 
@@ -420,6 +612,54 @@ describe("AppController transport state", () => {
     expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({ state: "playing" });
   });
+
+  it.each([" Logo to Green_V2", "Logo to Green_V2 "])(
+    "uses the exact Tria inventory ID when a newsroom clip has boundary spaces (%j)",
+    (exactCommandId) => {
+      const mos = new FakeMos();
+      mos.status.rundownStories = [
+        {
+          storyID: "s1",
+          storySlug: "Story",
+          storyNum: "1",
+          mosVtrChannel: "A",
+          mosClipName: "Logo to Green_V2",
+          raw: {}
+        }
+      ];
+      const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+      const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+      internals.inventory.clips = [
+        {
+          id: `IMPORTS/${exactCommandId}`,
+          name: exactCommandId,
+          folder: "IMPORTS",
+          fullPath: `IMPORTS/${exactCommandId}`,
+          commandId: exactCommandId,
+          online: true
+        }
+      ];
+
+      expect(controller.snapshot().newsroom.items[0]).toMatchObject({
+        clipName: "Logo to Green_V2",
+        commandId: exactCommandId,
+        online: true
+      });
+
+      controller.playNewsroomStory("s1");
+
+      expect(amp.sent[0]).toMatchObject({
+        channel: "A",
+        label: `cue ${exactCommandId}`,
+        command: buildAmpStringCommand(exactCommandId, AMP.LOAD_CLIP)
+      });
+      expect(amp.sent[2]).toMatchObject({
+        channel: "A",
+        label: `duration ${exactCommandId}`,
+        command: buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST)
+      });
+    }
+  );
 
   it("inhibits newsroom cue when the Octopus clip is offline", () => {
     const mos = new FakeMos();

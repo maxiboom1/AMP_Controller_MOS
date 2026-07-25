@@ -1,5 +1,5 @@
 import type { MosRundownStory, MosRundownSummary } from "../../shared/types.js";
-import { asRecord, mosRoot, normalizeRundownStory, stringify } from "./mosRundownParser.js";
+import { asRecord, mosRoot, normalizeRundownStory, parseRundownStorySend, stringify } from "./mosRundownParser.js";
 
 export interface MosRundownEventState {
   availableRundowns: MosRundownSummary[];
@@ -43,7 +43,7 @@ export function applyRundownEvent(
   }
 
   if (messageType === "roStorySend") {
-    return applyStorySend(next, mos.roStorySend);
+    return applyStorySend(next, parsed);
   }
 
   if (messageType === "roStoryReplace") {
@@ -133,18 +133,18 @@ function applyRundownMetadataReplace(state: MosRundownEventState, payload: unkno
 }
 
 function applyStorySend(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
-  const record = asRecord(payload);
-  const roID = stringify(record?.roID).trim();
-  if (!isSelectedRundown(state, roID)) {
+  const parsed = parseRundownStorySend(payload);
+  if (!parsed.isStorySend) {
+    return unchanged(state);
+  }
+  if (parsed.error) {
+    return withError(state, parsed.error);
+  }
+  if (!isSelectedRundown(state, parsed.roID)) {
     return unchanged(state);
   }
 
-  const story = normalizeRundownStory(record?.story);
-  if (!story) {
-    return unchanged(state);
-  }
-
-  return replaceOrAppendStory(state, story, "Story sent");
+  return replaceOrAppendStory(state, parsed.story!, "Story sent");
 }
 
 function applyStoryReplace(state: MosRundownEventState, payload: unknown): MosRundownEventResult {

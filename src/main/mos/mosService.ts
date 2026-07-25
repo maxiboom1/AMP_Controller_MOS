@@ -2,7 +2,7 @@ import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosRundown
 import type { AppLogger } from "../logger.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
-import { parseRundownListAll, parseRundownStories } from "./mosRundownParser.js";
+import { parseRundownListAll, parseRundownReplace, parseRundownStories, parseRundownStorySend } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
 import { buildRoReq, buildRoReqAll, buildRoStoryReplace } from "./mosXml.js";
 import type { MosEndpointName, MosEndpointStatusUpdate } from "./mosTypes.js";
@@ -138,13 +138,16 @@ export class MosService {
       return this.restoreOfflineRundown(safeRoID, rundown.roSlug);
     }
 
+    this.cacheSelectedRundown();
+    const cached = this.rundownStoryCache.get(safeRoID);
     const messageID = this.messageID++;
     const rawXml = buildRoReq(this.settings.mos, safeRoID, messageID);
     const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
 
     this.status.loadingRundownId = sent ? safeRoID : "";
     this.status.selectedRundownId = safeRoID;
-    this.status.selectedRundownSlug = rundown?.roSlug ?? this.status.selectedRundownSlug;
+    this.status.selectedRundownSlug = cached?.roSlug || rundown?.roSlug || safeRoID;
+    this.status.rundownStories = cached ? [...cached.stories] : [];
     this.status.lastRundownError = sent ? "" : "roReq failed: no active rundown socket";
     this.recordDebug({
       direction: "TX",
@@ -315,34 +318,64 @@ export class MosService {
       return;
     }
 
-    if (messageType === "roList") {
-      const result = parseRundownStories(parsed);
-      if (!result.isRoList) {
+    if (messageType === "roList" || messageType === "roReplace") {
+      const result = messageType === "roList" ? parseRundownStories(parsed) : parseRundownReplace(parsed);
+      if (!result.isFullRundown) {
         return;
       }
-      this.status.selectedRundownId = result.roID || this.status.loadingRundownId || this.status.selectedRundownId;
-      this.status.selectedRundownSlug = result.roSlug || this.rundownSlugFor(this.status.selectedRundownId);
-      if (this.status.selectedRundownId) {
-        this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, [
-          {
-            roID: this.status.selectedRundownId,
-            roSlug: this.status.selectedRundownSlug || this.status.selectedRundownId,
-            receivedAt: new Date().toISOString(),
-            online: true
-          }
-        ]);
+      if (result.error) {
+        this.status.lastRundownError = result.error;
+        void this.logger.write("WARN", `MOS ${messageType} could not replace rundown state`, { error: result.error });
+        return;
       }
-      this.status.rundownStories = result.stories;
-      if (this.status.selectedRundownId) {
-        this.cacheSelectedRundown();
+
+      const roSlug = result.roSlug || this.rundownSlugFor(result.roID) || result.roID;
+      this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, [
+        {
+          roID: result.roID,
+          roSlug,
+          receivedAt: new Date().toISOString(),
+          online: true
+        }
+      ]);
+      this.rundownStoryCache.set(result.roID, {
+        roSlug,
+        stories: [...result.stories]
+      });
+
+      const shouldSelect =
+        messageType === "roList" || this.status.selectedRundownId === result.roID || this.status.loadingRundownId === result.roID;
+      if (shouldSelect) {
+        this.status.selectedRundownId = result.roID;
+        this.status.selectedRundownSlug = roSlug;
+        this.status.rundownStories = [...result.stories];
+        this.status.loadingRundownId = "";
       }
-      this.status.loadingRundownId = "";
-      this.status.lastRundownError = result.error;
-      void this.logger.write("INFO", `MOS roList parsed: ${result.stories.length} stories`, {
-        roID: this.status.selectedRundownId,
-        roSlug: this.status.selectedRundownSlug
+
+      this.status.lastRundownError = "";
+      void this.logger.write("INFO", `MOS ${messageType} parsed: ${result.stories.length} stories`, {
+        roID: result.roID,
+        roSlug,
+        selected: shouldSelect
       });
       return;
+    }
+
+    if (messageType === "roStorySend") {
+      const storySend = parseRundownStorySend(parsed);
+      if (storySend.error) {
+        this.status.lastRundownError = storySend.error;
+        void this.logger.write("WARN", "MOS roStorySend could not update rundown state", { error: storySend.error });
+        return;
+      }
+      if (storySend.isStorySend && storySend.story && storySend.roID !== this.status.selectedRundownId) {
+        this.cacheStory(storySend.roID, storySend.story);
+        void this.logger.write("INFO", "MOS roStorySend updated cached rundown", {
+          roID: storySend.roID,
+          storyID: storySend.story.storyID
+        });
+        return;
+      }
     }
 
     const result = applyRundownEvent(
@@ -403,6 +436,21 @@ export class MosService {
     this.rundownStoryCache.set(this.status.selectedRundownId, {
       roSlug: this.status.selectedRundownSlug || this.rundownSlugFor(this.status.selectedRundownId) || this.status.selectedRundownId,
       stories: [...this.status.rundownStories]
+    });
+  }
+
+  private cacheStory(roID: string, story: MosRundownStory): void {
+    const cached = this.rundownStoryCache.get(roID);
+    const stories = cached ? [...cached.stories] : [];
+    const index = stories.findIndex((entry) => entry.storyID === story.storyID);
+    if (index >= 0) {
+      stories[index] = story;
+    } else {
+      stories.push(story);
+    }
+    this.rundownStoryCache.set(roID, {
+      roSlug: cached?.roSlug || this.rundownSlugFor(roID) || roID,
+      stories
     });
   }
 

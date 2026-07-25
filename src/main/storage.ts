@@ -1,11 +1,13 @@
 import Store from "electron-store";
-import type { AppSettings, PersistedState } from "../shared/types.js";
+import type { AppSettings, NewsroomOperatorState, PersistedState } from "../shared/types.js";
+import { isChannelId } from "../shared/channels.js";
 
 export const defaultSettings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
   showEmptyStories: false,
+  showSkippedStories: false,
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
@@ -52,6 +54,7 @@ export const defaultState: PersistedState = {
 interface StoreShape {
   settings: AppSettings;
   state: PersistedState;
+  newsroomOperatorState: NewsroomOperatorState;
 }
 
 export class AppStorage {
@@ -59,7 +62,8 @@ export class AppStorage {
     name: "tria-controller",
     defaults: {
       settings: defaultSettings,
-      state: defaultState
+      state: defaultState,
+      newsroomOperatorState: {}
     }
   });
 
@@ -100,6 +104,7 @@ export class AppStorage {
       ...settings,
       port: Number(settings.port) || defaultSettings.port,
       showEmptyStories: settings.showEmptyStories === true,
+      showSkippedStories: settings.showSkippedStories === true,
       idChangePollMs: Math.max(1000, Number(settings.idChangePollMs) || defaultSettings.idChangePollMs),
       inventoryFullRefreshMs: Math.max(5000, Number(settings.inventoryFullRefreshMs) || defaultSettings.inventoryFullRefreshMs),
       transportPollMs: Math.max(250, Number(settings.transportPollMs) || defaultSettings.transportPollMs),
@@ -148,4 +153,48 @@ export class AppStorage {
     this.store.set("state", state);
     return state;
   }
+
+  getNewsroomOperatorState(): NewsroomOperatorState {
+    return sanitizeNewsroomOperatorState(this.store.get("newsroomOperatorState"));
+  }
+
+  saveNewsroomOperatorState(state: NewsroomOperatorState): NewsroomOperatorState {
+    const next = sanitizeNewsroomOperatorState(state);
+    this.store.set("newsroomOperatorState", next);
+    return next;
+  }
+}
+
+export function sanitizeNewsroomOperatorState(value: unknown): NewsroomOperatorState {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+
+  const next: NewsroomOperatorState = {};
+  for (const [rawRoID, rawStories] of Object.entries(value)) {
+    const roID = rawRoID.trim();
+    if (!roID || !rawStories || typeof rawStories !== "object" || Array.isArray(rawStories)) {
+      continue;
+    }
+
+    const stories: NewsroomOperatorState[string] = {};
+    for (const [rawStoryID, rawPreference] of Object.entries(rawStories)) {
+      const storyID = rawStoryID.trim();
+      if (!storyID || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
+        continue;
+      }
+
+      const preference = rawPreference as { loop?: unknown; operatorChannel?: unknown };
+      const loop = preference.loop === true;
+      const operatorChannel = isChannelId(preference.operatorChannel) ? preference.operatorChannel : null;
+      if (loop || operatorChannel) {
+        stories[storyID] = { loop, operatorChannel };
+      }
+    }
+
+    if (Object.keys(stories).length > 0) {
+      next[roID] = stories;
+    }
+  }
+  return next;
 }

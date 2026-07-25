@@ -15,6 +15,8 @@ describe("AMP domain identifiers", () => {
   it("matches command IDs across raw clip names and Tria paths", () => {
     expect(commandIdsMatch("TEST", "\\IMPORTS\\TEST")).toBe(true);
     expect(commandIdsMatch("V:/IMPORTS/TEST", "IMPORTS/TEST")).toBe(true);
+    expect(commandIdsMatch("TEST", " TEST ")).toBe(true);
+    expect(commandIdsMatch("TEST", "V:/IMPORTS/ TEST ")).toBe(true);
     expect(commandIdsMatch("OPENING", "CLOSING")).toBe(false);
   });
 });

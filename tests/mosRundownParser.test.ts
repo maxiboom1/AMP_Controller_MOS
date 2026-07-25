@@ -70,6 +70,21 @@ describe("MOS rundown parser", () => {
     expect(result.stories.map((story) => story.storySlug)).toEqual(["A", "B"]);
   });
 
+  it("marks skipped stories and removes only a trailing skip marker from the display slug", () => {
+    const result = parseRundownStories(
+      parseMosXml(`
+        <mos><roList><roID>12</roID>
+          <story><storyID>a</storyID><storySlug>Opening Jingle [SKIP]</storySlug></story>
+          <story><storyID>b</storyID><storySlug>[SKIP] remains in the middle</storySlug></story>
+        </roList></mos>
+      `)
+    );
+
+    expect(result.stories[0]).toMatchObject({ storySlug: "Opening Jingle", skipped: true });
+    expect(result.stories[0].raw).toMatchObject({ storySlug: "Opening Jingle [SKIP]" });
+    expect(result.stories[1]).toMatchObject({ storySlug: "[SKIP] remains in the middle", skipped: false });
+  });
+
   it("extracts Octopus story metadata columns", () => {
     const result = parseRundownStories(
       parseMosXml(`

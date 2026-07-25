@@ -259,6 +259,14 @@ export function SettingsDialog({
                     />
                     Show empty stories
                   </label>
+                  <label className="settings-check">
+                    <input
+                      type="checkbox"
+                      checked={settings.showSkippedStories}
+                      onChange={(event) => onChange({ ...settings, showSkippedStories: event.target.checked })}
+                    />
+                    Show skipped stories
+                  </label>
                 </div>
 
                 <div className="settings-button-row">

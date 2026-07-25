@@ -34,6 +34,7 @@ export interface AppSettings {
   shortcuts: ShortcutSettings;
   workingFolder: string;
   showEmptyStories: boolean;
+  showSkippedStories: boolean;
   idChangePollMs: number;
   inventoryFullRefreshMs: number;
   transportPollMs: number;
@@ -99,6 +100,13 @@ export interface PersistedState {
   selectedFolder: string;
 }
 
+export interface NewsroomOperatorPreference {
+  loop: boolean;
+  operatorChannel: ChannelId | null;
+}
+
+export type NewsroomOperatorState = Record<string, Record<string, NewsroomOperatorPreference>>;
+
 export interface StatusMessage {
   level: "info" | "warn" | "error";
   text: string;
@@ -150,6 +158,7 @@ export interface MosRundownStory {
   storyID: string;
   storySlug: string;
   storyNum: string;
+  skipped: boolean;
   mosVtrChannel?: string;
   mosClipName?: string;
   metadataColumns?: Record<string, string>;
@@ -159,6 +168,7 @@ export interface MosRundownStory {
 export interface NewsroomRundownItem {
   storyID: string;
   storySlug: string;
+  skipped: boolean;
   item: string;
   clipName: string;
   commandId: string;
