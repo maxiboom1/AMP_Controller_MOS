@@ -1,5 +1,5 @@
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
-import type { ChannelId, MosRundownStory, MosSettings } from "../../shared/types.js";
+import type { ChannelId, MosObjectRecord, MosRundownStory, MosSettings } from "../../shared/types.js";
 
 const parserOptions = {
   ignoreAttributes: false,
@@ -40,6 +40,14 @@ export function getMosMessageID(parsed: unknown): string {
 
 export function findRoID(parsed: unknown): string | null {
   return findKeyValue(parsed, "roID");
+}
+
+export function findObjID(parsed: unknown): string | null {
+  return findKeyValue(parsed, "objID");
+}
+
+export function getMosMessageBody(parsed: unknown, messageType: string): Record<string, unknown> | null {
+  return asRecord(getMosRoot(parsed)?.[messageType]);
 }
 
 export function buildHeartbeat(settings: MosSettings): string {
@@ -99,6 +107,82 @@ export function buildRoReq(settings: MosSettings, roID: string, messageID: numbe
     <roID>${escapeXml(roID)}</roID>
   </roReq>
 </mos>`;
+}
+
+export function buildMosAck(
+  settings: MosSettings,
+  messageID: string | number,
+  accepted: boolean,
+  description: string,
+  objID?: string
+): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosAck: {
+        status: accepted ? "ACK" : "NACK",
+        statusDescription: description,
+        ...(objID ? { objID } : {})
+      }
+    }
+  });
+}
+
+export function buildMosObj(settings: MosSettings, object: MosObjectRecord, messageID: string | number): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosObj: mosObjectPayload(object)
+    }
+  });
+}
+
+export function buildMosListAll(settings: MosSettings, objects: MosObjectRecord[], messageID: string | number): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosListAll: {
+        obj: objects.map(mosObjectPayload)
+      }
+    }
+  });
+}
+
+export function buildRoElementStat(
+  settings: MosSettings,
+  input: {
+    roID: string;
+    storyID: string;
+    itemID: string;
+    objID: string;
+    status: "NOT READY" | "READY" | "CUE" | "PLAY" | "STOP";
+    itemChannel?: ChannelId;
+  },
+  messageID: string | number
+): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      roElementStat: {
+        "@_element": "ITEM",
+        roID: input.roID,
+        storyID: input.storyID,
+        itemID: input.itemID,
+        objID: input.objID,
+        ...(input.itemChannel ? { itemChannel: input.itemChannel } : {}),
+        status: input.status,
+        time: new Date().toISOString()
+      }
+    }
+  });
 }
 
 export function buildRoStoryReplace(
@@ -210,4 +294,22 @@ function ensureRecord(record: Record<string, unknown>, key: string): Record<stri
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function mosObjectPayload(object: MosObjectRecord): Record<string, unknown> {
+  return {
+    objID: object.objID,
+    objSlug: object.objSlug,
+    objType: object.objType,
+    objTB: object.objTB,
+    objRev: object.objRev,
+    objDur: object.objDur,
+    status: object.status,
+    objAir: object.objAir,
+    createdBy: object.createdBy,
+    created: object.created,
+    changedBy: object.changedBy,
+    changed: object.changed,
+    description: object.objSlug
+  };
 }

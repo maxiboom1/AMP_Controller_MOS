@@ -3,6 +3,11 @@ import { sanitizePersistedState, sanitizeSettings } from "../src/main/ipcValidat
 import { defaultSettings, sanitizeNewsroomOperatorState } from "../src/main/storage.js";
 
 describe("IPC validation", () => {
+  it("sanitizes the newsroom mapping mode with legacy as the safe fallback", () => {
+    expect(sanitizeSettings({ newsroomMappingMode: "mos-objects" }).newsroomMappingMode).toBe("mos-objects");
+    expect(sanitizeSettings({ newsroomMappingMode: "invalid" }).newsroomMappingMode).toBe("legacy-fields");
+  });
+
   it("sanitizes malformed settings without trusting renderer input", () => {
     expect(
       sanitizeSettings({

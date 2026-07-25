@@ -38,6 +38,7 @@ const settings: AppSettings = {
   },
   onAirGuardEnabled: true,
   loggingLevel: "normal",
+  newsroomMappingMode: "legacy-fields",
   shortcuts: {
     play: "Space",
     cue: "Enter",
@@ -101,7 +102,8 @@ function emptyMosStatus(): MosStatus {
     selectedRundownSlug: "Evening",
     rundownStories: [],
     loadingRundownId: "",
-    lastRundownError: ""
+    lastRundownError: "",
+    objects: []
   };
 }
 
@@ -163,6 +165,9 @@ class FakeMos {
   });
   updateSettings = vi.fn();
   shutdown = vi.fn();
+  reconcileInventory = vi.fn();
+  getObject = vi.fn((objID: string) => this.status.objects.find((object) => object.objID === objID) ?? null);
+  publishItemStatus = vi.fn(() => true);
 }
 
 function createController(
@@ -1321,5 +1326,83 @@ describe("AppController transport state", () => {
     debug.amp.emit("message", "A", { code: AMP.ACK, kind: "ack", raw: "1001" });
 
     expect(debug.logger.write).toHaveBeenCalledWith("INFO", "Parsed AMP 1001 on A", expect.objectContaining({ raw: "1001" }));
+  });
+
+  it("renders multiple ABSMOS objects per story with item identities and controller-owned channels", () => {
+    const mos = new FakeMos();
+    const timestamp = "2026-07-25T00:00:00.000Z";
+    mos.status.objects = [
+      {
+        objID: "o1",
+        objSlug: "CLIP_1",
+        objType: "VIDEO",
+        objTB: 50,
+        objRev: 1,
+        objDur: 500,
+        objAir: "READY",
+        status: "NEW",
+        createdBy: "",
+        created: timestamp,
+        changedBy: "",
+        changed: timestamp,
+        deleted: false
+      },
+      {
+        objID: "o2",
+        objSlug: "CLIP_2",
+        objType: "VIDEO",
+        objTB: 50,
+        objRev: 1,
+        objDur: 0,
+        objAir: "NOTREADY",
+        status: "NEW",
+        createdBy: "",
+        created: timestamp,
+        changedBy: "",
+        changed: timestamp,
+        deleted: false
+      }
+    ];
+    mos.status.rundownStories = [
+      {
+        storyID: "s1",
+        storySlug: "Two clips",
+        storyNum: "1",
+        items: [
+          { itemID: "i1", itemSlug: "One", objID: "o1", objSlug: "CLIP_1", mosID: "ABSMOS", itemChannel: "C", raw: {} },
+          { itemID: "i2", itemSlug: "Two", objID: "o2", objSlug: "CLIP_2", mosID: "ABSMOS", itemChannel: "D", raw: {} }
+        ],
+        raw: {}
+      }
+    ];
+    const { controller } = createController(
+      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
+      { mos, settings: { newsroomMappingMode: "mos-objects" } }
+    );
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      {
+        id: "CLIP_1",
+        name: "CLIP_1",
+        folder: "IMPORTS",
+        fullPath: "CLIP_1",
+        commandId: "CLIP_1",
+        online: true,
+        duration: "00:00:10:00"
+      }
+    ];
+
+    const rows = controller.snapshot().newsroom.items;
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => [row.storyID, row.itemID, row.objID, row.assignedChannel])).toEqual([
+      ["s1", "i1", "o1", null],
+      ["s1", "i2", "o2", null]
+    ]);
+
+    controller.assignNewsroomStoryChannel(rows[0].runtimeID, "A");
+    expect(controller.snapshot().newsroom.items[0].assignedChannel).toBe("A");
+    expect(mos.publishItemStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ roID: "12", storyID: "s1", itemID: "i1", objID: "o1", itemChannel: "A" })
+    );
   });
 });

@@ -119,6 +119,21 @@ export function SettingsDialog({
               <div className="settings-pane">
                 <div className="settings-grid">
                   <label>
+                    Newsroom mapping
+                    <select
+                      value={settings.newsroomMappingMode}
+                      onChange={(event) =>
+                        onChange({
+                          ...settings,
+                          newsroomMappingMode: event.target.value === "mos-objects" ? "mos-objects" : "legacy-fields"
+                        })
+                      }
+                    >
+                      <option value="legacy-fields">Legacy story custom fields</option>
+                      <option value="mos-objects">ABSMOS MOS objects</option>
+                    </select>
+                  </label>
+                  <label>
                     Tria IP
                     <input value={settings.triaIp} onChange={(event) => onChange({ ...settings, triaIp: event.target.value })} />
                   </label>

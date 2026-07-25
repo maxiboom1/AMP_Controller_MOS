@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.0.18`
+Version: `3.0.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -19,6 +19,8 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
 - Single-instance startup protection that restores and focuses the running app when it is launched again.
 - Advanced MOS console for raw XML inspection.
+- Optional ABSMOS object workflow with placeholder creation, object catalog/content sync, item-level status, duration, and channel feedback.
+- Legacy story-field mapping remains available as a rollback mode.
 
 ## Default MOS Settings
 
@@ -31,6 +33,16 @@ Lower/media port: 10640
 Upper/rundown port: 10641
 MOS version: 2.8.5
 ```
+
+## Octopus MOS Object Preconditions
+
+Before enabling `ABSMOS MOS objects` in Newsroom settings:
+
+- Set the Octopus `READY` status meaning to `None` and give it a green foreground or background.
+- Turn off `Default objAir is READY`.
+- Use object Name / `objSlug` as the script clip identifier and Story Clips display value.
+- Verify MOS channels `A`, `B`, `C`, and `D` exist in Octopus System Setup.
+- Keep custom story fields enabled during migration. Disable them only after object-mode acceptance.
 
 ## Default Tria Settings
 
@@ -70,6 +82,14 @@ npm run package
 ```
 
 ## Version Notes
+
+### 3.0.0
+
+- Added persisted public VIDEO MOS objects with immutable IDs, editable TRIA clip IDs, duplicate protection, revisions, deletion tombstones, and Content Sync.
+- Added item-level ABSMOS rundown rows, readiness/duration reconciliation, and CUE/PLAY/STOP/channel feedback to Octopus.
+- Added ACK-correlated media and rundown delivery with bounded retries and reconnect recovery.
+- Added a Newsroom mapping selector while preserving the legacy custom-field workflow.
+- Thumbnail metadata is deferred until a reachable JPEG or proxy source is configured.
 
 ### 2.0.18
 

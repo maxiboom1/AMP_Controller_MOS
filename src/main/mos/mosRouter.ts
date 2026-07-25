@@ -2,6 +2,27 @@ import type { AppLogger } from "../logger.js";
 import { buildHeartbeat, buildListMachInfo, buildRoAck, findRoID, getMosMessageID, getMosMessageType, parseMosXml } from "./mosXml.js";
 import type { MosRouteResult, MosRouterOptions, MosWritableEndpoint } from "./mosTypes.js";
 
+const RUNDOWN_MESSAGES_REQUIRING_ACK = new Set([
+  "roCreate",
+  "roReplace",
+  "roMetadataReplace",
+  "roDelete",
+  "roReadyToAir",
+  "roStoryAppend",
+  "roStoryInsert",
+  "roStoryReplace",
+  "roStoryMove",
+  "roStoryMoveMultiple",
+  "roStorySwap",
+  "roStoryDelete",
+  "roItemInsert",
+  "roItemReplace",
+  "roItemMove",
+  "roItemMoveMultiple",
+  "roItemDelete",
+  "roElementAction"
+]);
+
 export class MosRouter {
   constructor(
     private logger: AppLogger,
@@ -62,8 +83,8 @@ export class MosRouter {
     }
 
     let ackSent = false;
-    if (roID) {
-      const outgoingMessageID = this.options.nextMessageID();
+    if (roID && RUNDOWN_MESSAGES_REQUIRING_ACK.has(messageType)) {
+      const outgoingMessageID = Number(messageID) || this.options.nextMessageID();
       const response = buildRoAck(this.options.settings(), roID, outgoingMessageID);
       ackSent = endpoint.send(response);
       await this.logger.write("TX", "MOS roAck response", {

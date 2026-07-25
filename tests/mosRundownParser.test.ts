@@ -123,6 +123,25 @@ describe("MOS rundown parser", () => {
     });
   });
 
+  it("parses singleton and multiple ABSMOS story items and ignores other devices", () => {
+    const result = parseRundownStories(
+      parseMosXml(`
+        <mos><roList><roID>12</roID>
+          <story><storyID>one</storyID>
+            <item><itemID>i1</itemID><itemSlug>First</itemSlug><mosID>ABSMOS</mosID><objID>o1</objID><objSlug>CLIP_1</objSlug></item>
+          </story>
+          <story><storyID>two</storyID>
+            <item><itemID>i2</itemID><mosID>OTHER</mosID><objID>x</objID></item>
+            <item><itemID>i3</itemID><mosID>ABSMOS</mosID><objID>o3</objID><objSlug>CLIP_3</objSlug><itemChannel>C</itemChannel></item>
+          </story>
+        </roList></mos>
+      `)
+    );
+
+    expect(result.stories[0].items).toEqual([expect.objectContaining({ itemID: "i1", objID: "o1", objSlug: "CLIP_1", mosID: "ABSMOS" })]);
+    expect(result.stories[1].items).toEqual([expect.objectContaining({ itemID: "i3", objID: "o3", objSlug: "CLIP_3", itemChannel: "C" })]);
+  });
+
   it("builds roStoryReplace channel sync with updated col17", () => {
     const settings: MosSettings = {
       enabled: true,

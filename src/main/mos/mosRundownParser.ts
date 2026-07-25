@@ -1,4 +1,4 @@
-import type { MosRundownStory, MosRundownSummary } from "../../shared/types.js";
+import type { MosRundownItem, MosRundownStory, MosRundownSummary } from "../../shared/types.js";
 
 export interface ParsedMosRundownList {
   rundowns: MosRundownSummary[];
@@ -114,6 +114,7 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
   const metadataColumns = extractStoryColumns(story);
   const mosVtrChannel = metadataColumns.col17?.trim();
   const mosClipName = metadataColumns.col18?.trim();
+  const items = extractMosItems(story);
 
   return {
     storyID: stringify(story.storyID).trim(),
@@ -123,8 +124,38 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
     ...(mosVtrChannel ? { mosVtrChannel } : {}),
     ...(mosClipName ? { mosClipName } : {}),
     ...(Object.keys(metadataColumns).length > 0 ? { metadataColumns } : {}),
+    ...(items.length > 0 ? { items } : {}),
     raw: story
   };
+}
+
+export function extractMosItems(story: Record<string, unknown>, deviceMosID = "ABSMOS"): MosRundownItem[] {
+  if (story.item === undefined || story.item === null || story.item === "") {
+    return [];
+  }
+  return toArray(story.item).flatMap((entry) => {
+    const item = asRecord(entry);
+    if (!item) {
+      return [];
+    }
+    const object = asRecord(item.mosObj) ?? asRecord(item.obj) ?? item;
+    const mosID = (stringify(item.mosID) || stringify(object.mosID)).trim();
+    const objID = (stringify(item.objID) || stringify(object.objID)).trim();
+    if (mosID.toLocaleUpperCase("en-US") !== deviceMosID.toLocaleUpperCase("en-US") || !objID) {
+      return [];
+    }
+    return [
+      {
+        itemID: stringify(item.itemID).trim(),
+        itemSlug: stringify(item.itemSlug).trim(),
+        objID,
+        objSlug: (stringify(item.objSlug) || stringify(object.objSlug) || stringify(item.itemSlug)).trim(),
+        mosID,
+        ...(stringify(item.itemChannel).trim() ? { itemChannel: stringify(item.itemChannel).trim() } : {}),
+        raw: item
+      }
+    ];
+  });
 }
 
 export function extractStoryColumns(story: Record<string, unknown>): Record<string, string> {

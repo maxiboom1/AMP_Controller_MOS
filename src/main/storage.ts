@@ -1,5 +1,5 @@
 import Store from "electron-store";
-import type { AppSettings, NewsroomOperatorState, PersistedState } from "../shared/types.js";
+import type { AppSettings, MosObjectCatalog, NewsroomOperatorState, PersistedState } from "../shared/types.js";
 import { isChannelId } from "../shared/channels.js";
 
 export const defaultSettings: AppSettings = {
@@ -23,6 +23,7 @@ export const defaultSettings: AppSettings = {
   },
   onAirGuardEnabled: true,
   loggingLevel: "normal",
+  newsroomMappingMode: "legacy-fields",
   mos: {
     enabled: true,
     mosID: "ABSMOS",
@@ -55,6 +56,7 @@ interface StoreShape {
   settings: AppSettings;
   state: PersistedState;
   newsroomOperatorState: NewsroomOperatorState;
+  mosObjectCatalog: MosObjectCatalog;
 }
 
 export class AppStorage {
@@ -63,7 +65,8 @@ export class AppStorage {
     defaults: {
       settings: defaultSettings,
       state: defaultState,
-      newsroomOperatorState: {}
+      newsroomOperatorState: {},
+      mosObjectCatalog: {}
     }
   });
 
@@ -114,6 +117,7 @@ export class AppStorage {
       tallyPort: tallyPort > 0 ? tallyPort : defaultSettings.tallyPort,
       onAirGuardEnabled: settings.onAirGuardEnabled !== false,
       loggingLevel: settings.loggingLevel === "debug" ? "debug" : "normal",
+      newsroomMappingMode: settings.newsroomMappingMode === "mos-objects" ? "mos-objects" : "legacy-fields",
       shortcuts: {
         ...defaultSettings.shortcuts,
         ...settings.shortcuts
@@ -163,6 +167,52 @@ export class AppStorage {
     this.store.set("newsroomOperatorState", next);
     return next;
   }
+
+  getMosObjectCatalog(): MosObjectCatalog {
+    return sanitizeMosObjectCatalog(this.store.get("mosObjectCatalog"));
+  }
+
+  saveMosObjectCatalog(catalog: MosObjectCatalog): MosObjectCatalog {
+    const next = sanitizeMosObjectCatalog(catalog);
+    this.store.set("mosObjectCatalog", next);
+    return next;
+  }
+}
+
+export function sanitizeMosObjectCatalog(value: unknown): MosObjectCatalog {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  const catalog: MosObjectCatalog = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      continue;
+    }
+    const object = raw as Partial<MosObjectCatalog[string]>;
+    const objID = String(object.objID ?? key).trim();
+    const objSlug = String(object.objSlug ?? "").trim();
+    if (!objID || !objSlug) {
+      continue;
+    }
+    const created = String(object.created ?? new Date(0).toISOString());
+    const changed = String(object.changed ?? created);
+    catalog[objID] = {
+      objID,
+      objSlug,
+      objType: "VIDEO",
+      objTB: Math.max(1, Number(object.objTB) || 50),
+      objRev: Math.max(1, Number(object.objRev) || 1),
+      objDur: Math.max(0, Math.round(Number(object.objDur) || 0)),
+      objAir: object.objAir === "READY" ? "READY" : "NOTREADY",
+      status: object.status === "DELETED" ? "DELETED" : object.status === "NEW" ? "NEW" : "UPDATED",
+      createdBy: String(object.createdBy ?? ""),
+      created,
+      changedBy: String(object.changedBy ?? object.createdBy ?? ""),
+      changed,
+      deleted: object.deleted === true
+    };
+  }
+  return catalog;
 }
 
 export function sanitizeNewsroomOperatorState(value: unknown): NewsroomOperatorState {

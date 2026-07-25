@@ -68,6 +68,7 @@ export function sanitizeSettings(value: unknown): AppSettings {
     tallyChannelIds,
     onAirGuardEnabled: input.onAirGuardEnabled !== false,
     loggingLevel: input.loggingLevel === "debug" ? "debug" : "normal",
+    newsroomMappingMode: input.newsroomMappingMode === "mos-objects" ? "mos-objects" : "legacy-fields",
     mos: sanitizeMosSettings(input.mos),
     shortcuts
   };

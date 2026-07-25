@@ -1,10 +1,31 @@
-import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosRundownSummary, MosStatus } from "../../shared/types.js";
+import type {
+  AppSettings,
+  ChannelId,
+  InventoryClip,
+  MosDebugEntry,
+  MosObjectRecord,
+  MosRundownStory,
+  MosRundownSummary,
+  MosStatus
+} from "../../shared/types.js";
+import { timecodeToFrames } from "../../shared/timecode.js";
 import type { AppLogger } from "../logger.js";
+import { MosAckQueue } from "./mosAckQueue.js";
 import { MosEndpoint } from "./mosEndpoint.js";
+import { MosObjectCatalogService, normalizeClipID, type MosObjectCatalogPersistence } from "./mosObjectCatalog.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownReplace, parseRundownStories, parseRundownStorySend } from "./mosRundownParser.js";
 import { MosRouter } from "./mosRouter.js";
-import { buildRoReq, buildRoReqAll, buildRoStoryReplace } from "./mosXml.js";
+import {
+  buildMosAck,
+  buildMosListAll,
+  buildMosObj,
+  buildRoElementStat,
+  buildRoReq,
+  buildRoReqAll,
+  buildRoStoryReplace,
+  getMosMessageBody
+} from "./mosXml.js";
 import type { MosEndpointName, MosEndpointStatusUpdate } from "./mosTypes.js";
 
 const defaultEndpoint = {
@@ -29,7 +50,8 @@ export class MosService {
     selectedRundownSlug: "",
     rundownStories: [],
     loadingRundownId: "",
-    lastRundownError: ""
+    lastRundownError: "",
+    objects: []
   };
   private endpoints: Record<MosEndpointName, MosEndpoint>;
   private router: MosRouter;
@@ -39,17 +61,36 @@ export class MosService {
   private messageID = 1;
   private connected = false;
   private pendingAutoRundownRequest = false;
+  private catalog: MosObjectCatalogService;
+  private mediaQueue: MosAckQueue;
+  private rundownQueue: MosAckQueue;
+  private publishedElementState = new Map<string, string>();
 
   constructor(
     private settings: AppSettings,
-    private logger: AppLogger
+    private logger: AppLogger,
+    catalogPersistence?: MosObjectCatalogPersistence
   ) {
+    this.catalog = new MosObjectCatalogService(catalogPersistence);
     this.router = new MosRouter(logger, {
       settings: () => this.settings.mos,
       nextMessageID: () => this.messageID++,
       recordDebug: (entry) => this.recordDebug(entry)
     });
     this.endpoints = this.createEndpoints();
+    this.mediaQueue = new MosAckQueue(
+      (rawXml) => this.sendOnMediaSocket(rawXml).sent,
+      Math.max(1000, this.settings.mos.reconnectMs),
+      3,
+      (message) => this.queueFailed("media", message.messageType, message.messageID)
+    );
+    this.rundownQueue = new MosAckQueue(
+      (rawXml) => this.sendOnRundownSocket(rawXml).sent,
+      Math.max(1000, this.settings.mos.reconnectMs),
+      3,
+      (message) => this.queueFailed("rundown", message.messageType, message.messageID)
+    );
+    this.status.objects = this.catalog.all();
   }
 
   onStatus(listener: () => void): () => void {
@@ -94,6 +135,8 @@ export class MosService {
     for (const endpoint of Object.values(this.endpoints)) {
       endpoint.stop();
     }
+    this.mediaQueue.setWritable(false);
+    this.rundownQueue.setWritable(false);
     void this.logger.write("INFO", "MOS service stopped");
     this.notify();
   }
@@ -205,7 +248,15 @@ export class MosService {
 
     const messageID = this.messageID++;
     const rawXml = buildRoStoryReplace(this.settings.mos, roID, story, channel, messageID);
-    const { endpointName, sent } = this.sendOnRundownSocket(rawXml);
+    const endpointName = this.preferredRundownEndpointName();
+    const sent =
+      this.hasWritableRundownSocket() &&
+      this.rundownQueue.enqueue({
+        messageID: String(messageID),
+        messageType: "roStoryReplace",
+        rawXml,
+        dedupeKey: `roStoryReplace:${roID}:${story.storyID}:${channel}`
+      });
     this.recordDebug({
       direction: "TX",
       endpoint: endpointName,
@@ -232,6 +283,66 @@ export class MosService {
     return { sent, messageID: String(messageID), roID };
   }
 
+  publishItemStatus(input: {
+    roID: string;
+    storyID: string;
+    itemID: string;
+    objID: string;
+    status: "NOT READY" | "READY" | "CUE" | "PLAY" | "STOP";
+    itemChannel?: ChannelId;
+  }): boolean {
+    if (!input.roID || !input.storyID || !input.itemID || !input.objID) {
+      return false;
+    }
+    const stateKey = JSON.stringify([input.roID, input.storyID, input.itemID, input.objID]);
+    const state = JSON.stringify([input.status, input.itemChannel ?? ""]);
+    if (this.publishedElementState.get(stateKey) === state) {
+      return false;
+    }
+    this.publishedElementState.set(stateKey, state);
+    const messageID = String(this.messageID++);
+    const rawXml = buildRoElementStat(this.settings.mos, input, messageID);
+    const queued = this.rundownQueue.enqueue({
+      messageID,
+      messageType: "roElementStat",
+      rawXml,
+      dedupeKey: `roElementStat:${stateKey}`
+    });
+    if (queued) {
+      this.recordDebug({
+        direction: "TX",
+        endpoint: this.preferredRundownEndpointName(),
+        messageType: "roElementStat",
+        messageID,
+        roID: input.roID,
+        rawXml
+      });
+    }
+    return queued;
+  }
+
+  reconcileInventory(clips: InventoryClip[], frameRate: number): void {
+    for (const object of this.catalog.active()) {
+      const clip = clips.find(
+        (candidate) =>
+          normalizeClipID(candidate.commandId) === normalizeClipID(object.objSlug) ||
+          normalizeClipID(candidate.name) === normalizeClipID(object.objSlug)
+      );
+      const frames = clip?.duration ? timecodeToFrames(clip.duration, frameRate) : null;
+      const ready = Boolean(clip?.online && frames !== null && frames > 0);
+      const duration = ready && frames !== null ? Math.round((frames * object.objTB) / frameRate) : 0;
+      const updated = this.catalog.setMediaState(object.objID, ready ? "READY" : "NOTREADY", duration);
+      if (updated) {
+        this.publishObject(updated);
+      }
+    }
+    this.status.objects = this.catalog.all();
+  }
+
+  getObject(objID: string): MosObjectRecord | null {
+    return this.catalog.get(objID);
+  }
+
   shutdown(): void {
     this.disconnect();
   }
@@ -253,7 +364,8 @@ export class MosService {
       selectedRundownSlug: this.status.selectedRundownSlug,
       rundownStories: [...this.status.rundownStories],
       loadingRundownId: this.status.loadingRundownId,
-      lastRundownError: this.status.lastRundownError
+      lastRundownError: this.status.lastRundownError,
+      objects: this.catalog.all()
     };
   }
 
@@ -286,8 +398,13 @@ export class MosService {
             this.status.lastError = result.error;
           }
           if (result.messageType === "roAck") {
+            this.rundownQueue.acknowledge(result.messageID);
             this.notifyRoAck({ messageID: result.messageID, roID: result.roID });
           }
+          if (result.messageType === "mosAck") {
+            this.mediaQueue.acknowledge(result.messageID);
+          }
+          this.applyMediaPayload(result.messageType, result.messageID, result.parsed, source);
           this.applyRundownPayload(result.messageType, result.parsed);
           this.notify();
         });
@@ -298,6 +415,7 @@ export class MosService {
   }
 
   private applyEndpointStatus(update: MosEndpointStatusUpdate): void {
+    const previousState = this.status[update.name].state;
     this.status[update.name] = {
       state: update.state,
       lastMessage: update.lastMessage
@@ -305,6 +423,15 @@ export class MosService {
     if (update.state === "error") {
       this.status.lastError = `${update.name}: ${update.lastMessage}`;
     }
+    if (
+      update.state === "connected" &&
+      previousState !== "connected" &&
+      (update.name === "rundownClient" || update.name === "rundownListener")
+    ) {
+      this.publishedElementState.clear();
+    }
+    this.mediaQueue.setWritable(this.hasWritableMediaSocket());
+    this.rundownQueue.setWritable(this.hasWritableRundownSocket());
     this.tryAutoRequestRundowns();
     this.notify();
   }
@@ -466,6 +593,10 @@ export class MosService {
     return this.endpoints.rundownClient.canSend() || this.endpoints.rundownListener.canSend();
   }
 
+  private hasWritableMediaSocket(): boolean {
+    return this.endpoints.mediaClient.canSend() || this.endpoints.mediaListener.canSend();
+  }
+
   private sendOnRundownSocket(rawXml: string): { endpointName: MosEndpointName; sent: boolean } {
     if (this.endpoints.rundownClient.canSend()) {
       return {
@@ -483,6 +614,106 @@ export class MosService {
       endpointName: "rundownClient",
       sent: false
     };
+  }
+
+  private sendOnMediaSocket(rawXml: string): { endpointName: MosEndpointName; sent: boolean } {
+    if (this.endpoints.mediaClient.canSend()) {
+      return { endpointName: this.endpoints.mediaClient.name, sent: this.endpoints.mediaClient.send(rawXml) };
+    }
+    if (this.endpoints.mediaListener.canSend()) {
+      return { endpointName: this.endpoints.mediaListener.name, sent: this.endpoints.mediaListener.send(rawXml) };
+    }
+    return { endpointName: "mediaClient", sent: false };
+  }
+
+  private preferredRundownEndpointName(): MosEndpointName {
+    return this.endpoints.rundownClient.canSend() ? "rundownClient" : "rundownListener";
+  }
+
+  private applyMediaPayload(messageType: string, incomingMessageID: string, parsed: unknown, source: MosEndpoint): void {
+    if (messageType === "mosReqAll") {
+      const messageID = String(this.messageID++);
+      const rawXml = buildMosListAll(this.settings.mos, this.catalog.active(), messageID);
+      this.mediaQueue.enqueue({ messageID, messageType: "mosListAll", rawXml, dedupeKey: "mosListAll" });
+      return;
+    }
+    if (messageType !== "mosObjCreate" && messageType !== "mosReqObjAction") {
+      return;
+    }
+
+    const body = getMosMessageBody(parsed, messageType);
+    const action =
+      messageType === "mosObjCreate"
+        ? "CREATE"
+        : (stringValue(body?.action) || stringValue(body?.objAction) || stringValue(body?.operation)).toUpperCase();
+    const nested = recordValue(body?.mosObj) ?? recordValue(body?.obj) ?? body;
+    const objID = stringValue(body?.objID) || stringValue(nested?.objID);
+    const objSlug =
+      stringValue(body?.objSlug) || stringValue(nested?.objSlug) || stringValue(body?.objName) || stringValue(nested?.objName);
+    const user = stringValue(body?.username) || stringValue(body?.createdBy) || stringValue(nested?.createdBy);
+
+    try {
+      let object: MosObjectRecord;
+      if (action === "CREATE") {
+        object = this.catalog.create(objSlug, user, 50);
+      } else if (action === "UPDATE") {
+        object = this.catalog.update(objID, objSlug, user);
+      } else if (action === "DELETE") {
+        object = this.catalog.delete(objID, user);
+      } else {
+        throw new Error(`Unsupported MOS object action: ${action || "(missing)"}`);
+      }
+      const ack = buildMosAck(this.settings.mos, incomingMessageID || this.messageID++, true, object.objID, object.objID);
+      source.send(ack);
+      this.recordDebug({
+        direction: "TX",
+        endpoint: source.name,
+        messageType: "mosAck",
+        messageID: incomingMessageID,
+        roID: null,
+        rawXml: ack
+      });
+      this.publishObject(object);
+      this.status.objects = this.catalog.all();
+    } catch (error) {
+      const description = error instanceof Error ? error.message : "MOS object request failed";
+      const ack = buildMosAck(this.settings.mos, incomingMessageID || this.messageID++, false, description, objID || undefined);
+      source.send(ack);
+      this.recordDebug({
+        direction: "TX",
+        endpoint: source.name,
+        messageType: "mosAck",
+        messageID: incomingMessageID,
+        roID: null,
+        rawXml: ack
+      });
+      this.status.lastError = description;
+    }
+  }
+
+  private publishObject(object: MosObjectRecord): void {
+    const messageID = String(this.messageID++);
+    const rawXml = buildMosObj(this.settings.mos, object, messageID);
+    this.mediaQueue.enqueue({
+      messageID,
+      messageType: "mosObj",
+      rawXml,
+      dedupeKey: `mosObj:${object.objID}:${object.objRev}:${object.status}`
+    });
+    this.recordDebug({
+      direction: "TX",
+      endpoint: this.endpoints.mediaClient.canSend() ? "mediaClient" : "mediaListener",
+      messageType: "mosObj",
+      messageID,
+      roID: null,
+      rawXml
+    });
+  }
+
+  private queueFailed(port: string, messageType: string, messageID: string): void {
+    this.status.lastError = `${port} ${messageType} ${messageID} was not acknowledged after 3 attempts`;
+    void this.logger.write("ERROR", "MOS outbound message exhausted retries", { port, messageType, messageID });
+    this.notify();
   }
 
   private rundownSlugFor(roID: string): string {
@@ -525,4 +756,12 @@ function mergeRundowns(previous: MosRundownSummary[], incoming: MosRundownSummar
     }
   }
   return next;
+}
+
+function stringValue(value: unknown): string {
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value).trim() : "";
+}
+
+function recordValue(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }

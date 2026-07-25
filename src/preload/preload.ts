@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { AppApi, AppSettings, AppSnapshot, ChannelId, PersistedState } from "../shared/types.js";
+import type { AppApi, AppSettings, AppSnapshot, ChannelId, NewsroomItemTarget, PersistedState } from "../shared/types.js";
 
 const api: AppApi = {
   getSnapshot: () => ipcRenderer.invoke("app:getSnapshot"),
@@ -11,13 +11,13 @@ const api: AppApi = {
   requestMosRundowns: () => ipcRenderer.invoke("app:requestMosRundowns"),
   loadMosRundown: (roID: string) => ipcRenderer.invoke("app:loadMosRundown", roID),
   removeOfflineMosRundown: (roID: string) => ipcRenderer.invoke("app:removeOfflineMosRundown", roID),
-  selectNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
-  cueNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:cueNewsroomStory", storyID),
-  playNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:playNewsroomStory", storyID),
-  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", storyID, enabled),
-  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) =>
-    ipcRenderer.invoke("app:assignNewsroomStoryChannel", storyID, channel),
-  syncNewsroomStoryChannel: (storyID: string) => ipcRenderer.invoke("app:syncNewsroomStoryChannel", storyID),
+  selectNewsroomStory: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:selectNewsroomStory", target),
+  cueNewsroomStory: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:cueNewsroomStory", target),
+  playNewsroomStory: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:playNewsroomStory", target),
+  setNewsroomStoryLoop: (target: NewsroomItemTarget, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", target, enabled),
+  assignNewsroomStoryChannel: (target: NewsroomItemTarget, channel: ChannelId) =>
+    ipcRenderer.invoke("app:assignNewsroomStoryChannel", target, channel),
+  syncNewsroomStoryChannel: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:syncNewsroomStoryChannel", target),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
   saveState: (state: PersistedState) => ipcRenderer.invoke("app:saveState", state),

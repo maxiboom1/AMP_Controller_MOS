@@ -31,10 +31,17 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
             ) : (
               snapshot.newsroom.items.map((item) => (
                 <tr
-                  key={item.storyID}
-                  data-item-id={item.storyID}
-                  className={classNames(item.skipped && "skipped", snapshot.newsroom.selectedStoryId === item.storyID && "selected")}
-                  onClick={() => void window.tria.selectNewsroomStory(item.storyID)}
+                  key={item.runtimeID}
+                  data-item-id={item.runtimeID}
+                  className={classNames(item.skipped && "skipped", snapshot.newsroom.selectedStoryId === item.runtimeID && "selected")}
+                  onClick={() =>
+                    void window.tria.selectNewsroomStory({
+                      runtimeID: item.runtimeID,
+                      storyID: item.storyID,
+                      itemID: item.itemID,
+                      objID: item.objID
+                    })
+                  }
                 >
                   <td>{item.item || "-"}</td>
                   <td className="clip-cell" title={item.storySlug}>
@@ -78,7 +85,12 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                         }
                         onClick={(event) => {
                           event.stopPropagation();
-                          void window.tria.syncNewsroomStoryChannel(item.storyID);
+                          void window.tria.syncNewsroomStoryChannel({
+                            runtimeID: item.runtimeID,
+                            storyID: item.storyID,
+                            itemID: item.itemID,
+                            objID: item.objID
+                          });
                         }}
                       >
                         {item.assignedChannel ?? "-"}
