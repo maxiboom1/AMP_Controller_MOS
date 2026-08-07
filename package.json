@@ -1,6 +1,6 @@
 {
   "name": "amp-controller-mos",
-  "version": "3.0.0",
+  "version": "3.0.5",
   "packageManager": "pnpm@11.9.0",
   "description": "Electron controller for Ross Tria AMP playback with Octopus MOS newsroom integration",
   "main": "dist/main/main.js",
@@ -14,10 +14,13 @@
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{ts,js,json,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"*.{ts,js,json,md}\"",
-    "build": "npm run clean && tsc && vite build",
-    "smoke:package": "npm run build",
-    "verify": "npm run typecheck && npm test && npm run lint && npm run format:check",
-    "package": "npm run build && electron-builder --win portable --x64"
+    "docs:mirror": "node scripts/mirror-octopus-docs.mjs",
+    "docs:check": "node scripts/check-octopus-docs.mjs",
+    "docs:serve": "node scripts/serve-octopus-docs.mjs",
+    "build": "pnpm run clean && tsc && vite build",
+    "smoke:package": "pnpm run build",
+    "verify": "pnpm run typecheck && pnpm test && pnpm run lint && pnpm run format:check",
+    "package": "pnpm run build && electron-builder --win portable --x64"
   },
   "keywords": [
     "electron",

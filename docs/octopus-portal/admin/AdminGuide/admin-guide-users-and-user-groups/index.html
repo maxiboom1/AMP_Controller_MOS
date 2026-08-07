@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-admin/AdminGuide/admin-guide-users-and-user-groups" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.1">
+<title data-rh="true">Users and User Groups | Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" name="twitter:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" property="og:url" content="https://documentation-host/docs/admin/AdminGuide/admin-guide-users-and-user-groups"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Users and User Groups | Documentation"><meta data-rh="true" name="description" content="Authentication"><meta data-rh="true" property="og:description" content="Authentication"><link data-rh="true" rel="icon" href="../../../img/favicon_75.png"><link data-rh="true" rel="canonical" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-users-and-user-groups"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-users-and-user-groups" hreflang="en"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-users-and-user-groups" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Admin Guides","item":"https://documentation-host/docs/category/admin-guides"},{"@type":"ListItem","position":2,"name":"Admin guide","item":"https://documentation-host/docs/category/admin-guide"},{"@type":"ListItem","position":3,"name":"Users and User Groups","item":"https://documentation-host/docs/admin/AdminGuide/admin-guide-users-and-user-groups"}]}</script><link rel="stylesheet" href="../../../assets/css/styles.9740d58e.css">
+<script src="../../../assets/js/runtime~main.eacfaf09.js" defer="defer"></script>
+<script src="../../../assets/js/main.85163f99.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>document.documentElement.setAttribute("data-theme","light"),document.documentElement.setAttribute("data-theme-choice","light"),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="../../../index.html"><div class="navbar__logo"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="../../../category/user-guides/index.html">All Guides</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="../../../category/user-guides/index.html"><span title="All guides" class="categoryLinkLabel_W154">All guides</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/user-guides/index.html"><span title="User Guides" class="categoryLinkLabel_W154">User Guides</span></a><button aria-label="Expand sidebar category &#x27;User Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guides/index.html"><span title="Admin Guides" class="categoryLinkLabel_W154">Admin Guides</span></a><button aria-label="Collapse sidebar category &#x27;Admin Guides&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guide/index.html"><span title="Admin guide" class="categoryLinkLabel_W154">Admin guide</span></a><button aria-label="Collapse sidebar category &#x27;Admin guide&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-4 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/advanced-automation-features-1/index.html"><span title="Advanced Automation Features" class="categoryLinkLabel_W154">Advanced Automation Features</span></a><button aria-label="Expand sidebar category &#x27;Advanced Automation Features&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-introduction/index.html"><span title="Introduction" class="linkLabel_WmDU">Introduction</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-terms-and-octopus-objects/index.html"><span title="Definition of Terms and Octopus Objects" class="linkLabel_WmDU">Definition of Terms and Octopus Objects</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-admin-interface/index.html"><span title="Admin Interface" class="linkLabel_WmDU">Admin Interface</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-workflow/index.html"><span title="Definition of Workflow" class="linkLabel_WmDU">Definition of Workflow</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-tags/index.html"><span title="Custom tags" class="linkLabel_WmDU">Custom tags</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-story-locks-management/index.html"><span title="Story Locks Management" class="linkLabel_WmDU">Story Locks Management</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-spell-check-dictionaries/index.html"><span title="Spell-check Dictionaries" class="linkLabel_WmDU">Spell-check Dictionaries</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-assignments/index.html"><span title="Assignments" class="linkLabel_WmDU">Assignments</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="./index.html"><span title="Users and User Groups" class="linkLabel_WmDU">Users and User Groups</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-wires-email-rss-sms-fax/index.html"><span title="Wires, E-mails, RSS, SMS, Fax and other information sources" class="linkLabel_WmDU">Wires, E-mails, RSS, SMS, Fax and other information sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-rules-script/index.html"><span title="Octopus Rules Script" class="linkLabel_WmDU">Octopus Rules Script</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-notification-rules/index.html"><span title="Notification Rules" class="linkLabel_WmDU">Notification Rules</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-stories-export/index.html"><span title="Stories Export" class="linkLabel_WmDU">Stories Export</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-print-forms/index.html"><span title="Custom Print Forms" class="linkLabel_WmDU">Custom Print Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-cg-control-configuration.xml"><span title="CG Control configuration" class="linkLabel_WmDU">CG Control configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-system-setup/index.html"><span title="System Setup" class="linkLabel_WmDU">System Setup</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-forms/index.html"><span title="Forms" class="linkLabel_WmDU">Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-main-menu/index.html"><span title="Main Menu" class="linkLabel_WmDU">Main Menu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-api/index.html"><span title="API" class="linkLabel_WmDU">API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-monitoring/index.html"><span title="Server Monitoring" class="linkLabel_WmDU">Server Monitoring</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-maintenance/index.html"><span title="Server Maintenance" class="linkLabel_WmDU">Server Maintenance</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-configuration/index.html"><span title="Server Configuration" class="linkLabel_WmDU">Server Configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-administrator-troubleshooting/index.html"><span title="Frequently Asked Questions" class="linkLabel_WmDU">Frequently Asked Questions</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/emergency-guide/index.html"><span title="Emergency guide" class="categoryLinkLabel_W154">Emergency guide</span></a><button aria-label="Expand sidebar category &#x27;Emergency guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="../../LanguageEditor/index.html"><span title="Language editor" class="linkLabel_WmDU">Language editor</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/log-reader/index.html"><span title="Log reader" class="categoryLinkLabel_W154">Log reader</span></a><button aria-label="Expand sidebar category &#x27;Log reader&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/mos-partner/index.html"><span title="MOS partner" class="categoryLinkLabel_W154">MOS partner</span></a><button aria-label="Expand sidebar category &#x27;MOS partner&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/octopus-agent-guides/index.html"><span title="Octopus Agent Guides" class="categoryLinkLabel_W154">Octopus Agent Guides</span></a><button aria-label="Expand sidebar category &#x27;Octopus Agent Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/additional-services-guide/index.html"><span title="Additional services guide" class="categoryLinkLabel_W154">Additional services guide</span></a><button aria-label="Expand sidebar category &#x27;Additional services guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="../../../index.html"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">All guides</span></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guides/index.html"><span>Admin Guides</span></a></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guide/index.html"><span>Admin guide</span></a></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Users and User Groups</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Users and User Groups</h1></header><h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="authentication">Authentication<a href="#authentication" class="hash-link" aria-label="Direct link to Authentication" title="Direct link to Authentication" translate="no">​</a></h3>
+<p>There are different methods of user authentication in Octopus:</p>
+<ul>
+<li class=""><strong>Basic</strong> - The username and password are stored in the Octopus database; all users must be added manually.</li>
+<li class=""><strong>LDAP</strong> - Users can be imported from the LDAP(S) server, and authentication will be handled by the domain controller. Admins can edit the user password, but if <strong>ldap</strong> and <strong>allowclientpasswordstorage</strong> are enabled in <strong>server.ini</strong>, a warning will appear that this will be overwritten when users successfully authenticate via LDAP(S).</li>
+</ul>
+<p>In both cases, the username is a unique identifier, and the administrator should establish a policy to avoid changing it during the system’s lifetime, although it is possible. Regardless of the authentication type, adding users is done via the <strong>Admin/User/Users</strong> section of the Main Menu.</p>
+<p>The options mentioned above can be combined so that if one authentication method is not available (e.g., LDAP server is down or not responding in a timely manner), the other method will be used instead. See more in the authentication section in the Server Configuration chapter of the Admin guide.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="users">Users<a href="#users" class="hash-link" aria-label="Direct link to Users" title="Direct link to Users" translate="no">​</a></h3>
+<p>To create new users manually, click on <strong><code>New</code></strong> in the toolbar and enter the mandatory details such as <strong>User name, Long name, Short name, Script alternative</strong> (if in use), and <strong>Type</strong> (for non-human users, used by the Agents). Select the <strong>Authentication type</strong>, the options are:</p>
+<ul>
+<li class=""><strong>Default</strong> - The authentication method set in <strong>server.ini</strong> will be used.</li>
+<li class=""><strong>Octopus</strong> - Users will be authenticated against the OCTOPUS database regardless of the authentication method set in <strong>server.ini</strong>. This should be used for non-human users to avoid issues with unavailable authentication servers so that Agents can still connect to the server.</li>
+<li class=""><strong>Default, Octopus</strong> - The authentication method set in <strong>server.ini</strong> will be used as the first option. If it fails, users will be authenticated against the OCTOPUS database as a failsafe measure when authentication servers are not available.</li>
+</ul>
+<p>You can also set <strong>Department</strong> and <strong>Title</strong>. The department and title lists depend on your local environment, and these dictionaries need to be created in the <strong>Admin/Dictionary/Department</strong> and <strong>Admin/Dictionary/Title</strong> menu items.</p>
+<p><img decoding="async" loading="lazy" alt="Add User – Dialogue Window (Note: no password fields if LDAP is enabled)" src="../../../assets/images/user-add-dialogue-bd51508b0894b7e4b2de6558888d77c8.png" width="566" height="716" class="img_ev3q"></p>
+<p><em>Add User – Dialogue Window (Note: no password fields if LDAP is enabled)</em></p>
+<p>To import from LDAP, click on the <strong><code>User import</code></strong> button. This will show all users in the OU specified during system configuration. The multi-select list displayed can be filtered. You will still need to edit the imported users to add the mandatory details that might be missing.</p>
+<p>Users cannot be deleted but can be deactivated to prevent them from logging into the system in the future. Users are kept for auditing and because of database dependencies, as they might still be connected with the content of the database.</p>
+<p><img decoding="async" loading="lazy" alt="User Import dialogue" src="../../../assets/images/user-import-dialogue-5c4fa250bb42ac144d5733dd10fc34d4.png" width="635" height="656" class="img_ev3q"></p>
+<p><em>User Import dialogue</em></p>
+<p>After creating users, they should be assigned a channel. Click the <strong><code>Channels</code></strong> toolbar button to assign users a channel.</p>
+<p>Users can access all their details and configuration options (available in the tabs) by right-clicking on the username in the bottom right corner of the screen and choosing <strong>User profile</strong>.</p>
+<p><img decoding="async" loading="lazy" alt="User profile dialogue" src="../../../assets/images/user-profile-dialogue-9d2cfadd42aebb4468eeb4aefe2ee743.png" width="931" height="687" class="img_ev3q"></p>
+<p><em>User profile dialogue</em></p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="toolbar">Toolbar<a href="#toolbar" class="hash-link" aria-label="Direct link to Toolbar" title="Direct link to Toolbar" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>New</strong><br>
+<!-- -->You can create a new user and set the details manually.</p>
+</li>
+<li class="">
+<p><strong>Edit</strong><br>
+<!-- -->You can edit the selected user, including changing the username, short name, long name, setting the default locale, enabling/disabling user reset, and updating e-mail addresses or mobile phone numbers, among other details.</p>
+</li>
+<li class="">
+<p><strong>Groups</strong><br>
+<!-- -->You can assign selected users to the chosen Right Groups, granting them the rights of all assigned Right Groups combined.<br>
+<code>Copy membership of</code> allows you to assign the same membership to the selected user as another user has. You can replace the existing membership or merge it.</p>
+</li>
+<li class="">
+<p><strong>Channels</strong><br>
+<!-- -->You can assign selected users to chosen Channels, which grants them the rights to work with items (rundowns, CG templates, etc.) associated with those channels.</p>
+</li>
+<li class="">
+<p><strong>User import</strong><br>
+<!-- -->If LDAP integration is enabled, you can import users from the configured LDAP server. User details (username, long name, short name, mobile phone, e-mail address) are set based on information provided by the LDAP server.</p>
+</li>
+<li class="">
+<p><strong>Send message</strong><br>
+<!-- -->You can send a message to the selected users.</p>
+</li>
+<li class="">
+<p><strong>Add to contact list</strong><br>
+<!-- -->You can add selected users to your personal contact list, allowing you to see their online or offline status.</p>
+</li>
+<li class="">
+<p><strong>Show Rights</strong><br>
+<!-- -->Provides an overview of all assigned rights of the selected user.</p>
+</li>
+<li class="">
+<p><strong>Filter</strong><br>
+<!-- -->Allows you to filter the list of visible results.</p>
+</li>
+<li class="">
+<p><strong>Clear persistence</strong><br>
+<!-- -->Clears persistent data for selected users. Octopus client stores some user settings in the database to remember user-specific settings, such as font family and size, form settings, visibility and size of the preview, print settings, and all settings configured in the User profile. Persistent data is stored whenever the user closes the client, so ensure all particular user sessions are terminated/closed (check in Online Users) before clearing persistence, or it may not have the desired effect.</p>
+</li>
+<li class="">
+<p><strong>Replication</strong><br>
+<!-- -->Defines the remote Octopus Sites where the selected users should be replicated. This is available only with the MultisiteAgent license.</p>
+</li>
+<li class="">
+<p><strong>Show users</strong><br>
+<!-- -->Enables/disables visibility of &quot;human&quot; users in the list.</p>
+</li>
+<li class="">
+<p><strong>Show agents</strong><br>
+<!-- -->Enables/disables visibility of &quot;non-human&quot; users (Octopus agents, Server, and API users) in the list.</p>
+</li>
+<li class="">
+<p><strong>Show active</strong><br>
+<!-- -->Switches between viewing active users and deactivated users.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="right-groups">Right Groups<a href="#right-groups" class="hash-link" aria-label="Direct link to Right Groups" title="Direct link to Right Groups" translate="no">​</a></h3>
+<p>User rights setup can be accessed under <strong>Admin/Users/Groups</strong>. To create a new Rights Group, click on the <strong><code>New</code></strong> button. Enter a name for the group and then, under the <strong>Members</strong> tab, add members to the group either by clicking the <strong>…</strong> button and choosing users from the multi-select list or by starting to type usernames into the text field next to it.</p>
+<p><img decoding="async" loading="lazy" alt="New Group Dialogue" src="../../../assets/images/user-group-dialogue-da6d686d3de90374227c91e936a6ae2c.png" width="550" height="385" class="img_ev3q"></p>
+<p><em>New Group Dialogue</em></p>
+<p>You can also copy the settings of an existing group. Click the <strong><code>Copy</code></strong> button from the toolbar and enter the name of the new group. You may choose to copy just the members, the rights of the group, or both. This option helps avoid configuring nearly identical rights for a new group.</p>
+<p><img decoding="async" loading="lazy" alt="Copy Group Rights Setting" src="../../../assets/images/user-group-copy-f03530aeaae52519d0680714e0aaedc7.png" width="477" height="352" class="img_ev3q"></p>
+<p><em>Copy Group Rights Setting</em></p>
+<p>Right groups can be configured as a hierarchy. Drag and drop one group onto another to make it a child group. Rights are inherited from the parent group to the child, so less powerful users should be in the parent group, and basic rights like Read Own should be applied at this level. More senior users should be added to the child groups where additional rights can be applied. Rights applied in a parent group will appear grayed out in the child group if a rule applying to the same section is added. For complex rights group configurations, you can have many separate top-level groups/hierarchies. The <strong><code>Show Rights</code></strong> button available from the Admin/User/Users toolbar will help determine effective rights. There are no &#x27;No Access&#x27; rights, which simplifies configuration.</p>
+<p><img decoding="async" loading="lazy" alt="User Groups Hierarchy" src="../../../assets/images/user-groups-hierarchy-111e5c61876c77e2c04dc43770d8ea3a.png" width="200" height="350" class="img_ev3q"></p>
+<p><em>User Groups Hierarchy</em></p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="group-rights">Group Rights<a href="#group-rights" class="hash-link" aria-label="Direct link to Group Rights" title="Direct link to Group Rights" translate="no">​</a></h3>
+<p>The <strong>Rights</strong> tab in the <strong>Group</strong> dialogue is where user rights can be assigned to the following sections:</p>
+<ul>
+<li class="">Menu</li>
+<li class="">Wire</li>
+<li class="">Assignment</li>
+<li class="">Assignment Field</li>
+<li class="">Assignment Trash</li>
+<li class="">Story Folder</li>
+<li class="">Channel &amp; Rundown</li>
+<li class="">Rundown fields</li>
+<li class="">Story Field</li>
+<li class="">Script Alternative</li>
+<li class="">Media</li>
+<li class="">Social</li>
+<li class="">Story Archive</li>
+<li class="">Story Trash</li>
+<li class="">Story State</li>
+<li class="">Contact Folder</li>
+<li class="">Contact Field</li>
+<li class="">Right group</li>
+<li class="">Roles</li>
+</ul>
+<p>Throughout the rights section, rules can be added by selecting the area on the left that you would like to configure rights for, right-clicking in the gray area on the right, and choosing <strong>Add Rule</strong> or using the <strong><code>+</code></strong> sign or a keyboard shortcut <strong><code>Ctrl+N</code></strong>. Leaving the drop-down selection blank acts as a wildcard, meaning the rules will apply to all options in the list. Some lists also include groups of items, such as the Main Menu list, which allows you to apply rules to Main Menu items grouped together in folders.</p>
+<p>To test or troubleshoot rights quickly without repeatedly opening the Group dialog, you can switch to the debug mode of the client, which enables the <strong><code>Apply</code></strong> button. This allows you to apply rights without closing the entire dialogue, unlike with the <strong><code>OK</code></strong> button.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="menu">Menu<a href="#menu" class="hash-link" aria-label="Direct link to Menu" title="Direct link to Menu" translate="no">​</a></h4>
+<p><img decoding="async" loading="lazy" alt="Main Menu User Rights - List of Folders" src="../../../assets/images/user-rights-menu-list-7fe470796f96ff1e1e2d0ee40ab8692a.png" width="457" height="630" class="img_ev3q"></p>
+<p><em>Main Menu User Rights - List of Folders</em></p>
+<p>The first requirement is to assign rights to the main menu, which determines which folders will be displayed and accessible to users in this group. Anything you select from rule lists will grant the users in that group access to that menu item. There are no tick boxes for these types of rules. Access to the main menu item does not necessarily grant access to the contents of the section; this will depend on subsequent rules.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="wire-rights-options">Wire Rights Options<a href="#wire-rights-options" class="hash-link" aria-label="Direct link to Wire Rights Options" title="Direct link to Wire Rights Options" translate="no">​</a></h4>
+<p>Select the wire folder you would like to apply rules for or choose the blank option to apply a wildcard. The options available include:</p>
+<p><img decoding="async" loading="lazy" alt="User Rights Rule for Wires Folder" src="../../../assets/images/user-rights-wires-d7002e4d33b59a5c60c92f66401be44c.png" width="550" height="127" class="img_ev3q"></p>
+<p><em>User Rights Rule for Wires Folder</em></p>
+<ul>
+<li class=""><strong>Create</strong> - Create a new wire in this folder.</li>
+<li class=""><strong>Colour</strong> - Highlight the wire in the list.</li>
+<li class=""><strong>Comment</strong> - Comment on any wire in this folder.</li>
+<li class=""><strong>Modify</strong> - Modify any wire in the folder.</li>
+<li class=""><strong>Modify Own</strong> - Only modify wires that this user has created in the folder.</li>
+<li class=""><strong>Delete</strong> - Delete any wire in the folder.</li>
+<li class=""><strong>Delete Own</strong> - Delete only wires that this user has created in the folder.</li>
+<li class=""><strong>Read</strong> - Read any wire in this folder.</li>
+<li class=""><strong>Read Own</strong> - Read only wires that this user has created in the folder.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="assignment-rights-options">Assignment Rights Options<a href="#assignment-rights-options" class="hash-link" aria-label="Direct link to Assignment Rights Options" title="Direct link to Assignment Rights Options" translate="no">​</a></h4>
+<p>User rights can be assigned to assignment folders or assignment folder groups. The available rights include:</p>
+<ul>
+<li class=""><strong>Create</strong> - Create a new assignment in this folder.</li>
+<li class=""><strong>Delete</strong> - Delete any assignments in the folder.</li>
+<li class=""><strong>Read</strong> - Read any assignments in this folder.</li>
+<li class=""><strong>Modify</strong> - Modify any assignments in this folder.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="assignment-fields-rights-options">Assignment Fields Rights Options<a href="#assignment-fields-rights-options" class="hash-link" aria-label="Direct link to Assignment Fields Rights Options" title="Direct link to Assignment Fields Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of assignment fields. In most situations, it may not be necessary to define user rights at such a detailed level; adding full rights to the wildcards is all that is required. If you want to give users access to only certain folders and fields, you will need to specify the columns from the list and assign the appropriate rights, which include:</p>
+<ul>
+<li class=""><strong>Modify</strong> - Modify particular fields of any assignment.</li>
+<li class=""><strong>Read</strong> - Read particular fields of any assignment.</li>
+</ul>
+<p>The following field group is available:</p>
+<ul>
+<li class=""><strong>All Regular Assignment Fields</strong> - Fields related to the assignment, but not the custom fields.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="story-folder-rights-options">Story Folder Rights Options<a href="#story-folder-rights-options" class="hash-link" aria-label="Direct link to Story Folder Rights Options" title="Direct link to Story Folder Rights Options" translate="no">​</a></h4>
+<p>User rights can be assigned to story folders or story folder groups. The available rights include:</p>
+<ul>
+<li class=""><strong>Create</strong> - Create a new story in this folder.</li>
+<li class=""><strong>Delete</strong> - Delete any story in the folder.</li>
+<li class=""><strong>Delete Own</strong> - Delete only stories that this user has created in the folder.</li>
+<li class=""><strong>Purge</strong> - Purge any story in the folder. (This removes the story from all assigned locations and is dependent on the user having sufficient rights in each location)</li>
+<li class=""><strong>Purge Own</strong> - Purge only stories that this user has created in the folder. (This removes the story from all assigned locations and is dependent on the user having sufficient rights in each location)</li>
+<li class=""><strong>Archive</strong> - Move to Archive any stories in this folder.</li>
+<li class=""><strong>Archive Own</strong> - Move to Archive only stories that this user has created in the folder.</li>
+<li class=""><strong>Read</strong> - Read any stories in this folder.</li>
+<li class=""><strong>Read Own</strong> - Read only stories that this user has created in the folder.</li>
+<li class=""><strong>Masteredit</strong> - Modify stories that have been approved as Ready to Air.</li>
+<li class=""><strong>Lock Picker</strong> - Take over another user&#x27;s story lock.</li>
+<li class=""><strong>MOS Operator</strong> - Make stories in this folder MOS active.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="channel--rundown-rights-options">Channel &amp; Rundown Rights Options<a href="#channel--rundown-rights-options" class="hash-link" aria-label="Direct link to Channel &amp; Rundown Rights Options" title="Direct link to Channel &amp; Rundown Rights Options" translate="no">​</a></h4>
+<p>Rights can be applied to any Channel and Rundown Type combination or wildcards of either type:</p>
+<ul>
+<li class=""><strong>Create</strong> - Create a new rundown.</li>
+<li class=""><strong>Delete</strong> - Delete the whole rundown.</li>
+<li class=""><strong>Modify</strong> - Modify rundown properties, also allows deletion of Off-Air lines and Segment lines from the rundown.</li>
+<li class=""><strong>Read</strong> - Read access to the rundown.</li>
+<li class=""><strong>Archive</strong> - Move the rundown to the Archive.</li>
+<li class=""><strong>Copy to Archive</strong> - User is able to Archive a copy of the rundown.</li>
+<li class=""><strong>MOS Operator</strong> - User can make the rundown MOS Active or MOS Ready to Air.</li>
+<li class=""><strong>Lock</strong> - Lock the entire rundown.</li>
+<li class=""><strong>Archive Slug</strong> - Move to Archive any slug in this rundown type.</li>
+<li class=""><strong>Archive Own Slug</strong> - Move to Archive only slugs that this user has created in the rundown.</li>
+<li class=""><strong>Create Slug</strong> - Create a new slug.</li>
+<li class=""><strong>Read Slug</strong> - Read any slug in the rundown.</li>
+<li class=""><strong>Skip</strong> - Skip and/or Clear slugs from the rundown.</li>
+<li class=""><strong>Move</strong> - Change the order of slugs in the rundown.</li>
+<li class=""><strong>Manual Start</strong> - Set the Manual Start time for this slug and start the timer.</li>
+<li class=""><strong>Delete</strong> - Delete any slug in the rundown.</li>
+<li class=""><strong>Delete Own</strong> - Delete only slugs that this user has created in the rundown.</li>
+<li class=""><strong>Purge</strong> - Purge any story in the rundown. (This removes the story from all assigned locations and is dependent on the user having sufficient rights in each location)</li>
+<li class=""><strong>Purge Own</strong> - Purge only stories that this user has created in the rundown. (This removes the story from all assigned locations and is dependent on the user having sufficient rights in each location)</li>
+<li class=""><strong>Masteredit</strong> - Modify slugs that have been approved as Ready to Air, including the right to delete Commercial slugs.</li>
+<li class=""><strong>Lock Picker</strong> - Take over another user&#x27;s slug lock.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="rundown-field">Rundown Field<a href="#rundown-field" class="hash-link" aria-label="Direct link to Rundown Field" title="Direct link to Rundown Field" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of rundown fields.</p>
+<ul>
+<li class=""><strong>Modify</strong> - Modify particular fields of any rundown.</li>
+<li class=""><strong>Read</strong> - Read particular fields of any rundown.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="story-fields-rights-options">Story Fields Rights Options<a href="#story-fields-rights-options" class="hash-link" aria-label="Direct link to Story Fields Rights Options" title="Direct link to Story Fields Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of story and slug fields. In most situations, it may not be necessary to define user rights at such a detailed level; adding full rights to the wildcards is all that is required. If you want to give users access to only certain sections (Archive, Rundown, Story folder, Trash) and fields, you will need to specify the columns from the list and assign the appropriate rights, which include:</p>
+<ul>
+<li class=""><strong>Modify</strong> - Modify particular fields of any story/slug.</li>
+<li class=""><strong>Modify Own</strong> - Modify particular fields of own story/slug.</li>
+<li class=""><strong>Read</strong> - Read particular fields of any story/slug.</li>
+<li class=""><strong>Read Own</strong> - Read particular fields of own story/slug.</li>
+</ul>
+<p>The following field groups are available:</p>
+<ul>
+<li class=""><strong>All Slug Fields</strong> - Fields related to the slug (Position, Manual Start, and all Custom fields).</li>
+<li class=""><strong>All Story &amp; Slug Fields</strong> - Fields related to the story and the slug, including all Custom fields and Descriptions.</li>
+<li class=""><strong>All Story Fields</strong> - Fields related to the story (Name, Planned duration, Scheduled from/to, Reporter, Status, Expiration, and all Custom fields and Descriptions).</li>
+<li class=""><strong>All Regular Slug Fields</strong> - Fields related to the slug, but not the custom fields.</li>
+<li class=""><strong>All Regular Story &amp; Slug Fields</strong> - Fields related to the story and the slug, but not the Custom fields and not the Descriptions.</li>
+<li class=""><strong>All Regular Story Fields</strong> - Fields related to the story, but not the custom fields and not the Descriptions.</li>
+<li class=""><strong>Script</strong> - Only the script part can be modified - both technical and text area.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="media-rights-options">Media Rights Options<a href="#media-rights-options" class="hash-link" aria-label="Direct link to Media Rights Options" title="Direct link to Media Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of MOSID. You can define MOS objects (optionally the objGroups) and the plugins that the users can work with:</p>
+<ul>
+<li class=""><strong>Use</strong> - Use the MOS objects that belong to the particular MOS device.</li>
+<li class=""><strong>Create</strong> - Create a MOS object (placeholder or via the plugin) that belongs to the particular MOS device. Visibility of this option in the script is controlled by enabling <strong>Using plugin-less MOS create</strong> in the <strong>Advanced</strong> tab of the Script config.</li>
+<li class=""><strong>Autocreate</strong> - Auto-create a MOS object (placeholder) that belongs to the particular MOS device. Visibility of this option in the script is controlled by enabling <strong>Using plugin-less MOS create</strong> in the <strong>Advanced</strong> tab of the Script config.</li>
+<li class=""><strong>Modify</strong> - Modify the MOS objects.</li>
+<li class=""><strong>Delete remote</strong> - Request deletion of the MOS object on the remote MOS device. The remote MOS device should send the UPDATE message back to Octopus, indicating the object has been deleted, and we will either delete it from our Media library (Octopus database) or mark it as DISCONNECTED if the MOS object is used elsewhere, for further reference.</li>
+<li class=""><strong>Delete local</strong> - Delete the MOS object from the Media library (in Octopus database only).</li>
+<li class=""><strong>Remove</strong> - Remove the MOS object from the story script.</li>
+<li class=""><strong>Browser</strong> - Use the MOS plugin of type <strong>Browser</strong> configured for the particular MOS device.</li>
+<li class=""><strong>Player</strong> - Use the MOS plugin of type <strong>Player</strong> configured for the particular MOS device.</li>
+<li class=""><strong>Editor</strong> - Use the MOS plugin of type <strong>Editor</strong> configured for the particular MOS device.</li>
+<li class=""><strong>Read</strong> - Read/see the MOS objects that belong to the particular MOS device.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="social-rights-options">Social Rights Options<a href="#social-rights-options" class="hash-link" aria-label="Direct link to Social Rights Options" title="Direct link to Social Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of social source/destination. You can define the following actions:</p>
+<ul>
+<li class=""><strong>Create</strong> - Create a draft of the post related to the particular destination or source.</li>
+<li class=""><strong>Read</strong> - Read the posts related to the particular destination or source.</li>
+<li class=""><strong>Modify</strong> - Modify the posts related to the particular destination or source.</li>
+<li class=""><strong>Delete</strong> - Delete the posts related to the particular destination or source.</li>
+<li class=""><strong>Approve</strong> - Approve the posts related to the particular destination or source.</li>
+<li class=""><strong>Publish</strong> - Publish the posts related to the particular destination or source.</li>
+<li class=""><strong>Un-publish</strong> - Un-publish the posts related to the particular destination or source.</li>
+<li class=""><strong>Archive</strong> - Archive the posts related to the particular destination or source.</li>
+<li class=""><strong>Manage Relationship</strong> - Manage relationships (add or remove users) related to the particular destination or source.</li>
+<li class=""><strong>Manage Wire Group</strong> - Manage the wire groups (create, modify, delete) related to the particular destination or source.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="story-archive-rights-options">Story Archive Rights Options<a href="#story-archive-rights-options" class="hash-link" aria-label="Direct link to Story Archive Rights Options" title="Direct link to Story Archive Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of the story archive. You can define the following actions:</p>
+<ul>
+<li class=""><strong>Purge</strong> - Purge all stories in the story archive.</li>
+<li class=""><strong>Purge Own</strong> - Purge only owned stories in the story archive.</li>
+<li class=""><strong>Read</strong> - Read all stories in the story archive.</li>
+<li class=""><strong>Read Own</strong> - Read only owned stories in the story archive.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="story-trash-rights-options">Story Trash Rights Options<a href="#story-trash-rights-options" class="hash-link" aria-label="Direct link to Story Trash Rights Options" title="Direct link to Story Trash Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of story trash. You can define the following actions:</p>
+<ul>
+<li class=""><strong>Purge</strong> - Purge all stories in the story trash.</li>
+<li class=""><strong>Purge Own</strong> - Purge only owned stories in the story trash.</li>
+<li class=""><strong>Read</strong> - Read all stories in the story trash.</li>
+<li class=""><strong>Read Own</strong> - Read only owned stories in the story trash.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="story-state-rights-options">Story State Rights Options<a href="#story-state-rights-options" class="hash-link" aria-label="Direct link to Story State Rights Options" title="Direct link to Story State Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of story states. You can define the following actions:</p>
+<ul>
+<li class=""><strong>Modify</strong> - Grant modify rights for the selected state.</li>
+<li class=""><strong>Read</strong> - Grant read rights for the selected state.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="contact-folder-rights-options">Contact Folder Rights Options<a href="#contact-folder-rights-options" class="hash-link" aria-label="Direct link to Contact Folder Rights Options" title="Direct link to Contact Folder Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of contact folders. You can define the following actions:</p>
+<ul>
+<li class=""><strong>Create</strong> - Create new contacts in the particular folder.</li>
+<li class=""><strong>Delete</strong> - Remove contacts in the particular folder.</li>
+<li class=""><strong>Delete Own</strong> - Remove own contacts in the particular folder.</li>
+<li class=""><strong>Read</strong> - Read contacts in the particular folder.</li>
+<li class=""><strong>Read Own</strong> - Read own contacts in the particular folder.</li>
+<li class=""><strong>Modify</strong> - Modify contacts in the particular folder.</li>
+<li class=""><strong>Modify Own</strong> - Modify own contacts in the particular folder.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="contact-field-rights-options">Contact Field Rights Options<a href="#contact-field-rights-options" class="hash-link" aria-label="Direct link to Contact Field Rights Options" title="Direct link to Contact Field Rights Options" translate="no">​</a></h4>
+<p>This section allows user rights to be assigned at the level of contact fields. In most situations, it may not be necessary to define user rights at such a detailed level; adding full rights to the wildcards is all that is required. If you want to give users access to only certain folders and fields, you will need to specify the columns from the list and assign the appropriate rights, which include:</p>
+<ul>
+<li class=""><strong>Modify</strong> - Modify particular fields of any contact.</li>
+<li class=""><strong>Modify Own</strong> - Modify particular fields of own contact.</li>
+<li class=""><strong>Read</strong> - Read particular fields of any contact.</li>
+<li class=""><strong>Read Own</strong> - Read particular fields of own contact.</li>
+</ul>
+<p>The following field groups are available:</p>
+<ul>
+<li class=""><strong>All Regular Contact Fields</strong> - Fields related to the contact, but not the custom fields.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="right-group-rights-options">Right Group Rights Options<a href="#right-group-rights-options" class="hash-link" aria-label="Direct link to Right Group Rights Options" title="Direct link to Right Group Rights Options" translate="no">​</a></h4>
+<p>This option was added to the more recent versions of Octopus. It allows non-administrator users to manage the membership of other users in different groups in the system. Access to the <strong>Admin user group list</strong> menu item has to be provided (commonly found in Administration/User/Groups). The options available are:</p>
+<ul>
+<li class=""><strong>Read</strong> - See (in the Groups menu item) the group(s) for which they have this right.</li>
+<li class=""><strong>Delete</strong> - Delete the group(s) for which they have this right.</li>
+<li class=""><strong>Membership</strong> - See, add, or remove members.</li>
+<li class=""><strong>Modify</strong> - Modify all the rights the users in this group have. <strong>IMPORTANT NOTE:</strong> This allows a potential user to assign near administrator level rights in the system.</li>
+<li class=""><strong>Create</strong> - Create new right groups in the system.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="role-rights-options">Role Rights Options<a href="#role-rights-options" class="hash-link" aria-label="Direct link to Role Rights Options" title="Direct link to Role Rights Options" translate="no">​</a></h4>
+<p>The following roles can be granted to users:</p>
+<ul>
+<li class=""><strong>Administrator</strong> - Has full rights to every part of the system and can change system-wide configuration settings.</li>
+<li class=""><strong>Power User</strong> - Has the same rights as the Administrator except that they cannot see the administrator part of the menu by default. Specific menu items need to be assigned.</li>
+<li class=""><strong>Reporter</strong> - Users with the Reporter role can be listed when assigning the Reporter to a story.</li>
+<li class=""><strong>Presenter</strong> - Users with the Presenter role can be assigned as the Presenter for the whole rundown, particular story, or a block of text in a script.</li>
+<li class=""><strong>Persistent</strong> - Users with the Persistent role will never be disconnected by the server for being idle too long.</li>
+<li class=""><strong>Impersonator</strong> - API users can impersonate any other system users by sending the username of the &quot;victim&quot; in the <code>Octopus-Impersonate-User</code> header.</li>
+<li class=""><strong>Mobile device user</strong> - Users with the mobile role can set the Mobile user password and use the mobile/tablet clients.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="export-rights">Export Rights<a href="#export-rights" class="hash-link" aria-label="Direct link to Export Rights" title="Direct link to Export Rights" translate="no">​</a></h4>
+<p>You can define whether the members of the right group have the rights to trigger certain Export events. The Export event has to have the <strong>Check rights</strong> checkbox ticked; otherwise, the rights are not checked at all and it is available to everyone.</p></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="../admin-guide-assignments/index.html"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Assignments</div></a><a class="pagination-nav__link pagination-nav__link--next" href="../admin-guide-wires-email-rss-sms-fax/index.html"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Wires, E-mails, RSS, SMS, Fax and other information sources</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#authentication" class="table-of-contents__link toc-highlight">Authentication</a></li><li><a href="#users" class="table-of-contents__link toc-highlight">Users</a></li><li><a href="#toolbar" class="table-of-contents__link toc-highlight">Toolbar</a></li><li><a href="#right-groups" class="table-of-contents__link toc-highlight">Right Groups</a></li><li><a href="#group-rights" class="table-of-contents__link toc-highlight">Group Rights</a><ul><li><a href="#menu" class="table-of-contents__link toc-highlight">Menu</a></li><li><a href="#wire-rights-options" class="table-of-contents__link toc-highlight">Wire Rights Options</a></li><li><a href="#assignment-rights-options" class="table-of-contents__link toc-highlight">Assignment Rights Options</a></li><li><a href="#assignment-fields-rights-options" class="table-of-contents__link toc-highlight">Assignment Fields Rights Options</a></li><li><a href="#story-folder-rights-options" class="table-of-contents__link toc-highlight">Story Folder Rights Options</a></li><li><a href="#channel--rundown-rights-options" class="table-of-contents__link toc-highlight">Channel &amp; Rundown Rights Options</a></li><li><a href="#rundown-field" class="table-of-contents__link toc-highlight">Rundown Field</a></li><li><a href="#story-fields-rights-options" class="table-of-contents__link toc-highlight">Story Fields Rights Options</a></li><li><a href="#media-rights-options" class="table-of-contents__link toc-highlight">Media Rights Options</a></li><li><a href="#social-rights-options" class="table-of-contents__link toc-highlight">Social Rights Options</a></li><li><a href="#story-archive-rights-options" class="table-of-contents__link toc-highlight">Story Archive Rights Options</a></li><li><a href="#story-trash-rights-options" class="table-of-contents__link toc-highlight">Story Trash Rights Options</a></li><li><a href="#story-state-rights-options" class="table-of-contents__link toc-highlight">Story State Rights Options</a></li><li><a href="#contact-folder-rights-options" class="table-of-contents__link toc-highlight">Contact Folder Rights Options</a></li><li><a href="#contact-field-rights-options" class="table-of-contents__link toc-highlight">Contact Field Rights Options</a></li><li><a href="#right-group-rights-options" class="table-of-contents__link toc-highlight">Right Group Rights Options</a></li><li><a href="#role-rights-options" class="table-of-contents__link toc-highlight">Role Rights Options</a></li><li><a href="#export-rights" class="table-of-contents__link toc-highlight">Export Rights</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Octopus Newsroom.</div></div></div></footer></div>
+</body>
+</html>

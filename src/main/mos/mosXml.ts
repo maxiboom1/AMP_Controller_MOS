@@ -1,5 +1,5 @@
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
-import type { ChannelId, MosObjectRecord, MosRundownStory, MosSettings } from "../../shared/types.js";
+import type { ChannelId, MosObjectRecord, MosSettings } from "../../shared/types.js";
 
 const parserOptions = {
   ignoreAttributes: false,
@@ -162,7 +162,7 @@ export function buildRoElementStat(
     itemID: string;
     objID: string;
     status: "NOT READY" | "READY" | "CUE" | "PLAY" | "STOP";
-    itemChannel?: ChannelId;
+    itemChannel: ChannelId | null;
   },
   messageID: string | number
 ): string {
@@ -177,31 +177,9 @@ export function buildRoElementStat(
         storyID: input.storyID,
         itemID: input.itemID,
         objID: input.objID,
-        ...(input.itemChannel ? { itemChannel: input.itemChannel } : {}),
+        itemChannel: input.itemChannel ?? "",
         status: input.status,
         time: new Date().toISOString()
-      }
-    }
-  });
-}
-
-export function buildRoStoryReplace(
-  settings: MosSettings,
-  roID: string,
-  story: MosRundownStory,
-  channel: ChannelId,
-  messageID: number
-): string {
-  const storyPayload = storyPayloadWithColumn(story, "col17", channel);
-  return builder.build({
-    mos: {
-      mosID: settings.mosID,
-      ncsID: settings.ncsID,
-      messageID,
-      roStoryReplace: {
-        roID,
-        storyID: story.storyID,
-        story: storyPayload
       }
     }
   });
@@ -258,38 +236,6 @@ function stringifyValue(value: unknown): string {
 
 function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-}
-
-function storyPayloadWithColumn(story: MosRundownStory, columnKey: string, value: string): Record<string, unknown> {
-  const payload = cloneStoryPayload(story);
-  payload.storyID = payload.storyID || story.storyID;
-  payload.storySlug = payload.storySlug ?? story.storySlug;
-  payload.storyNum = payload.storyNum ?? story.storyNum;
-
-  const metadata = ensureRecord(payload, "mosExternalMetadata");
-  const mosPayload = ensureRecord(metadata, "mosPayload");
-  const extra = ensureRecord(mosPayload, "octext_payloadStoryExtra");
-  const cols = ensureRecord(extra, "cols");
-  const existing = asRecord(cols[columnKey]);
-  cols[columnKey] = existing ? { ...existing, "#text": value } : value;
-  return payload;
-}
-
-function cloneStoryPayload(story: MosRundownStory): Record<string, unknown> {
-  if (story.raw && typeof story.raw === "object" && !Array.isArray(story.raw)) {
-    return JSON.parse(JSON.stringify(story.raw)) as Record<string, unknown>;
-  }
-  return {};
-}
-
-function ensureRecord(record: Record<string, unknown>, key: string): Record<string, unknown> {
-  const value = record[key];
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  const next: Record<string, unknown> = {};
-  record[key] = next;
-  return next;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

@@ -36,7 +36,7 @@ export class MosRouter {
       parsed = parseMosXml(rawXml);
     } catch (error) {
       const message = error instanceof Error ? error.message : "MOS XML parse failed";
-      await this.logger.write("ERROR", "MOS parse failed", { endpoint: endpoint.name, rawXml, error: message });
+      await this.logger.write("ERROR", "MOS parse failed", { endpoint: endpoint.name, rawXml, error: message }, "mos");
       return {
         messageType: "parse-error",
         messageID: "",
@@ -50,15 +50,20 @@ export class MosRouter {
     const messageID = getMosMessageID(parsed);
     const roID = findRoID(parsed);
 
-    await this.logger.write("RX", `MOS ${messageType} on ${endpoint.name}`, {
-      endpoint: endpoint.name,
-      role: endpoint.role,
-      rawXml,
-      parsed,
-      messageType,
-      messageID,
-      roID
-    });
+    await this.logger.write(
+      "RX",
+      `MOS ${messageType} on ${endpoint.name}`,
+      {
+        endpoint: endpoint.name,
+        role: endpoint.role,
+        rawXml,
+        parsed,
+        messageType,
+        messageID,
+        roID
+      },
+      "mos"
+    );
     this.options.recordDebug({
       direction: "RX",
       endpoint: endpoint.name,
@@ -71,14 +76,14 @@ export class MosRouter {
     if (messageType === "heartbeat" && this.options.settings().replyToHeartbeats) {
       const response = buildHeartbeat(this.options.settings());
       const sent = endpoint.send(response);
-      await this.logger.write("TX", "MOS heartbeat response", { endpoint: endpoint.name, sent });
+      await this.logger.write("TX", "MOS heartbeat response", { endpoint: endpoint.name, sent }, "mos");
       this.recordTx(endpoint, "heartbeat", "", null, response);
     }
 
     if (messageType === "reqMachInfo") {
       const response = buildListMachInfo(this.options.settings());
       const sent = endpoint.send(response);
-      await this.logger.write("TX", "MOS listMachInfo response", { endpoint: endpoint.name, sent });
+      await this.logger.write("TX", "MOS listMachInfo response", { endpoint: endpoint.name, sent }, "mos");
       this.recordTx(endpoint, "listMachInfo", "", null, response);
     }
 
@@ -87,17 +92,22 @@ export class MosRouter {
       const outgoingMessageID = Number(messageID) || this.options.nextMessageID();
       const response = buildRoAck(this.options.settings(), roID, outgoingMessageID);
       ackSent = endpoint.send(response);
-      await this.logger.write("TX", "MOS roAck response", {
-        endpoint: endpoint.name,
-        roID,
-        messageID: outgoingMessageID,
-        sent: ackSent
-      });
+      await this.logger.write(
+        "TX",
+        "MOS roAck response",
+        {
+          endpoint: endpoint.name,
+          roID,
+          messageID: outgoingMessageID,
+          sent: ackSent
+        },
+        "mos"
+      );
       this.recordTx(endpoint, "roAck", String(outgoingMessageID), roID, response);
     }
 
     if (messageType === "unknown") {
-      await this.logger.write("WARN", "Unknown MOS message", { endpoint: endpoint.name, parsed, roID, ackSent });
+      await this.logger.write("WARN", "Unknown MOS message", { endpoint: endpoint.name, parsed, roID, ackSent }, "mos");
     }
 
     return {

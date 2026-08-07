@@ -80,7 +80,7 @@ export class AmpClient extends EventEmitter {
   send(channel: ChannelId, command: string, label = command.trim(), options: { dedupeKey?: string } = {}): boolean {
     const runtime = this.channels.get(channel);
     if (!runtime?.socket || runtime.state !== "connected") {
-      void this.logger.write("WARN", `TX skipped, channel ${channel} not connected`, { label });
+      void this.logger.write("WARN", `TX skipped, channel ${channel} not connected`, { label }, "amp");
       return false;
     }
 
@@ -143,7 +143,7 @@ export class AmpClient extends EventEmitter {
       runtime.lastMessage = "Connected";
       const greeting = ampGreeting(runtime.vtrNumber);
       socket.write(greeting, "ascii");
-      void this.logger.write("TX", `${runtime.channel} greeting`, { command: greeting.replace(/\n/g, "\\n") });
+      void this.logger.write("TX", `${runtime.channel} greeting`, { command: greeting.replace(/\n/g, "\\n") }, "amp");
       this.emit("status", this.getSummary());
     });
 
@@ -153,7 +153,7 @@ export class AmpClient extends EventEmitter {
       }
       const text = data.toString("ascii");
       runtime.buffer += text;
-      void this.logger.write("RX", `${runtime.channel} raw`, { text });
+      void this.logger.write("RX", `${runtime.channel} raw`, { text }, "amp");
 
       const parsed = parseAmpMessages(runtime.buffer);
       runtime.buffer = parsed.rest;
@@ -176,7 +176,7 @@ export class AmpClient extends EventEmitter {
       runtime.queue = [];
       runtime.busy = false;
       this.clearResponseTimer(runtime);
-      void this.logger.write("ERROR", `${runtime.channel} socket error`, { message: error.message });
+      void this.logger.write("ERROR", `${runtime.channel} socket error`, { message: error.message }, "amp");
       this.emit("status", this.getSummary());
     });
 
@@ -211,12 +211,12 @@ export class AmpClient extends EventEmitter {
     runtime.busy = true;
     runtime.socket.write(next.command, "ascii");
     runtime.lastMessage = `TX ${next.label}`;
-    void this.logger.write("TX", `${runtime.channel} ${next.label}`, { command: next.command.replace(/\n/g, "\\n") });
+    void this.logger.write("TX", `${runtime.channel} ${next.label}`, { command: next.command.replace(/\n/g, "\\n") }, "amp");
     this.emit("status", this.getSummary());
     runtime.responseTimer = setTimeout(() => {
       runtime.busy = false;
       runtime.lastMessage = `Timeout waiting for ${next.label}`;
-      void this.logger.write("WARN", `${runtime.channel} command timeout`, { label: next.label });
+      void this.logger.write("WARN", `${runtime.channel} command timeout`, { label: next.label }, "amp");
       this.drainQueue(runtime);
       this.emit("status", this.getSummary());
     }, 1000);

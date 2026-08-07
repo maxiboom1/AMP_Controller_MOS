@@ -111,9 +111,6 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
   const rawStorySlug = stringify(story.storySlug).trim();
   const skipped = /\s*\[SKIP\]\s*$/i.test(rawStorySlug);
   const storySlug = skipped ? rawStorySlug.replace(/\s*\[SKIP\]\s*$/i, "").trim() : rawStorySlug;
-  const metadataColumns = extractStoryColumns(story);
-  const mosVtrChannel = metadataColumns.col17?.trim();
-  const mosClipName = metadataColumns.col18?.trim();
   const items = extractMosItems(story);
 
   return {
@@ -121,19 +118,13 @@ export function normalizeRundownStory(value: unknown): MosRundownStory | null {
     storySlug,
     storyNum: stringify(story.storyNum).trim(),
     skipped,
-    ...(mosVtrChannel ? { mosVtrChannel } : {}),
-    ...(mosClipName ? { mosClipName } : {}),
-    ...(Object.keys(metadataColumns).length > 0 ? { metadataColumns } : {}),
-    ...(items.length > 0 ? { items } : {}),
+    items,
     raw: story
   };
 }
 
 export function extractMosItems(story: Record<string, unknown>, deviceMosID = "ABSMOS"): MosRundownItem[] {
-  if (story.item === undefined || story.item === null || story.item === "") {
-    return [];
-  }
-  return toArray(story.item).flatMap((entry) => {
+  return rundownItemSources(story).flatMap((entry) => {
     const item = asRecord(entry);
     if (!item) {
       return [];
@@ -151,37 +142,15 @@ export function extractMosItems(story: Record<string, unknown>, deviceMosID = "A
         objID,
         objSlug: (stringify(item.objSlug) || stringify(object.objSlug) || stringify(item.itemSlug)).trim(),
         mosID,
-        ...(stringify(item.itemChannel).trim() ? { itemChannel: stringify(item.itemChannel).trim() } : {}),
         raw: item
       }
     ];
   });
 }
 
-export function extractStoryColumns(story: Record<string, unknown>): Record<string, string> {
-  const columns: Record<string, string> = {};
-
-  for (const metadataEntry of toArray(story.mosExternalMetadata)) {
-    const metadata = asRecord(metadataEntry);
-    const payload = asRecord(metadata?.mosPayload);
-    const extra = asRecord(payload?.octext_payloadStoryExtra);
-    const cols = asRecord(extra?.cols);
-    if (!cols) {
-      continue;
-    }
-
-    for (const [key, value] of Object.entries(cols)) {
-      if (!key.startsWith("col")) {
-        continue;
-      }
-      const text = stringifyColumnValue(value).trim();
-      if (text) {
-        columns[key] = text;
-      }
-    }
-  }
-
-  return columns;
+export function hasRundownItemPayload(story: Record<string, unknown>): boolean {
+  const storyBody = asRecord(story.storyBody);
+  return hasOwn(story, "item") || Boolean(storyBody && (hasOwn(storyBody, "storyItem") || hasOwn(storyBody, "item")));
 }
 
 export function mosRoot(parsed: unknown): Record<string, unknown> | null {
@@ -204,33 +173,18 @@ export function stringify(value: unknown): string {
   return "";
 }
 
-function stringifyColumnValue(value: unknown): string {
-  if (Array.isArray(value)) {
-    return value.map((entry) => stringifyColumnValue(entry).trim()).find(Boolean) ?? "";
-  }
-
-  const direct = stringify(value);
-  if (direct) {
-    return direct;
-  }
-
-  const record = asRecord(value);
-  if (!record) {
-    return "";
-  }
-
-  for (const key of ["#text", "__text", "_text", "text"]) {
-    const text = stringify(record[key]);
-    if (text) {
-      return text;
-    }
-  }
-
-  const firstTextValue = Object.entries(record).find(([key, entry]) => !key.startsWith("@_") && stringify(entry).trim());
-  return stringify(firstTextValue?.[1]);
-}
-
 function storyWithoutEnvelope(storySend: Record<string, unknown>): Record<string, unknown> {
   const { roID: _roID, ...story } = storySend;
   return story;
+}
+
+function rundownItemSources(story: Record<string, unknown>): unknown[] {
+  const storyBody = asRecord(story.storyBody);
+  return [story.item, storyBody?.storyItem, storyBody?.item]
+    .filter((value) => value !== undefined && value !== null && value !== "")
+    .flatMap(toArray);
+}
+
+function hasOwn(record: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record, key);
 }

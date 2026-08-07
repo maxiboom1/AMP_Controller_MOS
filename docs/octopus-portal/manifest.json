@@ -1,0 +1,3178 @@
+{
+  "schemaVersion": 1,
+  "sourceUrl": "http://192.168.10.13/docs/",
+  "capturedAt": "2026-08-07T12:06:28.708Z",
+  "discovered": 396,
+  "downloaded": 396,
+  "entries": [
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-admin-interface",
+      "route": "/docs/admin/AdminGuide/admin-guide-admin-interface",
+      "localPath": "admin/AdminGuide/admin-guide-admin-interface/index.html",
+      "contentType": "text/html",
+      "size": 20699,
+      "sha256": "a23f08230ee12656651fcb1ae081820cf98dd14143cd299499511cfaa2bebe41"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-administrator-troubleshooting",
+      "route": "/docs/admin/AdminGuide/admin-guide-administrator-troubleshooting",
+      "localPath": "admin/AdminGuide/admin-guide-administrator-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 71378,
+      "sha256": "936acc9903a63160224118e689578207ad4dc52fc97047f38c9744945aa962c9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-api",
+      "route": "/docs/admin/AdminGuide/admin-guide-api",
+      "localPath": "admin/AdminGuide/admin-guide-api/index.html",
+      "contentType": "text/html",
+      "size": 38728,
+      "sha256": "d5e5c158b96561281e991e4cb31b89e4ac1eb48c585e4ca75ad9a7a1802e3b2e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-assignments",
+      "route": "/docs/admin/AdminGuide/admin-guide-assignments",
+      "localPath": "admin/AdminGuide/admin-guide-assignments/index.html",
+      "contentType": "text/html",
+      "size": 26340,
+      "sha256": "e3a4212e96d971e87908c36cc67ad0fe918619d71cf76796d839c1b55f3a0789"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-cg-control-configuration.xml",
+      "route": "/docs/admin/AdminGuide/admin-guide-cg-control-configuration.xml",
+      "localPath": "admin/AdminGuide/admin-guide-cg-control-configuration.xml",
+      "contentType": "text/html",
+      "size": 30271,
+      "sha256": "4c0373aed521bea7f171a23fb74e9725f22db071b7697b4a580198360dc56643"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-custom-print-forms",
+      "route": "/docs/admin/AdminGuide/admin-guide-custom-print-forms",
+      "localPath": "admin/AdminGuide/admin-guide-custom-print-forms/index.html",
+      "contentType": "text/html",
+      "size": 35671,
+      "sha256": "51f80ecacc875f9298cfa3d757d47ef02eca57f231560cd380015eab7aa75dc3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-custom-tags",
+      "route": "/docs/admin/AdminGuide/admin-guide-custom-tags",
+      "localPath": "admin/AdminGuide/admin-guide-custom-tags/index.html",
+      "contentType": "text/html",
+      "size": 21516,
+      "sha256": "b5b084f0392c420965ac0b255fa14cc4e6ab14cedc2a88f29bff83a28bc00f5d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-definition-of-terms-and-octopus-objects",
+      "route": "/docs/admin/AdminGuide/admin-guide-definition-of-terms-and-octopus-objects",
+      "localPath": "admin/AdminGuide/admin-guide-definition-of-terms-and-octopus-objects/index.html",
+      "contentType": "text/html",
+      "size": 26323,
+      "sha256": "7dd740221ff594cbfeb75eb3b6360c3759d953d784b9929217bd9884525c9cbc"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-definition-of-workflow",
+      "route": "/docs/admin/AdminGuide/admin-guide-definition-of-workflow",
+      "localPath": "admin/AdminGuide/admin-guide-definition-of-workflow/index.html",
+      "contentType": "text/html",
+      "size": 120913,
+      "sha256": "9c8e9d5dd8de4a85e0445a4935bd7968dd60c9b1791a6e832878170c52c82e74"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-forms",
+      "route": "/docs/admin/AdminGuide/admin-guide-forms",
+      "localPath": "admin/AdminGuide/admin-guide-forms/index.html",
+      "contentType": "text/html",
+      "size": 48395,
+      "sha256": "7df6b557f034b0a5a5b2dc77d2d2f5b89e098aaefc1c0a263beb7a8727bdd036"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-introduction",
+      "route": "/docs/admin/AdminGuide/admin-guide-introduction",
+      "localPath": "admin/AdminGuide/admin-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 20387,
+      "sha256": "b2d9f41d26dfe954ba492e93068a171c46bd29d470731492c079732552f4cd2f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-main-menu",
+      "route": "/docs/admin/AdminGuide/admin-guide-main-menu",
+      "localPath": "admin/AdminGuide/admin-guide-main-menu/index.html",
+      "contentType": "text/html",
+      "size": 65119,
+      "sha256": "dd49bf01b2a73d52928b035863286edf46106928a908c1a726a701c99480de0f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-notification-rules",
+      "route": "/docs/admin/AdminGuide/admin-guide-notification-rules",
+      "localPath": "admin/AdminGuide/admin-guide-notification-rules/index.html",
+      "contentType": "text/html",
+      "size": 21458,
+      "sha256": "e327543027fdafd351ba94e262eef974e8115de0552a552c149b2eda68531ce7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-rules-script",
+      "route": "/docs/admin/AdminGuide/admin-guide-rules-script",
+      "localPath": "admin/AdminGuide/admin-guide-rules-script/index.html",
+      "contentType": "text/html",
+      "size": 46535,
+      "sha256": "5be16b89f1b4845335fd0f073f56238af6fde7d27173386136c72da630f3001a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-server-configuration",
+      "route": "/docs/admin/AdminGuide/admin-guide-server-configuration",
+      "localPath": "admin/AdminGuide/admin-guide-server-configuration/index.html",
+      "contentType": "text/html",
+      "size": 87195,
+      "sha256": "268fc100d1cfd6de507290828b15fb93d8023596ee49f2a87b911b8ada57b54c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-server-maintenance",
+      "route": "/docs/admin/AdminGuide/admin-guide-server-maintenance",
+      "localPath": "admin/AdminGuide/admin-guide-server-maintenance/index.html",
+      "contentType": "text/html",
+      "size": 24888,
+      "sha256": "8afb12b5d427842d6ef979c4b3c3e521ce3225adb6aeaa516006a535ad270345"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-server-monitoring",
+      "route": "/docs/admin/AdminGuide/admin-guide-server-monitoring",
+      "localPath": "admin/AdminGuide/admin-guide-server-monitoring/index.html",
+      "contentType": "text/html",
+      "size": 24911,
+      "sha256": "e8d6c2dee3172f4618c640da86d57c96085ab631b40bc9e594df03377da4b984"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-spell-check-dictionaries",
+      "route": "/docs/admin/AdminGuide/admin-guide-spell-check-dictionaries",
+      "localPath": "admin/AdminGuide/admin-guide-spell-check-dictionaries/index.html",
+      "contentType": "text/html",
+      "size": 21973,
+      "sha256": "3bef48dc923ebd9dacb7be1d8ced68fcffbc2ab16e63bcefe7cd14856ba760fd"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-stories-export",
+      "route": "/docs/admin/AdminGuide/admin-guide-stories-export",
+      "localPath": "admin/AdminGuide/admin-guide-stories-export/index.html",
+      "contentType": "text/html",
+      "size": 28284,
+      "sha256": "b3b62c6c7bf7f0f919e3643f09ebd321beac237aec686a42a0326d296479bc77"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-story-locks-management",
+      "route": "/docs/admin/AdminGuide/admin-guide-story-locks-management",
+      "localPath": "admin/AdminGuide/admin-guide-story-locks-management/index.html",
+      "contentType": "text/html",
+      "size": 21708,
+      "sha256": "c0e0dc2da925ad3e1de5172bfa833d0b9161e26bfaa0f8b74ff6136caf4128b0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-system-setup",
+      "route": "/docs/admin/AdminGuide/admin-guide-system-setup",
+      "localPath": "admin/AdminGuide/admin-guide-system-setup/index.html",
+      "contentType": "text/html",
+      "size": 80195,
+      "sha256": "85fddce1363fea222c86ba792c15aa21aab2a2ee52bef0d8781ee211023b51d0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-users-and-user-groups",
+      "route": "/docs/admin/AdminGuide/admin-guide-users-and-user-groups",
+      "localPath": "admin/AdminGuide/admin-guide-users-and-user-groups/index.html",
+      "contentType": "text/html",
+      "size": 57869,
+      "sha256": "dcd1db5403331fe4f7d616c0219eadbc5e6a9c487b434d78f74bf1d208b43197"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/admin-guide-wires-email-rss-sms-fax",
+      "route": "/docs/admin/AdminGuide/admin-guide-wires-email-rss-sms-fax",
+      "localPath": "admin/AdminGuide/admin-guide-wires-email-rss-sms-fax/index.html",
+      "contentType": "text/html",
+      "size": 49378,
+      "sha256": "68c4e69cf1f305a95f3f54fcf24a4f25c0c1b174547f0bc5272a46f00de9c480"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/AdvancedAutomation/automation-filtering",
+      "route": "/docs/admin/AdminGuide/AdvancedAutomation/automation-filtering",
+      "localPath": "admin/AdminGuide/AdvancedAutomation/automation-filtering/index.html",
+      "contentType": "text/html",
+      "size": 25525,
+      "sha256": "5a3fae843605a1137e6104fd6373e32e9e3ddd4b20976e46c564ffabbe81490c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/AdvancedAutomation/automation-rules",
+      "route": "/docs/admin/AdminGuide/AdvancedAutomation/automation-rules",
+      "localPath": "admin/AdminGuide/AdvancedAutomation/automation-rules/index.html",
+      "contentType": "text/html",
+      "size": 25103,
+      "sha256": "a0639800bb91bf951ac34986ff79c5b813334091df32e6dacfd423a782e60c40"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/AdvancedAutomation/story-scripts",
+      "route": "/docs/admin/AdminGuide/AdvancedAutomation/story-scripts",
+      "localPath": "admin/AdminGuide/AdvancedAutomation/story-scripts/index.html",
+      "contentType": "text/html",
+      "size": 32133,
+      "sha256": "24bf219d7935a4e061481abc758d48891f40354d2921edd90ca22532c0024727"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/AdminGuide/AdvancedAutomation/subelement-rules",
+      "route": "/docs/admin/AdminGuide/AdvancedAutomation/subelement-rules",
+      "localPath": "admin/AdminGuide/AdvancedAutomation/subelement-rules/index.html",
+      "contentType": "text/html",
+      "size": 24924,
+      "sha256": "1633275c55173c3482f78ed689b6ef2e491b5648d697fb4a151515b95354931c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/EmergencyGuide/emergency-guide-client-reporting-tool",
+      "route": "/docs/admin/EmergencyGuide/emergency-guide-client-reporting-tool",
+      "localPath": "admin/EmergencyGuide/emergency-guide-client-reporting-tool/index.html",
+      "contentType": "text/html",
+      "size": 16521,
+      "sha256": "c0365b2d6c4091b2c2988f4f36e0adb38fea628ef6a9cb5191760a9540662db1"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/EmergencyGuide/emergency-guide-introduction",
+      "route": "/docs/admin/EmergencyGuide/emergency-guide-introduction",
+      "localPath": "admin/EmergencyGuide/emergency-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 14850,
+      "sha256": "7c0e35500919bbdad19896e540cb7fa284520be6ff17a80a34d2ee51671e84fc"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/EmergencyGuide/emergency-guide-single-cluster-solution",
+      "route": "/docs/admin/EmergencyGuide/emergency-guide-single-cluster-solution",
+      "localPath": "admin/EmergencyGuide/emergency-guide-single-cluster-solution/index.html",
+      "contentType": "text/html",
+      "size": 27473,
+      "sha256": "0620ecb7ee273c7f1d0cebdd9d01c64cf06bde5ab2b66bf4fde5dc8a9a32e5bf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/EmergencyGuide/emergency-guide-single-server-solution",
+      "route": "/docs/admin/EmergencyGuide/emergency-guide-single-server-solution",
+      "localPath": "admin/EmergencyGuide/emergency-guide-single-server-solution/index.html",
+      "contentType": "text/html",
+      "size": 27336,
+      "sha256": "947dd00ae187b54b54c1dd1653562fc6e70f374b050025aacf9faa14ec6ac688"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/EmergencyGuide/emergency-guide-streaming-replication",
+      "route": "/docs/admin/EmergencyGuide/emergency-guide-streaming-replication",
+      "localPath": "admin/EmergencyGuide/emergency-guide-streaming-replication/index.html",
+      "contentType": "text/html",
+      "size": 25082,
+      "sha256": "d46fbd2d4a9135a6b5bf44e40674fbba2c8a1cfd2e52271d33ccfe9216d56b21"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/LanguageEditor/",
+      "route": "/docs/admin/LanguageEditor/",
+      "localPath": "admin/LanguageEditor/index.html",
+      "contentType": "text/html",
+      "size": 15369,
+      "sha256": "bbd0f9996990f1db49175936f85f0fb757795c7d7d82ed613e8b40445daa762c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/LogReader/",
+      "route": "/docs/admin/LogReader/",
+      "localPath": "admin/LogReader/index.html",
+      "contentType": "text/html",
+      "size": 95909,
+      "sha256": "28ee25c9aa963f5a68daf9f83706ad6783cac3bf774eb3de75659b96e45e6cd9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/admin/MOSPartner/mos-partners",
+      "route": "/docs/admin/MOSPartner/mos-partners",
+      "localPath": "admin/MOSPartner/mos-partners/index.html",
+      "contentType": "text/html",
+      "size": 36001,
+      "sha256": "34b9de2fde69bfa325ef6177491389818898f59403897e380712756ed8e39563"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/CommercialAgent/commercial-agent-configuration",
+      "route": "/docs/agents/CommercialAgent/commercial-agent-configuration",
+      "localPath": "agents/CommercialAgent/commercial-agent-configuration/index.html",
+      "contentType": "text/html",
+      "size": 55814,
+      "sha256": "6ea8eb8209b1ed347c1924d117ebb48afc3f9c41bda4a9529d403c9b3be8c215"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/CommercialAgent/commercial-agent-installation",
+      "route": "/docs/agents/CommercialAgent/commercial-agent-installation",
+      "localPath": "agents/CommercialAgent/commercial-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 45256,
+      "sha256": "4db6166072cdd1b0ce8c378a25c65b5a84e9c8ab9502399b06b098ab7e465f8d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/CommercialAgent/commercial-agent-introduction",
+      "route": "/docs/agents/CommercialAgent/commercial-agent-introduction",
+      "localPath": "agents/CommercialAgent/commercial-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 19199,
+      "sha256": "983dd86aa7f1a49d54284b936fdf33f2bfb1846291bd9eff5faed83ea6f353d0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/CommercialAgent/commercial-agent-troubleshooting",
+      "route": "/docs/agents/CommercialAgent/commercial-agent-troubleshooting",
+      "localPath": "agents/CommercialAgent/commercial-agent-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 41332,
+      "sha256": "7e69fd69026e7d1b6fe91dec55849087a5f8a7ac2552d51566acaa43befc583d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/FaxAgent/fax-agent-configuration",
+      "route": "/docs/agents/FaxAgent/fax-agent-configuration",
+      "localPath": "agents/FaxAgent/fax-agent-configuration/index.html",
+      "contentType": "text/html",
+      "size": 33113,
+      "sha256": "3d1ebeb572e1273fcbd88d72452995ca2f259a9dd1127b696bdefaf1c5973331"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/FaxAgent/fax-agent-installation",
+      "route": "/docs/agents/FaxAgent/fax-agent-installation",
+      "localPath": "agents/FaxAgent/fax-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 40935,
+      "sha256": "1be08b98fea5125598bdd9f7639b2b63ac3bc336b361f17f3f3828b22dc686cb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/FaxAgent/fax-agent-introduction",
+      "route": "/docs/agents/FaxAgent/fax-agent-introduction",
+      "localPath": "agents/FaxAgent/fax-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18134,
+      "sha256": "03bccd34a54fc11ba0e6b7119d83072965e411eaee238b8c396e55d55e7d4866"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/FaxAgent/fax-agent-troubleshooting",
+      "route": "/docs/agents/FaxAgent/fax-agent-troubleshooting",
+      "localPath": "agents/FaxAgent/fax-agent-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 139189,
+      "sha256": "6182dd1c4a9e52b69fd6ec6a44cf20e823b4452dc256f3a9b48658e018998cc2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/GatewayAgent/gateway-agent-configuration",
+      "route": "/docs/agents/GatewayAgent/gateway-agent-configuration",
+      "localPath": "agents/GatewayAgent/gateway-agent-configuration/index.html",
+      "contentType": "text/html",
+      "size": 28107,
+      "sha256": "63c2a907136f09f298fc8ac609d6252adb62ce8182fb9c0d515289ce2ad0f88c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/GatewayAgent/gateway-agent-installation",
+      "route": "/docs/agents/GatewayAgent/gateway-agent-installation",
+      "localPath": "agents/GatewayAgent/gateway-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 36872,
+      "sha256": "c1ad223d040ed367d42afa2c16d78043831e089d1f96878757ae18a74c5b9583"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/GatewayAgent/gateway-agent-introduction",
+      "route": "/docs/agents/GatewayAgent/gateway-agent-introduction",
+      "localPath": "agents/GatewayAgent/gateway-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18581,
+      "sha256": "35545fc6798697c732fc04faee875deea9dfae4137d337f6825d00bc06c10550"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/GatewayAgent/gateway-agent-troubleshooting",
+      "route": "/docs/agents/GatewayAgent/gateway-agent-troubleshooting",
+      "localPath": "agents/GatewayAgent/gateway-agent-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 19401,
+      "sha256": "041109801173e11a0cb759588e54fd1b16328d0536f9d44c7da101df33e58205"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/InjectAgent/inject-agent-configuration",
+      "route": "/docs/agents/InjectAgent/inject-agent-configuration",
+      "localPath": "agents/InjectAgent/inject-agent-configuration/index.html",
+      "contentType": "text/html",
+      "size": 46961,
+      "sha256": "750da36c386e600388705989a1f18780d3bb1cff4961d05f7d2add25b5da51d8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/InjectAgent/inject-agent-installation",
+      "route": "/docs/agents/InjectAgent/inject-agent-installation",
+      "localPath": "agents/InjectAgent/inject-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 35780,
+      "sha256": "d9c5b6ee4065c59e87354b2696922c379614976fc4c271603bad7f27d09685a3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/InjectAgent/inject-agent-introduction",
+      "route": "/docs/agents/InjectAgent/inject-agent-introduction",
+      "localPath": "agents/InjectAgent/inject-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18116,
+      "sha256": "b869684ca03c7055fb94102133bf510a8e0175df94323a52ff711e93c0d02e89"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/InjectAgent/inject-agent-troubleshooting",
+      "route": "/docs/agents/InjectAgent/inject-agent-troubleshooting",
+      "localPath": "agents/InjectAgent/inject-agent-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 26587,
+      "sha256": "a012751f8ac9a246834b9ef9c8b70c6e4eca697bcc2b1cfaae2fb0d9edb34749"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MailAgent/mailagent-guide-configuration",
+      "route": "/docs/agents/MailAgent/mailagent-guide-configuration",
+      "localPath": "agents/MailAgent/mailagent-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 40188,
+      "sha256": "aebc8cbd29afe1ea0ae57fd9296339ffc8e96b4b0e0e9cf23486f1dd3a6c883f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MailAgent/mailagent-guide-installation",
+      "route": "/docs/agents/MailAgent/mailagent-guide-installation",
+      "localPath": "agents/MailAgent/mailagent-guide-installation/index.html",
+      "contentType": "text/html",
+      "size": 35331,
+      "sha256": "85e60052dc09688ad9f34379744c21ab756b1c6ecb8c2915b0f54079bbc845a3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MailAgent/mailagent-guide-introduction",
+      "route": "/docs/agents/MailAgent/mailagent-guide-introduction",
+      "localPath": "agents/MailAgent/mailagent-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18627,
+      "sha256": "6bb74b96783fa7b364470bddb29af2b1d058c34698ae62d6bb20d087ed9f8276"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MailAgent/mailagent-guide-troubleshooting",
+      "route": "/docs/agents/MailAgent/mailagent-guide-troubleshooting",
+      "localPath": "agents/MailAgent/mailagent-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 21888,
+      "sha256": "b116af67745eee354751f9c19fdcc509daf12f2b64f24d5ad0498c0c7924b50f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSAgent/mosagent-guide-configuration",
+      "route": "/docs/agents/MOSAgent/mosagent-guide-configuration",
+      "localPath": "agents/MOSAgent/mosagent-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 186337,
+      "sha256": "dc5fe10469b56882600c3596a1245175873266fa059920fd940913d32f0fd47e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSAgent/mosagent-guide-installation",
+      "route": "/docs/agents/MOSAgent/mosagent-guide-installation",
+      "localPath": "agents/MOSAgent/mosagent-guide-installation/index.html",
+      "contentType": "text/html",
+      "size": 39364,
+      "sha256": "f80dd696235bec2e0a703c3ae408cb38ec65acb92fc1857458c0f06798bcc4b9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSAgent/mosagent-guide-introduction",
+      "route": "/docs/agents/MOSAgent/mosagent-guide-introduction",
+      "localPath": "agents/MOSAgent/mosagent-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 41425,
+      "sha256": "91e527afadc5aad45f8c0f47ce8c2e4d7cf846a79fa3e962bd7c7b9171cc2376"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSAgent/mosagent-guide-troubleshooting",
+      "route": "/docs/agents/MOSAgent/mosagent-guide-troubleshooting",
+      "localPath": "agents/MOSAgent/mosagent-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 38770,
+      "sha256": "c216c53da90114eaefb1b20c4280052ce08a9e0d6d680b3e1689b0d7d70732b7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSServer/mosserver-guide-configuration",
+      "route": "/docs/agents/MOSServer/mosserver-guide-configuration",
+      "localPath": "agents/MOSServer/mosserver-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 21397,
+      "sha256": "6c8a01b1605d5c3a95fcfab8d5a3d3e6f1618d859132d94540bd3ebd1efda050"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSServer/mosserver-guide-installation",
+      "route": "/docs/agents/MOSServer/mosserver-guide-installation",
+      "localPath": "agents/MOSServer/mosserver-guide-installation/index.html",
+      "contentType": "text/html",
+      "size": 44298,
+      "sha256": "24cefadde7eae6881e562c8a76ca70a80e55dbeb5ae971f3ba077e1897ee6dbc"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSServer/mosserver-guide-introduction",
+      "route": "/docs/agents/MOSServer/mosserver-guide-introduction",
+      "localPath": "agents/MOSServer/mosserver-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 19622,
+      "sha256": "964c050de3e96f452d093e24a0c74f9bcbdddc39a6cb7c28afb8c03897a71696"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MOSServer/mosserver-guide-troubleshooting",
+      "route": "/docs/agents/MOSServer/mosserver-guide-troubleshooting",
+      "localPath": "agents/MOSServer/mosserver-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 19283,
+      "sha256": "a9c9b86d3cdbee70ed36b7b5842736808cae0265b9fb8fbdd5796c1d80e74e25"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MultisiteAgent/multisite-agent-installation",
+      "route": "/docs/agents/MultisiteAgent/multisite-agent-installation",
+      "localPath": "agents/MultisiteAgent/multisite-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 33927,
+      "sha256": "8d77311e2f9bd98f0a7fd71bd011c1bc3f8f1017d82a00a63bab2461a13f07f3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MultisiteAgent/multisite-agent-introduction",
+      "route": "/docs/agents/MultisiteAgent/multisite-agent-introduction",
+      "localPath": "agents/MultisiteAgent/multisite-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18292,
+      "sha256": "a898bc3d9088142f51bb79f89d9261180dddaa60690d84c76664c6002dcdec5a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MultisiteAgent/multisite-guide-configuration",
+      "route": "/docs/agents/MultisiteAgent/multisite-guide-configuration",
+      "localPath": "agents/MultisiteAgent/multisite-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 21105,
+      "sha256": "fb25091f1769654cb9d3046684b44fed57eba34651b139b639d4f8b282675d6c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/MultisiteAgent/multisite-guide-troubleshooting",
+      "route": "/docs/agents/MultisiteAgent/multisite-guide-troubleshooting",
+      "localPath": "agents/MultisiteAgent/multisite-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 19465,
+      "sha256": "a705c7fb6a31821c8cff90f5f3720903b682dda108604c2449fe58a5133689af"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-agent-installation",
+      "route": "/docs/agents/NewMediaAgent/newmedia-agent-installation",
+      "localPath": "agents/NewMediaAgent/newmedia-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 38906,
+      "sha256": "43213d7726fbd905430d9b618d36dd9704a798fabc2c0c73bc37db82376c7668"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-agent-introduction",
+      "route": "/docs/agents/NewMediaAgent/newmedia-agent-introduction",
+      "localPath": "agents/NewMediaAgent/newmedia-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 25623,
+      "sha256": "3b9d3287d674de11be2dc00f7b49b90ea5da0d5eddc0feff1734ff2b5cc5bc78"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-fb",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-fb",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-fb/index.html",
+      "contentType": "text/html",
+      "size": 56691,
+      "sha256": "8263c27437161290bac9a9cabb3505f2a33b165b20919f9d614ad676fcea2ec3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-instagram",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-instagram",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-instagram/index.html",
+      "contentType": "text/html",
+      "size": 25073,
+      "sha256": "d2f2d3173fd49937f0872665e8367d2ce0c056899da3b3612946ce671cc5e1da"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-standalone",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-standalone",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-standalone/index.html",
+      "contentType": "text/html",
+      "size": 26510,
+      "sha256": "bc0e739a1841d1f921ab32cb54b1f4eb3b61d65932956265c2e7bf3aa6bb9fcd"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-twitter",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-twitter",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-twitter/index.html",
+      "contentType": "text/html",
+      "size": 29896,
+      "sha256": "b4c740fc43e9d79d244561acb2116801be824d0f75fc96de88902329781dbf46"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-web",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-web",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-web/index.html",
+      "contentType": "text/html",
+      "size": 29295,
+      "sha256": "a21d0403e61cef9f1c6a5bcc54e0ad0000a9cbc8f0fee8472917caf5ac931b71"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration-youtube",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration-youtube",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration-youtube/index.html",
+      "contentType": "text/html",
+      "size": 33318,
+      "sha256": "9784b5182aaaf16a130ebdeab570fab0437c735917a33543d7b79c85da8a8d4a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-configuration",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-configuration",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 38145,
+      "sha256": "7fd0b064ff0d808dac93183b55445f6873bc98dff558af7e916373cc16f77683"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/NewMediaAgent/newmedia-guide-troubleshooting",
+      "route": "/docs/agents/NewMediaAgent/newmedia-guide-troubleshooting",
+      "localPath": "agents/NewMediaAgent/newmedia-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 22059,
+      "sha256": "11008d049fc4f2b7c14db650b40c24e00e7fec0d8c7f1b2b093ff5eda53fb51a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/RSSAgent/rss-agent-installation",
+      "route": "/docs/agents/RSSAgent/rss-agent-installation",
+      "localPath": "agents/RSSAgent/rss-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 35261,
+      "sha256": "2d0004aade27dcc31e6c28ac9cabf76a12f3dca8bb7ce4334545a31867b93191"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/RSSAgent/rss-agent-introduction",
+      "route": "/docs/agents/RSSAgent/rss-agent-introduction",
+      "localPath": "agents/RSSAgent/rss-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18043,
+      "sha256": "9b20f86e7e206a71e2880ed2d33f72f3d75f97518270b9850680128e8189719b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/RSSAgent/rss-guide-configuration",
+      "route": "/docs/agents/RSSAgent/rss-guide-configuration",
+      "localPath": "agents/RSSAgent/rss-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 35785,
+      "sha256": "87e8755d20ef146a40ca585c23911dab29efc1e12292b8f6b3d6af15a00c804d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/RSSAgent/rss-guide-troubleshooting",
+      "route": "/docs/agents/RSSAgent/rss-guide-troubleshooting",
+      "localPath": "agents/RSSAgent/rss-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 21351,
+      "sha256": "16def15daf523e95a6e5532888c5f1cc8ceebc2eb3b62f29861bac47c3856587"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/SMSAgent/sms-agent-installation",
+      "route": "/docs/agents/SMSAgent/sms-agent-installation",
+      "localPath": "agents/SMSAgent/sms-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 38371,
+      "sha256": "08a744b4ab20d88260fada90e2023e100bd6a0e081ad8eebb7450a4131ee36b4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/SMSAgent/sms-agent-introduction",
+      "route": "/docs/agents/SMSAgent/sms-agent-introduction",
+      "localPath": "agents/SMSAgent/sms-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18127,
+      "sha256": "10339fede6c3f9913197eb2dd1e81fec347917fbb061c47b90ac18592acb10ec"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/SMSAgent/sms-guide-configuration",
+      "route": "/docs/agents/SMSAgent/sms-guide-configuration",
+      "localPath": "agents/SMSAgent/sms-guide-configuration/index.html",
+      "contentType": "text/html",
+      "size": 40040,
+      "sha256": "85f8a70d741bc9753e8354b945fcb56596d3ad91eae18701f361842342c91475"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/SMSAgent/sms-guide-troubleshooting",
+      "route": "/docs/agents/SMSAgent/sms-guide-troubleshooting",
+      "localPath": "agents/SMSAgent/sms-guide-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 38057,
+      "sha256": "9d88ae386c61dba0a3fc320a2b022f76c32a2260efb8a572c8d30d70c5b2c518"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/WiresAgent/wires-agent-configuration",
+      "route": "/docs/agents/WiresAgent/wires-agent-configuration",
+      "localPath": "agents/WiresAgent/wires-agent-configuration/index.html",
+      "contentType": "text/html",
+      "size": 28868,
+      "sha256": "6750388ef2fbf244117219a2ad8692adc2987d45febdbebce7e7e2fada4f606a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/WiresAgent/wires-agent-installation",
+      "route": "/docs/agents/WiresAgent/wires-agent-installation",
+      "localPath": "agents/WiresAgent/wires-agent-installation/index.html",
+      "contentType": "text/html",
+      "size": 40040,
+      "sha256": "a7e33060e7b0e9f3cbc85971b1f07cd14de3744adda594bf5b19e775044526fe"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/WiresAgent/wires-agent-introduction",
+      "route": "/docs/agents/WiresAgent/wires-agent-introduction",
+      "localPath": "agents/WiresAgent/wires-agent-introduction/index.html",
+      "contentType": "text/html",
+      "size": 18320,
+      "sha256": "4e3218414165b15402fea86bc9eb786c055a5697a93b5c5700e118dcc8a393b4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/agents/WiresAgent/wires-agent-troubleshooting",
+      "route": "/docs/agents/WiresAgent/wires-agent-troubleshooting",
+      "localPath": "agents/WiresAgent/wires-agent-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 20138,
+      "sha256": "77c8f9cc186f5d42332f1b4635f3ed9d2b9f6272bc8256bc2825de1b2eb7a868"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/css/styles.9740d58e.css",
+      "route": "/docs/assets/css/styles.9740d58e.css",
+      "localPath": "assets/css/styles.9740d58e.css",
+      "contentType": "text/css",
+      "size": 94688,
+      "sha256": "42d2fc9d04ca7f6395f96f977cfdab1c7bde558c70eb1ac023f342ae01743367"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/admin-licensed-modules-ecf8a3081b99e6193fca9bf91d39dbcb.png",
+      "route": "/docs/assets/images/admin-licensed-modules-ecf8a3081b99e6193fca9bf91d39dbcb.png",
+      "localPath": "assets/images/admin-licensed-modules-ecf8a3081b99e6193fca9bf91d39dbcb.png",
+      "contentType": "image/png",
+      "size": 43785,
+      "sha256": "5382ddc62ce42fced9dfdf15ddaaa37f16fea3df467ffd276445dfc355e66a80"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/admin-menu-28621b8c73ebb91d53c9d686d7501eaf.png",
+      "route": "/docs/assets/images/admin-menu-28621b8c73ebb91d53c9d686d7501eaf.png",
+      "localPath": "assets/images/admin-menu-28621b8c73ebb91d53c9d686d7501eaf.png",
+      "contentType": "image/png",
+      "size": 43771,
+      "sha256": "1b7f72d7bbc7f9ba0663ffc2f2e7028aeda74d6f01e1f5eb74304cc7426f9d9b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/admin-menu-7bade3363f9aff4980aad4a101ae03b9.png",
+      "route": "/docs/assets/images/admin-menu-7bade3363f9aff4980aad4a101ae03b9.png",
+      "localPath": "assets/images/admin-menu-7bade3363f9aff4980aad4a101ae03b9.png",
+      "contentType": "image/png",
+      "size": 18881,
+      "sha256": "77c53a1036c03569c68ddbd1d67ffe46975168f4f969f08bd4c3c4a4d078842d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/admin-servers-bbc354d4566657469925fad346e11ffd.png",
+      "route": "/docs/assets/images/admin-servers-bbc354d4566657469925fad346e11ffd.png",
+      "localPath": "assets/images/admin-servers-bbc354d4566657469925fad346e11ffd.png",
+      "contentType": "image/png",
+      "size": 10493,
+      "sha256": "6551d52375997235233b7e62224c2f692846e0bc885f2ff52af6208860844e5c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/adobe_workflow01-48e36f47909a5234027d4c99d44e1de8.png",
+      "route": "/docs/assets/images/adobe_workflow01-48e36f47909a5234027d4c99d44e1de8.png",
+      "localPath": "assets/images/adobe_workflow01-48e36f47909a5234027d4c99d44e1de8.png",
+      "contentType": "image/png",
+      "size": 468637,
+      "sha256": "2d1961d6173914bc26c71b1bbb69eb63cee6a466ddcbe19ab28caff3afd51410"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/adobe_workflow02-3ee4cafccbae2736a54dc4718a1a0a97.png",
+      "route": "/docs/assets/images/adobe_workflow02-3ee4cafccbae2736a54dc4718a1a0a97.png",
+      "localPath": "assets/images/adobe_workflow02-3ee4cafccbae2736a54dc4718a1a0a97.png",
+      "contentType": "image/png",
+      "size": 508171,
+      "sha256": "470d438d3af6f622655112dfa07d3439f0c71b4c049c98a0b3ec3d887eafabb4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/assets-section-diplaying-a-wire-asset-e1f8c5f77aba541a5b112df2df97c00c.png",
+      "route": "/docs/assets/images/assets-section-diplaying-a-wire-asset-e1f8c5f77aba541a5b112df2df97c00c.png",
+      "localPath": "assets/images/assets-section-diplaying-a-wire-asset-e1f8c5f77aba541a5b112df2df97c00c.png",
+      "contentType": "image/png",
+      "size": 48933,
+      "sha256": "68703eb44af530f948d5f265404791cf99a5bfc065d7d1bfaf984122965fbf07"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/assignments_admin01-5a82366919702fb30eb3460087014f55.png",
+      "route": "/docs/assets/images/assignments_admin01-5a82366919702fb30eb3460087014f55.png",
+      "localPath": "assets/images/assignments_admin01-5a82366919702fb30eb3460087014f55.png",
+      "contentType": "image/png",
+      "size": 24355,
+      "sha256": "ff5637ac3d033b3e91198f82081831c54b41b193b5cc72889a06ea9986ec7f4d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/assignments_menu01-e174775a0f01a6cf92741d36ecf06234.png",
+      "route": "/docs/assets/images/assignments_menu01-e174775a0f01a6cf92741d36ecf06234.png",
+      "localPath": "assets/images/assignments_menu01-e174775a0f01a6cf92741d36ecf06234.png",
+      "contentType": "image/png",
+      "size": 83003,
+      "sha256": "3ee0dfbdb1cdf24af346f2971ccadb3b5a46275f24bf3546d84bf95e51555cb3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/assignments_rights01-60f6e19b9b99540f6d276bbe50a670f1.png",
+      "route": "/docs/assets/images/assignments_rights01-60f6e19b9b99540f6d276bbe50a670f1.png",
+      "localPath": "assets/images/assignments_rights01-60f6e19b9b99540f6d276bbe50a670f1.png",
+      "contentType": "image/png",
+      "size": 77573,
+      "sha256": "64e8917eabe52d3770e72e2a8c94bb29b88c728204b2c0cef190b1f23b1a3f68"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/assignments_rights02-5d854131610fdde914892f8187351439.png",
+      "route": "/docs/assets/images/assignments_rights02-5d854131610fdde914892f8187351439.png",
+      "localPath": "assets/images/assignments_rights02-5d854131610fdde914892f8187351439.png",
+      "contentType": "image/png",
+      "size": 77844,
+      "sha256": "50377b9708f5214afa4d8a98edc1024f547bc5b82da88ffa616eff2098e8be97"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/basic-octopus-screen-b6dacd9e81e52626b7af74bb2a57a061.png",
+      "route": "/docs/assets/images/basic-octopus-screen-b6dacd9e81e52626b7af74bb2a57a061.png",
+      "localPath": "assets/images/basic-octopus-screen-b6dacd9e81e52626b7af74bb2a57a061.png",
+      "contentType": "image/png",
+      "size": 49455,
+      "sha256": "6b52186963e692e7f5611b6e9051dd3fe89c0793d8bd8bb56d7e9859e697b7df"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/bid-status-dialogue-e42780384687f197e12ab6584089beed.png",
+      "route": "/docs/assets/images/bid-status-dialogue-e42780384687f197e12ab6584089beed.png",
+      "localPath": "assets/images/bid-status-dialogue-e42780384687f197e12ab6584089beed.png",
+      "contentType": "image/png",
+      "size": 15956,
+      "sha256": "10d136b5e0bb349dfddc6dc2c183f4a823d3f3e7df04b0e1a89d26475ca3b262"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/both_java_installed-559b4536172dbd858aa9cfc5e5407095.png",
+      "route": "/docs/assets/images/both_java_installed-559b4536172dbd858aa9cfc5e5407095.png",
+      "localPath": "assets/images/both_java_installed-559b4536172dbd858aa9cfc5e5407095.png",
+      "contentType": "image/png",
+      "size": 174384,
+      "sha256": "f33273d9faa81c5a6bd360796d103c76dfbac43a323224e19d03cf671ff3486a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/browse-media-menu-0f60ad227c3cd91fcf53a6ed7282da49.png",
+      "route": "/docs/assets/images/browse-media-menu-0f60ad227c3cd91fcf53a6ed7282da49.png",
+      "localPath": "assets/images/browse-media-menu-0f60ad227c3cd91fcf53a6ed7282da49.png",
+      "contentType": "image/png",
+      "size": 80866,
+      "sha256": "ab6211ec62696303ab70dbb6973d9b6f0acea94296e03f6b8562ed52e7c7821a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/cg-control-tab-850a1c82637eb5573828b6ccf2b041f2.png",
+      "route": "/docs/assets/images/cg-control-tab-850a1c82637eb5573828b6ccf2b041f2.png",
+      "localPath": "assets/images/cg-control-tab-850a1c82637eb5573828b6ccf2b041f2.png",
+      "contentType": "image/png",
+      "size": 10035,
+      "sha256": "5802ef9e421728e2e28ea473493c4ad21bb64b6418fd9abf4f2a68b4f13bb0af"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/cg-device-connection-dialogue-009c2d461690df4f12c518f5a1d40f20.png",
+      "route": "/docs/assets/images/cg-device-connection-dialogue-009c2d461690df4f12c518f5a1d40f20.png",
+      "localPath": "assets/images/cg-device-connection-dialogue-009c2d461690df4f12c518f5a1d40f20.png",
+      "contentType": "image/png",
+      "size": 24078,
+      "sha256": "b12866fa7197cbe973b30ff9ee0e5dca990d676527586a819845b53d88c5e3be"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/cg-template-242ac47ccb9cb5ea9422d24423269ca0.png",
+      "route": "/docs/assets/images/cg-template-242ac47ccb9cb5ea9422d24423269ca0.png",
+      "localPath": "assets/images/cg-template-242ac47ccb9cb5ea9422d24423269ca0.png",
+      "contentType": "image/png",
+      "size": 27123,
+      "sha256": "67cc57575ea84f2b45460c25ff44f947f653f561509b14456c62fcc1c21641fc"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/connected-5d84cd9b3a71a0ba26038457f6590a3b.png",
+      "route": "/docs/assets/images/connected-5d84cd9b3a71a0ba26038457f6590a3b.png",
+      "localPath": "assets/images/connected-5d84cd9b3a71a0ba26038457f6590a3b.png",
+      "contentType": "image/png",
+      "size": 49473,
+      "sha256": "650bf66be0449f8dff51e42c20e3905213d43a28869fb58db8537893daaed063"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/contact-list-all-bids-137e6184c89424038a83bc5b2419ba2d.png",
+      "route": "/docs/assets/images/contact-list-all-bids-137e6184c89424038a83bc5b2419ba2d.png",
+      "localPath": "assets/images/contact-list-all-bids-137e6184c89424038a83bc5b2419ba2d.png",
+      "contentType": "image/png",
+      "size": 281287,
+      "sha256": "e90f4b7f0fc4324015b3ad06bd820d3f9943462225bfc987a2c18ef6f8bdca80"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/contact-list-bb463d27d38e92db71569e77975876de.png",
+      "route": "/docs/assets/images/contact-list-bb463d27d38e92db71569e77975876de.png",
+      "localPath": "assets/images/contact-list-bb463d27d38e92db71569e77975876de.png",
+      "contentType": "image/png",
+      "size": 320397,
+      "sha256": "da674333b1981eae76ba84bb400508568726e26d1de69acd532da2ca68de6b76"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/contact-list-bid-list-20840d077ff1fa813ec0552352613d59.png",
+      "route": "/docs/assets/images/contact-list-bid-list-20840d077ff1fa813ec0552352613d59.png",
+      "localPath": "assets/images/contact-list-bid-list-20840d077ff1fa813ec0552352613d59.png",
+      "contentType": "image/png",
+      "size": 339497,
+      "sha256": "537002650021b3a7bf402f8c45517b4ae45fbbe89ef3ea298be8d657db3409c6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/contact-list-communication-3daabc8e50e4375cf93bb7b1f7d46adf.png",
+      "route": "/docs/assets/images/contact-list-communication-3daabc8e50e4375cf93bb7b1f7d46adf.png",
+      "localPath": "assets/images/contact-list-communication-3daabc8e50e4375cf93bb7b1f7d46adf.png",
+      "contentType": "image/png",
+      "size": 152547,
+      "sha256": "9b75b8d813947dee0903c3cd59c6af8670f949a1982e6cf69edd22059b3b1da9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/contact-list-details-866098e643b9ae313a8ec76c87f0a3b3.png",
+      "route": "/docs/assets/images/contact-list-details-866098e643b9ae313a8ec76c87f0a3b3.png",
+      "localPath": "assets/images/contact-list-details-866098e643b9ae313a8ec76c87f0a3b3.png",
+      "contentType": "image/png",
+      "size": 56661,
+      "sha256": "16da713b22a200172dc75d9adb052b9f2e3ece80768acd49d86f0228b5fd3d9c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/create-placeholder-c7fec8dc3c07f0005c5532bf4ef19043.png",
+      "route": "/docs/assets/images/create-placeholder-c7fec8dc3c07f0005c5532bf4ef19043.png",
+      "localPath": "assets/images/create-placeholder-c7fec8dc3c07f0005c5532bf4ef19043.png",
+      "contentType": "image/png",
+      "size": 27635,
+      "sha256": "54ed49e2af0a8c06d90ef93883d312b977031c350e6e1c440fc2e9f3bad49723"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/create-rundown-3cb304e81264707c9f398c38ceda35e9.png",
+      "route": "/docs/assets/images/create-rundown-3cb304e81264707c9f398c38ceda35e9.png",
+      "localPath": "assets/images/create-rundown-3cb304e81264707c9f398c38ceda35e9.png",
+      "contentType": "image/png",
+      "size": 21542,
+      "sha256": "1ac1e7ad2b6657f8842b7fd0cee21b5faf9e0ca67bc17afb11334b7f8ca55665"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/create-story-element-cbd4c2d48cf8e11aebd408ecc3411506.png",
+      "route": "/docs/assets/images/create-story-element-cbd4c2d48cf8e11aebd408ecc3411506.png",
+      "localPath": "assets/images/create-story-element-cbd4c2d48cf8e11aebd408ecc3411506.png",
+      "contentType": "image/png",
+      "size": 40239,
+      "sha256": "319c3166028885ebcf5bdf9317a975096a7a2a178d86d5e8c60530d329a8c960"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/custom-tag-duration-0c51b6141ef38469f5e7e3ed54802ed2.png",
+      "route": "/docs/assets/images/custom-tag-duration-0c51b6141ef38469f5e7e3ed54802ed2.png",
+      "localPath": "assets/images/custom-tag-duration-0c51b6141ef38469f5e7e3ed54802ed2.png",
+      "contentType": "image/png",
+      "size": 15966,
+      "sha256": "f4e28130cb0b0163b8fd91792cc04888347f074670e0e375307ce9f894a0537d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/custom-tag-mark-2e724da8030f783c121d6901d3c03455.png",
+      "route": "/docs/assets/images/custom-tag-mark-2e724da8030f783c121d6901d3c03455.png",
+      "localPath": "assets/images/custom-tag-mark-2e724da8030f783c121d6901d3c03455.png",
+      "contentType": "image/png",
+      "size": 15560,
+      "sha256": "2fee52e8c3ba93215821b1a45d87e77ef1e53c06c24a4107eec3cbd94b4a7807"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-legacyvideo1-b4a44e5fadac1ab09ee9a4a111f81413.png",
+      "route": "/docs/assets/images/element-legacyvideo1-b4a44e5fadac1ab09ee9a4a111f81413.png",
+      "localPath": "assets/images/element-legacyvideo1-b4a44e5fadac1ab09ee9a4a111f81413.png",
+      "contentType": "image/png",
+      "size": 45953,
+      "sha256": "3615bfa38435b6e18c266d8726ef825390fd2ba3f29521299b010c0cbad08a16"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-legacyvideo2-6da3c6c8134b14c8c59068a66990a8b0.png",
+      "route": "/docs/assets/images/element-legacyvideo2-6da3c6c8134b14c8c59068a66990a8b0.png",
+      "localPath": "assets/images/element-legacyvideo2-6da3c6c8134b14c8c59068a66990a8b0.png",
+      "contentType": "image/png",
+      "size": 45810,
+      "sha256": "112ccb7fff2b720a872ce40f0ed98335d8961ffae5b4543f28e626c5fdd80cd2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-legacyvideo3-bea3c4e5a65c167df4bebcdb5b3fc234.png",
+      "route": "/docs/assets/images/element-legacyvideo3-bea3c4e5a65c167df4bebcdb5b3fc234.png",
+      "localPath": "assets/images/element-legacyvideo3-bea3c4e5a65c167df4bebcdb5b3fc234.png",
+      "contentType": "image/png",
+      "size": 46315,
+      "sha256": "d559d1ccba2f0029dcaafac363896cfd637316966b24241aa07d9531d4ff145b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-video1-4b671a84afd478691a3ca534131ebfe3.png",
+      "route": "/docs/assets/images/element-video1-4b671a84afd478691a3ca534131ebfe3.png",
+      "localPath": "assets/images/element-video1-4b671a84afd478691a3ca534131ebfe3.png",
+      "contentType": "image/png",
+      "size": 46771,
+      "sha256": "d796dbc0ea562bc3af6c017822b96666fdbc0591e73d3fef9bfe76b55d9b7eca"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-video2-35c53f894bcbcf93cafe828b7bdaa2c2.png",
+      "route": "/docs/assets/images/element-video2-35c53f894bcbcf93cafe828b7bdaa2c2.png",
+      "localPath": "assets/images/element-video2-35c53f894bcbcf93cafe828b7bdaa2c2.png",
+      "contentType": "image/png",
+      "size": 47470,
+      "sha256": "dd0b6269960d876582290f920425a0ab91e8ab5039f07e2d262ac143af750ad3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-video3-7116a7464b399c315942850872a066ca.png",
+      "route": "/docs/assets/images/element-video3-7116a7464b399c315942850872a066ca.png",
+      "localPath": "assets/images/element-video3-7116a7464b399c315942850872a066ca.png",
+      "contentType": "image/png",
+      "size": 47254,
+      "sha256": "71a0158225b3dfdd0902721597407ff7f5740af87293184295ef2db7d3863710"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-videotext1-9b1f1285d67d41beed6e0cea065f51da.png",
+      "route": "/docs/assets/images/element-videotext1-9b1f1285d67d41beed6e0cea065f51da.png",
+      "localPath": "assets/images/element-videotext1-9b1f1285d67d41beed6e0cea065f51da.png",
+      "contentType": "image/png",
+      "size": 45194,
+      "sha256": "68525fd2323226a7360912fa02614fe238b0313f7ad98b38995bbc16348e9236"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-videotext2-dbc9e341eb3b9f4eba195d616998b2bc.png",
+      "route": "/docs/assets/images/element-videotext2-dbc9e341eb3b9f4eba195d616998b2bc.png",
+      "localPath": "assets/images/element-videotext2-dbc9e341eb3b9f4eba195d616998b2bc.png",
+      "contentType": "image/png",
+      "size": 47106,
+      "sha256": "ffab42b1260f04daa13ece96514516d596dce1377dbd9c419074fa92dc10f29c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/element-videotext3-b004f738fc13a3c24cf70bafe6856411.png",
+      "route": "/docs/assets/images/element-videotext3-b004f738fc13a3c24cf70bafe6856411.png",
+      "localPath": "assets/images/element-videotext3-b004f738fc13a3c24cf70bafe6856411.png",
+      "contentType": "image/png",
+      "size": 46665,
+      "sha256": "34856a4f50c88a3386d56bb54762a28265c230a76e814ee2eac29ce30873a377"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/export-bb4c8717fa3889935c6c75bc86874112.png",
+      "route": "/docs/assets/images/export-bb4c8717fa3889935c6c75bc86874112.png",
+      "localPath": "assets/images/export-bb4c8717fa3889935c6c75bc86874112.png",
+      "contentType": "image/png",
+      "size": 275920,
+      "sha256": "df2d1e505daacd1e8ab20cd48f7e403ecba208a5e1eb32d0c3b70a965c24d04f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/favourite-frequently-used-folders-shortcuts-770732c5f2203b81327197877f2a5d07.png",
+      "route": "/docs/assets/images/favourite-frequently-used-folders-shortcuts-770732c5f2203b81327197877f2a5d07.png",
+      "localPath": "assets/images/favourite-frequently-used-folders-shortcuts-770732c5f2203b81327197877f2a5d07.png",
+      "contentType": "image/png",
+      "size": 22229,
+      "sha256": "e512fbd41305d2b16d69ff74acdac594cf2a99c045529b4eeeef3be3333271e8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/global-search-45cad7cf01d5eaab7b4a27798ac46017.png",
+      "route": "/docs/assets/images/global-search-45cad7cf01d5eaab7b4a27798ac46017.png",
+      "localPath": "assets/images/global-search-45cad7cf01d5eaab7b4a27798ac46017.png",
+      "contentType": "image/png",
+      "size": 23907,
+      "sha256": "e962d958e98c395d6dca5ed7a8ba8a5c6921196adf9c7a2d9ed4b0c3300bb871"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/guest-list-d2cca1c03cb171971f2e2e1b7aaa32cf.png",
+      "route": "/docs/assets/images/guest-list-d2cca1c03cb171971f2e2e1b7aaa32cf.png",
+      "localPath": "assets/images/guest-list-d2cca1c03cb171971f2e2e1b7aaa32cf.png",
+      "contentType": "image/png",
+      "size": 343684,
+      "sha256": "c56cf5fe1ae739dc1785fe9edd658bfb550d0e50dba01a31bb53a5ddd9083e74"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/inject-agent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "route": "/docs/assets/images/inject-agent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "localPath": "assets/images/inject-agent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "contentType": "image/png",
+      "size": 60033,
+      "sha256": "ed7c649082391c70634a0cb22f73686d65fa9158f16e7e8fe261ab395373d3a6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/inject-agent-configuration-custom-script-b4801b9e17447faf85c8d2d2d6f506c2.png",
+      "route": "/docs/assets/images/inject-agent-configuration-custom-script-b4801b9e17447faf85c8d2d2d6f506c2.png",
+      "localPath": "assets/images/inject-agent-configuration-custom-script-b4801b9e17447faf85c8d2d2d6f506c2.png",
+      "contentType": "image/png",
+      "size": 100150,
+      "sha256": "d32c211d0decee14a037acd53cfc0d048b7194b39b129b0149086668e7724656"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/inject-agent-warning-tab-c8c2bb807cadf48e8bd7ad98def34c4e.png",
+      "route": "/docs/assets/images/inject-agent-warning-tab-c8c2bb807cadf48e8bd7ad98def34c4e.png",
+      "localPath": "assets/images/inject-agent-warning-tab-c8c2bb807cadf48e8bd7ad98def34c4e.png",
+      "contentType": "image/png",
+      "size": 83022,
+      "sha256": "acd07917f31dd1c585d99669a6aa20a3bd98bf01e7ebb4d0a681159474ff2928"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/injectagent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "route": "/docs/assets/images/injectagent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "localPath": "assets/images/injectagent-configuration-0488f2a0ce23d231315f1f8346121f30.png",
+      "contentType": "image/png",
+      "size": 60033,
+      "sha256": "ed7c649082391c70634a0cb22f73686d65fa9158f16e7e8fe261ab395373d3a6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/insert-slug-d2bc19b9a4b506ab0a3d7f6d9d85f335.png",
+      "route": "/docs/assets/images/insert-slug-d2bc19b9a4b506ab0a3d7f6d9d85f335.png",
+      "localPath": "assets/images/insert-slug-d2bc19b9a4b506ab0a3d7f6d9d85f335.png",
+      "contentType": "image/png",
+      "size": 14938,
+      "sha256": "25ec5af59b8333a75e07c1334af956df3c1dc700aebb1cc406d4e134a156739b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/jingles%20asociations-fe5c2cbe293aefc8bb9f68ccd2ed1c46.png",
+      "route": "/docs/assets/images/jingles%20asociations-fe5c2cbe293aefc8bb9f68ccd2ed1c46.png",
+      "localPath": "assets/images/jingles asociations-fe5c2cbe293aefc8bb9f68ccd2ed1c46.png",
+      "contentType": "image/png",
+      "size": 52583,
+      "sha256": "e016c7413666a9de7fa4e9e535a0193805bc727d4283b2c883af9b87f6980ef4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/jingles-fdc9407f5007f2272f392560bdccf1ae.png",
+      "route": "/docs/assets/images/jingles-fdc9407f5007f2272f392560bdccf1ae.png",
+      "localPath": "assets/images/jingles-fdc9407f5007f2272f392560bdccf1ae.png",
+      "contentType": "image/png",
+      "size": 22132,
+      "sha256": "4fb082f126050f52f18da78f4b8ed65bf5b20f968ee7896dcc5f7f35afa4681a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/logreader-logs-dc01340ce7cac9e3d709fcf91cc911b7.png",
+      "route": "/docs/assets/images/logreader-logs-dc01340ce7cac9e3d709fcf91cc911b7.png",
+      "localPath": "assets/images/logreader-logs-dc01340ce7cac9e3d709fcf91cc911b7.png",
+      "contentType": "image/png",
+      "size": 256425,
+      "sha256": "7d840e95303472d4975c295b87a67ac3f224def359e25e475f2a8120027bcf76"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/main-menu-configuration-5eb69399651d52d5947d981e8b790495.png",
+      "route": "/docs/assets/images/main-menu-configuration-5eb69399651d52d5947d981e8b790495.png",
+      "localPath": "assets/images/main-menu-configuration-5eb69399651d52d5947d981e8b790495.png",
+      "contentType": "image/png",
+      "size": 22402,
+      "sha256": "249ec0eca3ca7a553468f2afbbbecbb818c504d1c51d90c88bbe61461707397c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/main-menu-item-0132e749caf06776d02aab73722d2cc2.png",
+      "route": "/docs/assets/images/main-menu-item-0132e749caf06776d02aab73722d2cc2.png",
+      "localPath": "assets/images/main-menu-item-0132e749caf06776d02aab73722d2cc2.png",
+      "contentType": "image/png",
+      "size": 42754,
+      "sha256": "1e5db91c7906bf948a368d646f158b445bb5c693a89d89873cde09898c58aebe"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/main-menu-new-dialogue-66d0f8c95b17f007f1594ecbc09d15cd.png",
+      "route": "/docs/assets/images/main-menu-new-dialogue-66d0f8c95b17f007f1594ecbc09d15cd.png",
+      "localPath": "assets/images/main-menu-new-dialogue-66d0f8c95b17f007f1594ecbc09d15cd.png",
+      "contentType": "image/png",
+      "size": 19054,
+      "sha256": "1a14f9de026539240868ccd0ceba52ec9d26baa9952076b9df062e277778fb78"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/main-menu-new-story-folder-dadc916c3ba705833b3357bcad88efd7.png",
+      "route": "/docs/assets/images/main-menu-new-story-folder-dadc916c3ba705833b3357bcad88efd7.png",
+      "localPath": "assets/images/main-menu-new-story-folder-dadc916c3ba705833b3357bcad88efd7.png",
+      "contentType": "image/png",
+      "size": 36361,
+      "sha256": "21756c2ce04cc4daa5cbd4921cc3219d8a7fbc0a07f8d2dd4e7895747abd4f68"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/main-menu-red-line-d0c70e3bdf28402332941b8f909b51ed.png",
+      "route": "/docs/assets/images/main-menu-red-line-d0c70e3bdf28402332941b8f909b51ed.png",
+      "localPath": "assets/images/main-menu-red-line-d0c70e3bdf28402332941b8f909b51ed.png",
+      "contentType": "image/png",
+      "size": 11918,
+      "sha256": "549fab35196621335b05ac15df92162d71cc92bd4693f80d69216bf6564ed6aa"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/media-browse-media-window-2a9dd188c549f3fa52e37cf481fb636b.png",
+      "route": "/docs/assets/images/media-browse-media-window-2a9dd188c549f3fa52e37cf481fb636b.png",
+      "localPath": "assets/images/media-browse-media-window-2a9dd188c549f3fa52e37cf481fb636b.png",
+      "contentType": "image/png",
+      "size": 376251,
+      "sha256": "00de3ffa504920220ed94878a31358b5f23bc96218284f90baecc84a0e93f510"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/media-insight-ff78e29d38888eec408afa022c57f03e.png",
+      "route": "/docs/assets/images/media-insight-ff78e29d38888eec408afa022c57f03e.png",
+      "localPath": "assets/images/media-insight-ff78e29d38888eec408afa022c57f03e.png",
+      "contentType": "image/png",
+      "size": 14841,
+      "sha256": "b7fa9ecea8e8c58e912e8dc978706ac606c7b5967ca82f886019feac98669595"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/media-library-6863c679574c11ca845b12025877cedc.png",
+      "route": "/docs/assets/images/media-library-6863c679574c11ca845b12025877cedc.png",
+      "localPath": "assets/images/media-library-6863c679574c11ca845b12025877cedc.png",
+      "contentType": "image/png",
+      "size": 113118,
+      "sha256": "f515611c677e8017d96b93a6fde203c88859bcf911f98ed440e983ee1d2d7452"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/media-management-fdc97736166e6d822f6b7aff6bc241f7.png",
+      "route": "/docs/assets/images/media-management-fdc97736166e6d822f6b7aff6bc241f7.png",
+      "localPath": "assets/images/media-management-fdc97736166e6d822f6b7aff6bc241f7.png",
+      "contentType": "image/png",
+      "size": 299443,
+      "sha256": "2f5b230e8a27445d37f3471f89b3628eb4c3baa31c8855878490d27d74c9f58c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/media-preview-7ef6e227e2b7c4303c23eaaeca707664.png",
+      "route": "/docs/assets/images/media-preview-7ef6e227e2b7c4303c23eaaeca707664.png",
+      "localPath": "assets/images/media-preview-7ef6e227e2b7c4303c23eaaeca707664.png",
+      "contentType": "image/png",
+      "size": 410409,
+      "sha256": "0d3923da1761fe5d9f09113655d92b7babc114cb24dc880a57fcbe0e271fac93"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-account-settings-a3c708009e772038d87cf9a3f830e1da.png",
+      "route": "/docs/assets/images/messaging-account-settings-a3c708009e772038d87cf9a3f830e1da.png",
+      "localPath": "assets/images/messaging-account-settings-a3c708009e772038d87cf9a3f830e1da.png",
+      "contentType": "image/png",
+      "size": 16387,
+      "sha256": "5ab9e9ca343022563d4e08978b3e900aceb54a1a5bf012aedf1329e20b3e6ed1"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-chat-window-bf32849da14b9691aa0e71a5d4433e0a.png",
+      "route": "/docs/assets/images/messaging-chat-window-bf32849da14b9691aa0e71a5d4433e0a.png",
+      "localPath": "assets/images/messaging-chat-window-bf32849da14b9691aa0e71a5d4433e0a.png",
+      "contentType": "image/png",
+      "size": 12068,
+      "sha256": "a68c4fca92a0e6aedda24f88d8ca06f6e2e5b12fa35100adb365d27961dcc543"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-contact-list-f63bea26ea1c531c19736ac9c6397d20.png",
+      "route": "/docs/assets/images/messaging-contact-list-f63bea26ea1c531c19736ac9c6397d20.png",
+      "localPath": "assets/images/messaging-contact-list-f63bea26ea1c531c19736ac9c6397d20.png",
+      "contentType": "image/png",
+      "size": 11734,
+      "sha256": "06570bdba4b2ea965a7431969c7b6119bc13218d845dc53fdef3e3985ee8db13"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-list-of-messages-in-widget-13b1fa14f1d9feab956ee738bc9b8614.png",
+      "route": "/docs/assets/images/messaging-list-of-messages-in-widget-13b1fa14f1d9feab956ee738bc9b8614.png",
+      "localPath": "assets/images/messaging-list-of-messages-in-widget-13b1fa14f1d9feab956ee738bc9b8614.png",
+      "contentType": "image/png",
+      "size": 29466,
+      "sha256": "8c405556bca04335bb72360fb5cbb2e8b9eb7dc9b1d388eae124e0fbfa8fd0e7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-new-group-3d6067c34df9bc6364abf3a45d1d254e.png",
+      "route": "/docs/assets/images/messaging-new-group-3d6067c34df9bc6364abf3a45d1d254e.png",
+      "localPath": "assets/images/messaging-new-group-3d6067c34df9bc6364abf3a45d1d254e.png",
+      "contentType": "image/png",
+      "size": 12642,
+      "sha256": "5e20f575651f629502e2d4086aad11fd74676e3f1eeb479a8434e8ec4765c0f7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-online-status-d1852b940286285b42f2255f62549037.png",
+      "route": "/docs/assets/images/messaging-online-status-d1852b940286285b42f2255f62549037.png",
+      "localPath": "assets/images/messaging-online-status-d1852b940286285b42f2255f62549037.png",
+      "contentType": "image/png",
+      "size": 18101,
+      "sha256": "1e0f9b3cf91af0879fc771be4b7cc04230377150b9f8788cffb5f6b250dbb2dd"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/messaging-send-message-5749315c181aa987f791b276ab1986cb.png",
+      "route": "/docs/assets/images/messaging-send-message-5749315c181aa987f791b276ab1986cb.png",
+      "localPath": "assets/images/messaging-send-message-5749315c181aa987f791b276ab1986cb.png",
+      "contentType": "image/png",
+      "size": 12253,
+      "sha256": "605cf503a6729bebb59ad5453492773a1a2ab10d9ba1c4e64236e2ae3bbcb4e6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/monitoring-grafana01-676e648cc73815abc79c51814fb4a65d.png",
+      "route": "/docs/assets/images/monitoring-grafana01-676e648cc73815abc79c51814fb4a65d.png",
+      "localPath": "assets/images/monitoring-grafana01-676e648cc73815abc79c51814fb4a65d.png",
+      "contentType": "image/png",
+      "size": 180742,
+      "sha256": "26ec3f79a394c7a3e665bd7b9490c9421bf3340efc4de9e0d41c4af0fc1d6c45"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mos_device_config-38648fc9903a1ad349b68d09847c08a6.png",
+      "route": "/docs/assets/images/mos_device_config-38648fc9903a1ad349b68d09847c08a6.png",
+      "localPath": "assets/images/mos_device_config-38648fc9903a1ad349b68d09847c08a6.png",
+      "contentType": "image/png",
+      "size": 32162,
+      "sha256": "0b7a882e164c8a0d7ee26ff27fa0fe6aec52e60cb6b8d56dac62ef5f0c281332"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mos_whisperer-78a8ea8304b37a8c3b22f6654e58eb6f.png",
+      "route": "/docs/assets/images/mos_whisperer-78a8ea8304b37a8c3b22f6654e58eb6f.png",
+      "localPath": "assets/images/mos_whisperer-78a8ea8304b37a8c3b22f6654e58eb6f.png",
+      "contentType": "image/png",
+      "size": 43346,
+      "sha256": "9c03955d83920228fc1411c761be2dcc3a8f6844f484226434e2d32c9f92e0aa"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mos-activate-f908c74a62556db192e216bb7a9fa817.png",
+      "route": "/docs/assets/images/mos-activate-f908c74a62556db192e216bb7a9fa817.png",
+      "localPath": "assets/images/mos-activate-f908c74a62556db192e216bb7a9fa817.png",
+      "contentType": "image/png",
+      "size": 35295,
+      "sha256": "e455266f1ec5bebf77527d5093b84c1887b6934bd040459fcd5e634a498a7dbf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mos-device-plugin-08d683347a1462362500933241222fda.png",
+      "route": "/docs/assets/images/mos-device-plugin-08d683347a1462362500933241222fda.png",
+      "localPath": "assets/images/mos-device-plugin-08d683347a1462362500933241222fda.png",
+      "contentType": "image/png",
+      "size": 35866,
+      "sha256": "baa570167cea76643e68a5b54c5c234a7b3d8de15ce0f199e00011a34bb6f115"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mosagent-inject-parsed-guid-41346f40866ef31d541e15075988327f.png",
+      "route": "/docs/assets/images/mosagent-inject-parsed-guid-41346f40866ef31d541e15075988327f.png",
+      "localPath": "assets/images/mosagent-inject-parsed-guid-41346f40866ef31d541e15075988327f.png",
+      "contentType": "image/png",
+      "size": 31934,
+      "sha256": "75d9c68f0cabbb893ff2001459871c0af156e3f45dd18f76486b471c39168427"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mosagent-mos-device-edit-secondary-id-a7c2b0ebf03d2ebd78694584bf2432f8.png",
+      "route": "/docs/assets/images/mosagent-mos-device-edit-secondary-id-a7c2b0ebf03d2ebd78694584bf2432f8.png",
+      "localPath": "assets/images/mosagent-mos-device-edit-secondary-id-a7c2b0ebf03d2ebd78694584bf2432f8.png",
+      "contentType": "image/png",
+      "size": 29909,
+      "sha256": "e250d58e91cb43f87c8d09c4e340e3d0e292c9a14f2a68edfea73d0e1952cf8e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mosagent-mos-related-wires-9a51659b36d7c9f387757d54e35699e6.png",
+      "route": "/docs/assets/images/mosagent-mos-related-wires-9a51659b36d7c9f387757d54e35699e6.png",
+      "localPath": "assets/images/mosagent-mos-related-wires-9a51659b36d7c9f387757d54e35699e6.png",
+      "contentType": "image/png",
+      "size": 143572,
+      "sha256": "8b551c3afd3629a20265a427dc1bfb2b05fb7adc496965134c0ad1ee3c3031ba"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mosagent-wires-related-mos-c17d905669d777f3690b2712a348a7ee.png",
+      "route": "/docs/assets/images/mosagent-wires-related-mos-c17d905669d777f3690b2712a348a7ee.png",
+      "localPath": "assets/images/mosagent-wires-related-mos-c17d905669d777f3690b2712a348a7ee.png",
+      "contentType": "image/png",
+      "size": 143217,
+      "sha256": "28d74538e51e6b5fd5674162b1a879fd895a3041de0d7bb69ee78f7e183289b3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/mouse-pointer-description-be59bf012fb7fb2664a98207add20450.png",
+      "route": "/docs/assets/images/mouse-pointer-description-be59bf012fb7fb2664a98207add20450.png",
+      "localPath": "assets/images/mouse-pointer-description-be59bf012fb7fb2664a98207add20450.png",
+      "contentType": "image/png",
+      "size": 35713,
+      "sha256": "c3a91dc9dc8a9b7e4e74bd574a1c1821c06969e1229583326f8a5806ca9760b8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/new-cg-template-dlg-dea63da14421237030425e541b658826.png",
+      "route": "/docs/assets/images/new-cg-template-dlg-dea63da14421237030425e541b658826.png",
+      "localPath": "assets/images/new-cg-template-dlg-dea63da14421237030425e541b658826.png",
+      "contentType": "image/png",
+      "size": 19493,
+      "sha256": "cad481d6d5f0b37da49b8579aa4c330487a7a6b34635289b95bdd574f0c3e47e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/new-slug-dc05afe19668393180a8c4d4bd17351e.png",
+      "route": "/docs/assets/images/new-slug-dc05afe19668393180a8c4d4bd17351e.png",
+      "localPath": "assets/images/new-slug-dc05afe19668393180a8c4d4bd17351e.png",
+      "contentType": "image/png",
+      "size": 40531,
+      "sha256": "7a9b4b57201b23e53d2287a3261bd4d8de12492b565be5dfda38838cfdf730c0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-confirm_email02-5e32a613f189a79cb6d285db0b4ccc9f.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-confirm_email02-5e32a613f189a79cb6d285db0b4ccc9f.png",
+      "localPath": "assets/images/newmediaagent-facebook-confirm_email02-5e32a613f189a79cb6d285db0b4ccc9f.png",
+      "contentType": "image/png",
+      "size": 18009,
+      "sha256": "1b63494c4d6a19152b1809206ec38db01d073259ff553c9e9400e9f3eff7de82"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-create_a_post02-487ca111205f1f88a3d31b2a7dd0fabf.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-create_a_post02-487ca111205f1f88a3d31b2a7dd0fabf.png",
+      "localPath": "assets/images/newmediaagent-facebook-create_a_post02-487ca111205f1f88a3d31b2a7dd0fabf.png",
+      "contentType": "image/png",
+      "size": 17535,
+      "sha256": "79695769eb28c4acfc945d047d879979ff3ebf8f134f1c92af1e8bd9f4fb2272"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-create_a_post03-76166e01b06fbf18c5b6281c343cbb2b.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-create_a_post03-76166e01b06fbf18c5b6281c343cbb2b.png",
+      "localPath": "assets/images/newmediaagent-facebook-create_a_post03-76166e01b06fbf18c5b6281c343cbb2b.png",
+      "contentType": "image/png",
+      "size": 15017,
+      "sha256": "134bf76dbcfdbd0a721f0d56451701f3afb7f24258b25fd2481681f2575bb1de"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-create_account01-2bbda15069fd0b75c00d6d9f2b1099d1.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-create_account01-2bbda15069fd0b75c00d6d9f2b1099d1.png",
+      "localPath": "assets/images/newmediaagent-facebook-create_account01-2bbda15069fd0b75c00d6d9f2b1099d1.png",
+      "contentType": "image/png",
+      "size": 26195,
+      "sha256": "cfb2d48bdaebf2403f6e65da60b9398e178713a28bbf77fa7eb95fbdbada717d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-create_page01-39a02395ffc1b60caa1f76a0f057a985.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-create_page01-39a02395ffc1b60caa1f76a0f057a985.png",
+      "localPath": "assets/images/newmediaagent-facebook-create_page01-39a02395ffc1b60caa1f76a0f057a985.png",
+      "contentType": "image/png",
+      "size": 30119,
+      "sha256": "94a9338c18937a5829d23e9e7fd8e8b082adbfd19fc03654116213ebe38b54fe"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start01-3efaad7adf8884dc86ff8a2d9791523b.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start01-3efaad7adf8884dc86ff8a2d9791523b.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start01-3efaad7adf8884dc86ff8a2d9791523b.png",
+      "contentType": "image/png",
+      "size": 1184109,
+      "sha256": "3ecb4e930baa477d67c8b62004757eec30acd3cc556bc2a0adf4cc84006208d7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start02-fb8b9d63dda684bd626d8406aec03077.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start02-fb8b9d63dda684bd626d8406aec03077.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start02-fb8b9d63dda684bd626d8406aec03077.png",
+      "contentType": "image/png",
+      "size": 37055,
+      "sha256": "69f0f7c3adedb5ee61103be96721d601c04cdd2ac5c49030551ffada9d296a41"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start03-bf2e57a884654b4eb4f487a1b3b5d2bf.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start03-bf2e57a884654b4eb4f487a1b3b5d2bf.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start03-bf2e57a884654b4eb4f487a1b3b5d2bf.png",
+      "contentType": "image/png",
+      "size": 51909,
+      "sha256": "30de20fae2efe35fc6d60943125a3e66263fba89b2e897099ef979595bf52725"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start04-a714979db1f8ccd430c780bead4ff756.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start04-a714979db1f8ccd430c780bead4ff756.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start04-a714979db1f8ccd430c780bead4ff756.png",
+      "contentType": "image/png",
+      "size": 36495,
+      "sha256": "7ecf499be0947a877d24af2bb911e08e3fccad9e77cf96c02571bde640660566"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start05-b26fa27216d5da23e2f9a08ca3986c06.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start05-b26fa27216d5da23e2f9a08ca3986c06.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start05-b26fa27216d5da23e2f9a08ca3986c06.png",
+      "contentType": "image/png",
+      "size": 31962,
+      "sha256": "277c8b71e433023cd81c531d8afd150eb4d612c7640d33b07c5d01d298f54dcf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start06-39beea8a015b405e87f54e6f87e02210.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start06-39beea8a015b405e87f54e6f87e02210.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start06-39beea8a015b405e87f54e6f87e02210.png",
+      "contentType": "image/png",
+      "size": 54323,
+      "sha256": "d7034b542e976e48b49ade5014a3fb8d5d4720d841cd3d218688013e92aac97d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start07-e0da2a30fd30131aa81049ba5ae62621.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start07-e0da2a30fd30131aa81049ba5ae62621.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start07-e0da2a30fd30131aa81049ba5ae62621.png",
+      "contentType": "image/png",
+      "size": 58834,
+      "sha256": "d7d9c5ef74396eb87b3d4596e0d5ad262345e2521a27e77239355df4ec3877a8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start08-9530f0eaed7c061f621b1d0ab7b447df.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start08-9530f0eaed7c061f621b1d0ab7b447df.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start08-9530f0eaed7c061f621b1d0ab7b447df.png",
+      "contentType": "image/png",
+      "size": 59421,
+      "sha256": "c7cfff19ebc65b3c123c997c26572c8affad9cfcbddf0576240c3c2d6e45911d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start09-1c8f09660e94c385bc2ba67b6eff0041.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start09-1c8f09660e94c385bc2ba67b6eff0041.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start09-1c8f09660e94c385bc2ba67b6eff0041.png",
+      "contentType": "image/png",
+      "size": 136376,
+      "sha256": "62e3737d54676ac174bc3cde676584ec9b87b7513095b29e904cf8eda44fdc04"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developer_start21-415969bffe39338e1b49fa5a7c48a1d7.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developer_start21-415969bffe39338e1b49fa5a7c48a1d7.png",
+      "localPath": "assets/images/newmediaagent-facebook-developer_start21-415969bffe39338e1b49fa5a7c48a1d7.png",
+      "contentType": "image/png",
+      "size": 87971,
+      "sha256": "d2cc8bb7df70e956e49d01c769eca43260d63874f714926d2a679b8e743ab89f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developers-token1-e35b12c7c69de7ed4fc91d6f15778924.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developers-token1-e35b12c7c69de7ed4fc91d6f15778924.png",
+      "localPath": "assets/images/newmediaagent-facebook-developers-token1-e35b12c7c69de7ed4fc91d6f15778924.png",
+      "contentType": "image/png",
+      "size": 54531,
+      "sha256": "a246f1a86552e1ce54c96d9a2ee9f51ab94090b73065a04c0909c28aa18d1925"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developers-token2-951575040f67e6a2a807d342955e9802.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developers-token2-951575040f67e6a2a807d342955e9802.png",
+      "localPath": "assets/images/newmediaagent-facebook-developers-token2-951575040f67e6a2a807d342955e9802.png",
+      "contentType": "image/png",
+      "size": 20880,
+      "sha256": "26fe167a4c6cb6840d73032072a7d11c5834bb6e0d9632f0e904b766796872fe"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developers-verification1-a27e0d1b8f2ad385194cbf85126a56b9.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developers-verification1-a27e0d1b8f2ad385194cbf85126a56b9.png",
+      "localPath": "assets/images/newmediaagent-facebook-developers-verification1-a27e0d1b8f2ad385194cbf85126a56b9.png",
+      "contentType": "image/png",
+      "size": 34033,
+      "sha256": "534a1cce5e3212d3a94427d262b0bc9cb46c6a71b2e4f3636ae65731eb56660a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developers-verification2-cc7e4463cf257d09e25aa3af3286f946.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developers-verification2-cc7e4463cf257d09e25aa3af3286f946.png",
+      "localPath": "assets/images/newmediaagent-facebook-developers-verification2-cc7e4463cf257d09e25aa3af3286f946.png",
+      "contentType": "image/png",
+      "size": 43449,
+      "sha256": "2854f3aa87c3e5301912d49d89bddd989c4ecdbff70ecb2cb91b35345c279a06"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-developers-verification3-15f23f6938a36dc4ab8380cef3d05e89.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-developers-verification3-15f23f6938a36dc4ab8380cef3d05e89.png",
+      "localPath": "assets/images/newmediaagent-facebook-developers-verification3-15f23f6938a36dc4ab8380cef3d05e89.png",
+      "contentType": "image/png",
+      "size": 63412,
+      "sha256": "a321857089bc10e8d42dc0726ecfe3ff76fc98466728b4dca8191b1a6cc3bc95"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-new_account-1379a0f415a2ae2ed993c5646d92b79a.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-new_account-1379a0f415a2ae2ed993c5646d92b79a.png",
+      "localPath": "assets/images/newmediaagent-facebook-new_account-1379a0f415a2ae2ed993c5646d92b79a.png",
+      "contentType": "image/png",
+      "size": 75351,
+      "sha256": "af9b0b3b1d36474330c102641b62d810f5ca5c195c66bdaccb3dc068ec47318a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-octopus-authorization-b5c5d410f7902a09e07d4f36bfae3e13.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-octopus-authorization-b5c5d410f7902a09e07d4f36bfae3e13.png",
+      "localPath": "assets/images/newmediaagent-facebook-octopus-authorization-b5c5d410f7902a09e07d4f36bfae3e13.png",
+      "contentType": "image/png",
+      "size": 16815,
+      "sha256": "c98e7ae0187c97b46073012777830bce5c10f0be7d183f966fc353610c485f1f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-facebook-page_information-085a3b53c99db7eac20a57cefc1dfe99.png",
+      "route": "/docs/assets/images/newmediaagent-facebook-page_information-085a3b53c99db7eac20a57cefc1dfe99.png",
+      "localPath": "assets/images/newmediaagent-facebook-page_information-085a3b53c99db7eac20a57cefc1dfe99.png",
+      "contentType": "image/png",
+      "size": 188385,
+      "sha256": "b92c18a4120e4a8403c4210f9ad75cb4b2b167feae3a9e00c05679d5af36391b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-instagram02-04838fdedb304c58bf2040feda551bd3.png",
+      "route": "/docs/assets/images/newmediaagent-instagram02-04838fdedb304c58bf2040feda551bd3.png",
+      "localPath": "assets/images/newmediaagent-instagram02-04838fdedb304c58bf2040feda551bd3.png",
+      "contentType": "image/png",
+      "size": 92011,
+      "sha256": "bf303f7e7ca58716d50d916bad5ac9a949e9dad72196e509e07e659b33d19707"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-twitter-approveapp-bd8986b32c04ef45bb11feabb733c6b1.png",
+      "route": "/docs/assets/images/newmediaagent-twitter-approveapp-bd8986b32c04ef45bb11feabb733c6b1.png",
+      "localPath": "assets/images/newmediaagent-twitter-approveapp-bd8986b32c04ef45bb11feabb733c6b1.png",
+      "contentType": "image/png",
+      "size": 36634,
+      "sha256": "1052fadc2ffe789c4238b301e005b862c6d655741937e990ee403d781d2d63f5"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-twitter-approveapp2-87672c235511d14fd24f1140ec90194c.png",
+      "route": "/docs/assets/images/newmediaagent-twitter-approveapp2-87672c235511d14fd24f1140ec90194c.png",
+      "localPath": "assets/images/newmediaagent-twitter-approveapp2-87672c235511d14fd24f1140ec90194c.png",
+      "contentType": "image/png",
+      "size": 14355,
+      "sha256": "2a3f8afd045047153dcc1b1bfaaae5aa186e0424becab31a45008cac6a23e789"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-credentials-f130d2a49157a4e9c99e4be0806c90f3.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-credentials-f130d2a49157a4e9c99e4be0806c90f3.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-credentials-f130d2a49157a4e9c99e4be0806c90f3.png",
+      "contentType": "image/png",
+      "size": 55966,
+      "sha256": "7ca667dd52c712077b832700a398a6bfd8b66c9b2a6eb2cb6938d90bc23aa098"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-credentials-paste-a4553465e11e297c6b1152850dfe3993.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-credentials-paste-a4553465e11e297c6b1152850dfe3993.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-credentials-paste-a4553465e11e297c6b1152850dfe3993.png",
+      "contentType": "image/png",
+      "size": 21152,
+      "sha256": "e4f1f72f8639b51cbef3428de4be3ba7807e177d174b0d0398f516f61d584985"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-newproject-833b238de81058144e2db5322db7b644.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-newproject-833b238de81058144e2db5322db7b644.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-newproject-833b238de81058144e2db5322db7b644.png",
+      "contentType": "image/png",
+      "size": 39211,
+      "sha256": "f79e9c335f71edff416c03f4156ac0c1933b2010ad0e6beae0bca6f0b42f6f95"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-oauth-1963e860d8c8a788ff5b6a3396a2544f.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-oauth-1963e860d8c8a788ff5b6a3396a2544f.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-oauth-1963e860d8c8a788ff5b6a3396a2544f.png",
+      "contentType": "image/png",
+      "size": 53449,
+      "sha256": "d4f06019741a9458d49c4c9f51fd05547b0ede89606779df163ef39eda52243c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-test-user-d9bc6ae00c5a2e9fc4d405fd05a6979e.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-test-user-d9bc6ae00c5a2e9fc4d405fd05a6979e.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-test-user-d9bc6ae00c5a2e9fc4d405fd05a6979e.png",
+      "contentType": "image/png",
+      "size": 72384,
+      "sha256": "16ca5ffb10566b92ee0da8cad44516b7d147af82476fb5ae8056249d82b9576c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-authorization-youtubesearch-87b947ca04fbb1e927cddf6aa6b2e901.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-authorization-youtubesearch-87b947ca04fbb1e927cddf6aa6b2e901.png",
+      "localPath": "assets/images/newmediaagent-youtube-authorization-youtubesearch-87b947ca04fbb1e927cddf6aa6b2e901.png",
+      "contentType": "image/png",
+      "size": 31622,
+      "sha256": "537b68c8d8a4b293cf6055b603e901c755cc6741b6e3c2cdf51075ecc9b023c2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/newmediaagent-youtube-upload-05a515df9ed70fabff9f58d799af7428.png",
+      "route": "/docs/assets/images/newmediaagent-youtube-upload-05a515df9ed70fabff9f58d799af7428.png",
+      "localPath": "assets/images/newmediaagent-youtube-upload-05a515df9ed70fabff9f58d799af7428.png",
+      "contentType": "image/png",
+      "size": 25079,
+      "sha256": "dd678a016b8ad4385862eb3ad1d0b7edbd7e2cf147baff9e35eb03942c7f6735"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/notification-rule-editor02-964ae1399f32fc8672db63199cee62f4.png",
+      "route": "/docs/assets/images/notification-rule-editor02-964ae1399f32fc8672db63199cee62f4.png",
+      "localPath": "assets/images/notification-rule-editor02-964ae1399f32fc8672db63199cee62f4.png",
+      "contentType": "image/png",
+      "size": 17739,
+      "sha256": "9f48563e4e720cfc3c8c00aeced672c5e8b5e05e60cf1b929bd5c4a9317a7c46"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/octopusclient-problem-reporting-tool-4ba1e0a12ca4cd4862ab9650ad7354fb.png",
+      "route": "/docs/assets/images/octopusclient-problem-reporting-tool-4ba1e0a12ca4cd4862ab9650ad7354fb.png",
+      "localPath": "assets/images/octopusclient-problem-reporting-tool-4ba1e0a12ca4cd4862ab9650ad7354fb.png",
+      "contentType": "image/png",
+      "size": 20470,
+      "sha256": "3be08435d8c22988f2999cff15d11fe1ab3f347275d8bda0ea36a7efbb925496"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/octopusclient-problem-reporting-tool-button-e1a62a6e51a3fed854e3d389343cdac2.png",
+      "route": "/docs/assets/images/octopusclient-problem-reporting-tool-button-e1a62a6e51a3fed854e3d389343cdac2.png",
+      "localPath": "assets/images/octopusclient-problem-reporting-tool-button-e1a62a6e51a3fed854e3d389343cdac2.png",
+      "contentType": "image/png",
+      "size": 20221,
+      "sha256": "e3ed5940f3569a64fdd300867ee1a9584823f1f0a1109eee618948791c7a2675"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/octopusclient-version-d51189cd2e61c1822d79499b53e1dd03.png",
+      "route": "/docs/assets/images/octopusclient-version-d51189cd2e61c1822d79499b53e1dd03.png",
+      "localPath": "assets/images/octopusclient-version-d51189cd2e61c1822d79499b53e1dd03.png",
+      "contentType": "image/png",
+      "size": 11103,
+      "sha256": "12717d0f290f995f822fbd3a6b501ab89382235d6abaf273b1b6cabbf7275ad0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-contact-f3cbc2f820bc13fae2117e43659c0310.png",
+      "route": "/docs/assets/images/print-customized-form-contact-f3cbc2f820bc13fae2117e43659c0310.png",
+      "localPath": "assets/images/print-customized-form-contact-f3cbc2f820bc13fae2117e43659c0310.png",
+      "contentType": "image/png",
+      "size": 72326,
+      "sha256": "bfa6a9b378946b65027711f70e506093513e2c51882b8f7c4065b07a3f12686d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-rundown-96c43112d5e3cccce18750f84b5fe7b1.png",
+      "route": "/docs/assets/images/print-customized-form-rundown-96c43112d5e3cccce18750f84b5fe7b1.png",
+      "localPath": "assets/images/print-customized-form-rundown-96c43112d5e3cccce18750f84b5fe7b1.png",
+      "contentType": "image/png",
+      "size": 69458,
+      "sha256": "7438ec2719d32bc75d433e74482e5431bd17bb1c0b6255b686362eb3f4a72b0e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-rundown-allfields-80be3f8b0e8f9a6df03d44a94fcbe284.png",
+      "route": "/docs/assets/images/print-customized-form-rundown-allfields-80be3f8b0e8f9a6df03d44a94fcbe284.png",
+      "localPath": "assets/images/print-customized-form-rundown-allfields-80be3f8b0e8f9a6df03d44a94fcbe284.png",
+      "contentType": "image/png",
+      "size": 112205,
+      "sha256": "154e229c55b5ebf01529e7431aac1f152ca009e02cc7b5aa0ded2b5ea22f4bf2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-script-2fc1cb4c0785d19293a4407ca39d245f.png",
+      "route": "/docs/assets/images/print-customized-form-script-2fc1cb4c0785d19293a4407ca39d245f.png",
+      "localPath": "assets/images/print-customized-form-script-2fc1cb4c0785d19293a4407ca39d245f.png",
+      "contentType": "image/png",
+      "size": 107635,
+      "sha256": "4531e27702ecfff6fc6197ad15f7fcaa11e2ae9782ee9b26639600ec6fbe19ed"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-storyfolder-766f9af3a07244ae09096ac3e0afc485.png",
+      "route": "/docs/assets/images/print-customized-form-storyfolder-766f9af3a07244ae09096ac3e0afc485.png",
+      "localPath": "assets/images/print-customized-form-storyfolder-766f9af3a07244ae09096ac3e0afc485.png",
+      "contentType": "image/png",
+      "size": 69418,
+      "sha256": "0e815661ac5b74734d3224812a0acfeb1682b1920af6834f311d707b5d48ffc3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-storyfolder-allfields-fa69e5839923585af6a0b0ed04bcc64f.png",
+      "route": "/docs/assets/images/print-customized-form-storyfolder-allfields-fa69e5839923585af6a0b0ed04bcc64f.png",
+      "localPath": "assets/images/print-customized-form-storyfolder-allfields-fa69e5839923585af6a0b0ed04bcc64f.png",
+      "contentType": "image/png",
+      "size": 88214,
+      "sha256": "310bd5c96a0793da9a259101a9c12f775ea79c28873e0f56bc9f5c6164491861"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-styles-6ccf4ebb939889b9cae47a78814c6d97.png",
+      "route": "/docs/assets/images/print-customized-form-styles-6ccf4ebb939889b9cae47a78814c6d97.png",
+      "localPath": "assets/images/print-customized-form-styles-6ccf4ebb939889b9cae47a78814c6d97.png",
+      "contentType": "image/png",
+      "size": 50985,
+      "sha256": "7b86ddef93c30ffd9eba98d9f1ee94801de076362d80d5279bc037899481b722"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-customized-form-wires-8d704406160a15bc548ae4d757f5b3ad.png",
+      "route": "/docs/assets/images/print-customized-form-wires-8d704406160a15bc548ae4d757f5b3ad.png",
+      "localPath": "assets/images/print-customized-form-wires-8d704406160a15bc548ae4d757f5b3ad.png",
+      "contentType": "image/png",
+      "size": 73737,
+      "sha256": "4a272ddbe0eafaf0dc078cad1f9cb63fc18013182a9c8e211b726e70fe99451e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-edit-expression-fields-b9e1eaa47ce0ef09c5e8d0446f29b5a8.png",
+      "route": "/docs/assets/images/print-form-edit-expression-fields-b9e1eaa47ce0ef09c5e8d0446f29b5a8.png",
+      "localPath": "assets/images/print-form-edit-expression-fields-b9e1eaa47ce0ef09c5e8d0446f29b5a8.png",
+      "contentType": "image/png",
+      "size": 110027,
+      "sha256": "2503df4083c7037e56f8d0618a16a7aa816e8694db44d86de3b5d6a1006b10a6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-edit-expression-parameter-0ae758ea939803983b94f91736b3e267.png",
+      "route": "/docs/assets/images/print-form-edit-expression-parameter-0ae758ea939803983b94f91736b3e267.png",
+      "localPath": "assets/images/print-form-edit-expression-parameter-0ae758ea939803983b94f91736b3e267.png",
+      "contentType": "image/png",
+      "size": 118482,
+      "sha256": "7dda30b9cf9236ffd0046bc3f5cbe7085f1f73ad055390cac9a15bc9d822ed91"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-edit-expression0-86be68dbc3693601e9e37b635b6dacca.png",
+      "route": "/docs/assets/images/print-form-edit-expression0-86be68dbc3693601e9e37b635b6dacca.png",
+      "localPath": "assets/images/print-form-edit-expression0-86be68dbc3693601e9e37b635b6dacca.png",
+      "contentType": "image/png",
+      "size": 134414,
+      "sha256": "9dce70b31b804976ba4a2e400d3b4acb1e48e5d77e70a855c04b299867aeace4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-rundown-test-ea3c5cd6bef9fe3156908b28deb2f8d9.png",
+      "route": "/docs/assets/images/print-form-rundown-test-ea3c5cd6bef9fe3156908b28deb2f8d9.png",
+      "localPath": "assets/images/print-form-rundown-test-ea3c5cd6bef9fe3156908b28deb2f8d9.png",
+      "contentType": "image/png",
+      "size": 92585,
+      "sha256": "8e4c18f97cee1ae50992c3a5e661e5d8b32c504d96a2e11509c6ba51e840f211"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-rundown-test-ok-e8e1d1a69f6d054a406f5b383770baab.png",
+      "route": "/docs/assets/images/print-form-rundown-test-ok-e8e1d1a69f6d054a406f5b383770baab.png",
+      "localPath": "assets/images/print-form-rundown-test-ok-e8e1d1a69f6d054a406f5b383770baab.png",
+      "contentType": "image/png",
+      "size": 35895,
+      "sha256": "aa2fc5a6ff1dad980f79145c7b8de03ecb50a3f0529b774f3d6e886924bd97f1"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-form-rundown-test-select-7ba4d04b1a3fe59a5cf81118c064cd0f.png",
+      "route": "/docs/assets/images/print-form-rundown-test-select-7ba4d04b1a3fe59a5cf81118c064cd0f.png",
+      "localPath": "assets/images/print-form-rundown-test-select-7ba4d04b1a3fe59a5cf81118c064cd0f.png",
+      "contentType": "image/png",
+      "size": 40393,
+      "sha256": "14a8c78f8f8cc85e270fdbf2d2b40d71de4e7c336944dd67ff414a283d69309c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-new-custom-3b573672a1ae10e5cf37f395539ad1ad.png",
+      "route": "/docs/assets/images/print-new-custom-3b573672a1ae10e5cf37f395539ad1ad.png",
+      "localPath": "assets/images/print-new-custom-3b573672a1ae10e5cf37f395539ad1ad.png",
+      "contentType": "image/png",
+      "size": 48583,
+      "sha256": "dc8a727383de4f49292d709cd19335c6e760a953cb0f0030ea8aa2a2af9f3470"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-rundown-test-366eacd3c2de47c944dcd7741e862d13.png",
+      "route": "/docs/assets/images/print-rundown-test-366eacd3c2de47c944dcd7741e862d13.png",
+      "localPath": "assets/images/print-rundown-test-366eacd3c2de47c944dcd7741e862d13.png",
+      "contentType": "image/png",
+      "size": 69226,
+      "sha256": "b50deeaac814abc8f794c8295f1ad431d71c5d67b885bdae9b7481dea80df537"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/print-toolbar-aeddf64972a1bdf15ab4dc3fb2406d75.png",
+      "route": "/docs/assets/images/print-toolbar-aeddf64972a1bdf15ab4dc3fb2406d75.png",
+      "localPath": "assets/images/print-toolbar-aeddf64972a1bdf15ab4dc3fb2406d75.png",
+      "contentType": "image/png",
+      "size": 38375,
+      "sha256": "154e95c4bc9233f40ddc32c2f1cb5ac6618f5350075754a40c58be12d13e84ca"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/problem-reporting-button-1388aa2cc3f2dfb47b02d9d47a7ad9b3.png",
+      "route": "/docs/assets/images/problem-reporting-button-1388aa2cc3f2dfb47b02d9d47a7ad9b3.png",
+      "localPath": "assets/images/problem-reporting-button-1388aa2cc3f2dfb47b02d9d47a7ad9b3.png",
+      "contentType": "image/png",
+      "size": 14907,
+      "sha256": "5d2ab2d1f60fa1bc004eee50c6430b7fd0f5e9555ea1db494b955b8a1d4c3c75"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/problem-reporting-tool-ed7f2422fcd16e949cd597e4639c7681.png",
+      "route": "/docs/assets/images/problem-reporting-tool-ed7f2422fcd16e949cd597e4639c7681.png",
+      "localPath": "assets/images/problem-reporting-tool-ed7f2422fcd16e949cd597e4639c7681.png",
+      "contentType": "image/png",
+      "size": 42557,
+      "sha256": "c7bb5f3b334c99345a9acfdacac52d65c7b9c59a2785178e0e48437817033b10"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/reports-edit-basic-2b614625e652790e035503dd19cc19d4.png",
+      "route": "/docs/assets/images/reports-edit-basic-2b614625e652790e035503dd19cc19d4.png",
+      "localPath": "assets/images/reports-edit-basic-2b614625e652790e035503dd19cc19d4.png",
+      "contentType": "image/png",
+      "size": 23503,
+      "sha256": "dd8325f18f275354b8344cd5b13cd99941c81e1e93f056255d2d10555a518abf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/reports-edit-locations-f386e45ed1e029fcd9e687b2446263ba.png",
+      "route": "/docs/assets/images/reports-edit-locations-f386e45ed1e029fcd9e687b2446263ba.png",
+      "localPath": "assets/images/reports-edit-locations-f386e45ed1e029fcd9e687b2446263ba.png",
+      "contentType": "image/png",
+      "size": 23141,
+      "sha256": "de230a47ffa0bf02fa643578bb1f43c143ac3089882b1469b3d08ebc71357234"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/reports-edit-users-377def0e31d9a63378da5ccd556458e1.png",
+      "route": "/docs/assets/images/reports-edit-users-377def0e31d9a63378da5ccd556458e1.png",
+      "localPath": "assets/images/reports-edit-users-377def0e31d9a63378da5ccd556458e1.png",
+      "contentType": "image/png",
+      "size": 18548,
+      "sha256": "6798201f8be92bcceb3e62164254c949089668979cad6646f281bb6d1bf09d21"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/reports-execution-a55f7d501f47cab30153b84bb84f768a.png",
+      "route": "/docs/assets/images/reports-execution-a55f7d501f47cab30153b84bb84f768a.png",
+      "localPath": "assets/images/reports-execution-a55f7d501f47cab30153b84bb84f768a.png",
+      "contentType": "image/png",
+      "size": 54347,
+      "sha256": "5e734c4fed61f2b5acbc6b54ffb42afe8a6bd8131726d179f8d4fca352c890f7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/resource-editor01-86d4ea4e71b7792ad378d0f219612c9f.png",
+      "route": "/docs/assets/images/resource-editor01-86d4ea4e71b7792ad378d0f219612c9f.png",
+      "localPath": "assets/images/resource-editor01-86d4ea4e71b7792ad378d0f219612c9f.png",
+      "contentType": "image/png",
+      "size": 63410,
+      "sha256": "e76cfcabb1dd6609e4a424524709a5d23f59647e4524e2641688959210036bf3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/resource-editor02-d37eb971c6574cf2c69e1cd242168e11.png",
+      "route": "/docs/assets/images/resource-editor02-d37eb971c6574cf2c69e1cd242168e11.png",
+      "localPath": "assets/images/resource-editor02-d37eb971c6574cf2c69e1cd242168e11.png",
+      "contentType": "image/png",
+      "size": 40062,
+      "sha256": "07daf2bacc832ea004ddbe5955c59c9ee487a20811193322a650dd08975984f7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rss-agent-server-tab-427d3cecdb44eed28d221ecdc555d35b.png",
+      "route": "/docs/assets/images/rss-agent-server-tab-427d3cecdb44eed28d221ecdc555d35b.png",
+      "localPath": "assets/images/rss-agent-server-tab-427d3cecdb44eed28d221ecdc555d35b.png",
+      "contentType": "image/png",
+      "size": 22072,
+      "sha256": "996a62ce2274d9a6cc2370adef0094eaf2c88c51ae4e494d2849777da171aeb8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rss-source-dialogue-000170f3d01ed99572f05baa28002e5b.png",
+      "route": "/docs/assets/images/rss-source-dialogue-000170f3d01ed99572f05baa28002e5b.png",
+      "localPath": "assets/images/rss-source-dialogue-000170f3d01ed99572f05baa28002e5b.png",
+      "contentType": "image/png",
+      "size": 19558,
+      "sha256": "266d8b1e6798f71356d160367a9df5844fa92b873e965ceee3fcfe52a13b4b37"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-list-1a4c9b05df10b9287d2fd98d0ac94b0b.png",
+      "route": "/docs/assets/images/rundown-list-1a4c9b05df10b9287d2fd98d0ac94b0b.png",
+      "localPath": "assets/images/rundown-list-1a4c9b05df10b9287d2fd98d0ac94b0b.png",
+      "contentType": "image/png",
+      "size": 53043,
+      "sha256": "899616455012b54c7443c8566c68f8e4cbe826169b4b8c4398f8a9b5f0d534eb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-mos-activation-ea136d342341bc099ab3aba7fb57f018.png",
+      "route": "/docs/assets/images/rundown-mos-activation-ea136d342341bc099ab3aba7fb57f018.png",
+      "localPath": "assets/images/rundown-mos-activation-ea136d342341bc099ab3aba7fb57f018.png",
+      "contentType": "image/png",
+      "size": 14499,
+      "sha256": "a6b16c3d88bcc2a3a5f2ba5df6af8f3b5e320e70894b97a8100ada1b5152e1e6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-new-dialogue-ebfe283cacfb3ab1c404b001194eecc7.png",
+      "route": "/docs/assets/images/rundown-new-dialogue-ebfe283cacfb3ab1c404b001194eecc7.png",
+      "localPath": "assets/images/rundown-new-dialogue-ebfe283cacfb3ab1c404b001194eecc7.png",
+      "contentType": "image/png",
+      "size": 17689,
+      "sha256": "6f29f3775a5e481ccba994c1ea5e199429741355712609c143b4fe34cd48cee9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-presenters-column-two-presenters-7fdd93bd69292aaf51c055cd997f1f1e.png",
+      "route": "/docs/assets/images/rundown-presenters-column-two-presenters-7fdd93bd69292aaf51c055cd997f1f1e.png",
+      "localPath": "assets/images/rundown-presenters-column-two-presenters-7fdd93bd69292aaf51c055cd997f1f1e.png",
+      "contentType": "image/png",
+      "size": 27019,
+      "sha256": "86da8a19c8ce56bdb45382ed7d81f2fb903db1b541286c7edb776f1673694ea6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-preview-5449de786261a4c04e672e31a1fe52b8.png",
+      "route": "/docs/assets/images/rundown-preview-5449de786261a4c04e672e31a1fe52b8.png",
+      "localPath": "assets/images/rundown-preview-5449de786261a4c04e672e31a1fe52b8.png",
+      "contentType": "image/png",
+      "size": 140142,
+      "sha256": "eefd15db506cb62d8bc1118b68f8180fa9876e45238e5c609a6af2a60eea772a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/rundown-template-content-4345493ecd2ac76aab12c3c5db2c61e4.png",
+      "route": "/docs/assets/images/rundown-template-content-4345493ecd2ac76aab12c3c5db2c61e4.png",
+      "localPath": "assets/images/rundown-template-content-4345493ecd2ac76aab12c3c5db2c61e4.png",
+      "contentType": "image/png",
+      "size": 49965,
+      "sha256": "299dfcf89d6fae5797b82c832df210bd5a16c31d58b9cc98a2e7a38a19270224"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/schedule-assignment-to-channels-c8a9bb1c17b98103ea73099995a3cfa7.png",
+      "route": "/docs/assets/images/schedule-assignment-to-channels-c8a9bb1c17b98103ea73099995a3cfa7.png",
+      "localPath": "assets/images/schedule-assignment-to-channels-c8a9bb1c17b98103ea73099995a3cfa7.png",
+      "contentType": "image/png",
+      "size": 35071,
+      "sha256": "2cacb47e78a98e898201f8cf4777b7bc18744d03a59c4a80dcadd02e0b3b6e18"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/schedule-content-and-new-dialogue-955b37d32bdbe8df291f25766354aeaf.png",
+      "route": "/docs/assets/images/schedule-content-and-new-dialogue-955b37d32bdbe8df291f25766354aeaf.png",
+      "localPath": "assets/images/schedule-content-and-new-dialogue-955b37d32bdbe8df291f25766354aeaf.png",
+      "contentType": "image/png",
+      "size": 15020,
+      "sha256": "973a1fddecfa03df06209f60c329fc796fb02d597476d7de1b4ff7ae17ce4388"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/schedule-new-dialogue-9f463ba3641d2c2d8b3b9e8e751afe18.png",
+      "route": "/docs/assets/images/schedule-new-dialogue-9f463ba3641d2c2d8b3b9e8e751afe18.png",
+      "localPath": "assets/images/schedule-new-dialogue-9f463ba3641d2c2d8b3b9e8e751afe18.png",
+      "contentType": "image/png",
+      "size": 11471,
+      "sha256": "bc6cc1d5f03b5b0e42fa1337025f0799afb98c32c732af8d69ced1ed44d73c66"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/script-elements-b48c763a6d8b6f45fb4a36697a2e814f.png",
+      "route": "/docs/assets/images/script-elements-b48c763a6d8b6f45fb4a36697a2e814f.png",
+      "localPath": "assets/images/script-elements-b48c763a6d8b6f45fb4a36697a2e814f.png",
+      "contentType": "image/png",
+      "size": 149285,
+      "sha256": "9d1d52f58d7d629ec35692df9a5c66c274b192c01190c80928e3ca7c88c60fda"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/select-destination-dialogue-06f8d822054557826c0e8da21afc3667.png",
+      "route": "/docs/assets/images/select-destination-dialogue-06f8d822054557826c0e8da21afc3667.png",
+      "localPath": "assets/images/select-destination-dialogue-06f8d822054557826c0e8da21afc3667.png",
+      "contentType": "image/png",
+      "size": 30223,
+      "sha256": "814be303dec96b4aeff5c5681fd73e281b9f71d856bcdfcdf0e166e58289477e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/setup-09d63381c86c8cb4a855118d9fbbe06b.png",
+      "route": "/docs/assets/images/setup-09d63381c86c8cb4a855118d9fbbe06b.png",
+      "localPath": "assets/images/setup-09d63381c86c8cb4a855118d9fbbe06b.png",
+      "contentType": "image/png",
+      "size": 67285,
+      "sha256": "f06d6fa1fc268812dc873d5ba1480ebb7832bc278a8e3b82cff1ed26f269ea0b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/shortcut-manager-3c9a8905c8cedae7e7d9665046dd6d22.png",
+      "route": "/docs/assets/images/shortcut-manager-3c9a8905c8cedae7e7d9665046dd6d22.png",
+      "localPath": "assets/images/shortcut-manager-3c9a8905c8cedae7e7d9665046dd6d22.png",
+      "contentType": "image/png",
+      "size": 33805,
+      "sha256": "aaacdb030f30badb49e74924b4c576bc05da46c0efe1914ecab189d0f0e2f79e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/shortcut-manager-admin-be9530a785e56cd6493d9425ef5c78ab.png",
+      "route": "/docs/assets/images/shortcut-manager-admin-be9530a785e56cd6493d9425ef5c78ab.png",
+      "localPath": "assets/images/shortcut-manager-admin-be9530a785e56cd6493d9425ef5c78ab.png",
+      "contentType": "image/png",
+      "size": 36354,
+      "sha256": "cc886d4a65a23cee65a57985331452aba60a0319e3a27d175c48cd89fcbb1c04"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/shortcut-manager-context-menu-78a9b586980c5bf789ecab6f8ed0f6bf.png",
+      "route": "/docs/assets/images/shortcut-manager-context-menu-78a9b586980c5bf789ecab6f8ed0f6bf.png",
+      "localPath": "assets/images/shortcut-manager-context-menu-78a9b586980c5bf789ecab6f8ed0f6bf.png",
+      "contentType": "image/png",
+      "size": 16758,
+      "sha256": "cb8914325e06d9e1711a3b43746c55b8c4fb6a5bf1b6616b92d0216075642315"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/show-filter-apply-56237a21dcf3833971e9207ed44c3d4a.png",
+      "route": "/docs/assets/images/show-filter-apply-56237a21dcf3833971e9207ed44c3d4a.png",
+      "localPath": "assets/images/show-filter-apply-56237a21dcf3833971e9207ed44c3d4a.png",
+      "contentType": "image/png",
+      "size": 70755,
+      "sha256": "b587e8f1618c1a03a1e617c19497d5c51d98bc8feafb24e3501b79b956efc4f0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/show-filter-list-3eb9fc43810e537fab5aa85c2c8724b0.png",
+      "route": "/docs/assets/images/show-filter-list-3eb9fc43810e537fab5aa85c2c8724b0.png",
+      "localPath": "assets/images/show-filter-list-3eb9fc43810e537fab5aa85c2c8724b0.png",
+      "contentType": "image/png",
+      "size": 123079,
+      "sha256": "e691a98e58f8791b966160f797a36a42786c38cf34e01b5948c8c8fe47a9deb0"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/show-type-dlg-43227c1cacb632328abee32b472f8b03.png",
+      "route": "/docs/assets/images/show-type-dlg-43227c1cacb632328abee32b472f8b03.png",
+      "localPath": "assets/images/show-type-dlg-43227c1cacb632328abee32b472f8b03.png",
+      "contentType": "image/png",
+      "size": 12308,
+      "sha256": "d4c4d2037f2c8a8867a5a48d98ab02524ced121e20a7d4f5cb843a06ad03958a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/sms-agent-config-dialogue-99bcd2e9e1c8a0c185ce3b559ed03aff.png",
+      "route": "/docs/assets/images/sms-agent-config-dialogue-99bcd2e9e1c8a0c185ce3b559ed03aff.png",
+      "localPath": "assets/images/sms-agent-config-dialogue-99bcd2e9e1c8a0c185ce3b559ed03aff.png",
+      "contentType": "image/png",
+      "size": 13956,
+      "sha256": "01e4c26c1e3e5b5637aa9500f6a1d5c0dd73a60d916d7bc596b3a95ddcf46978"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-color-rule-37a24d9b428edc184fb16a573df3f2c1.png",
+      "route": "/docs/assets/images/story-color-rule-37a24d9b428edc184fb16a573df3f2c1.png",
+      "localPath": "assets/images/story-color-rule-37a24d9b428edc184fb16a573df3f2c1.png",
+      "contentType": "image/png",
+      "size": 16758,
+      "sha256": "aae91357f882909fb8e4b95db637f9ed402551b68b8248c8ff82b68793aa9580"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-descriptions-edit-cb169fbb99ea825bf57f61c45830aafb.png",
+      "route": "/docs/assets/images/story-descriptions-edit-cb169fbb99ea825bf57f61c45830aafb.png",
+      "localPath": "assets/images/story-descriptions-edit-cb169fbb99ea825bf57f61c45830aafb.png",
+      "contentType": "image/png",
+      "size": 38498,
+      "sha256": "5b54f802a053e294679dc629e2f53def81001d53dd863fe9cf1581bbdec79270"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-edit-dictionary-2d42e2d82d3ba2f0dfaaac0b4023a456.png",
+      "route": "/docs/assets/images/story-edit-dictionary-2d42e2d82d3ba2f0dfaaac0b4023a456.png",
+      "localPath": "assets/images/story-edit-dictionary-2d42e2d82d3ba2f0dfaaac0b4023a456.png",
+      "contentType": "image/png",
+      "size": 23072,
+      "sha256": "d2b34d950980f6ea8350d4181459f074ec3979cf7d6dfceb1bf05d247d86560b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-folder-calendar-aa6b3e89cb8f219429c0c8e30c1c020e.png",
+      "route": "/docs/assets/images/story-folder-calendar-aa6b3e89cb8f219429c0c8e30c1c020e.png",
+      "localPath": "assets/images/story-folder-calendar-aa6b3e89cb8f219429c0c8e30c1c020e.png",
+      "contentType": "image/png",
+      "size": 11743,
+      "sha256": "35433e563a6d36ebb801de2f8a91017ddc2e6f8417f8952c90096dc170735a00"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-folder-linkeded-story-66e9c495bc083537866d8f1f3d4cbedd.png",
+      "route": "/docs/assets/images/story-folder-linkeded-story-66e9c495bc083537866d8f1f3d4cbedd.png",
+      "localPath": "assets/images/story-folder-linkeded-story-66e9c495bc083537866d8f1f3d4cbedd.png",
+      "contentType": "image/png",
+      "size": 13204,
+      "sha256": "95d45ddfee1e4a73ded8c1c77b2e7151166511ca073abd0ecdda0625702dc51b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-folder-toolbar-action-menu-6cb77c30972c32f8cd98e4030cadf2e5.png",
+      "route": "/docs/assets/images/story-folder-toolbar-action-menu-6cb77c30972c32f8cd98e4030cadf2e5.png",
+      "localPath": "assets/images/story-folder-toolbar-action-menu-6cb77c30972c32f8cd98e4030cadf2e5.png",
+      "contentType": "image/png",
+      "size": 34485,
+      "sha256": "684e5984e12e961e64ef63fe5a020cc4dea24386a29ea76fe2ad39c13e3e5112"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-folder-toolbar-b947ea7ce234573d5ce11f615735c15d.png",
+      "route": "/docs/assets/images/story-folder-toolbar-b947ea7ce234573d5ce11f615735c15d.png",
+      "localPath": "assets/images/story-folder-toolbar-b947ea7ce234573d5ce11f615735c15d.png",
+      "contentType": "image/png",
+      "size": 12455,
+      "sha256": "944b249780640fc164e904be2e83d8232424550905a71c89dcba7ab967fe4864"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-folders-in-main-menu-ad3a78babd352ac6acd38e86aeec44aa.png",
+      "route": "/docs/assets/images/story-folders-in-main-menu-ad3a78babd352ac6acd38e86aeec44aa.png",
+      "localPath": "assets/images/story-folders-in-main-menu-ad3a78babd352ac6acd38e86aeec44aa.png",
+      "contentType": "image/png",
+      "size": 15447,
+      "sha256": "83258ede123aa04c6616d2cbc7431ab23194288a68717d277be54f868da5756b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-lock-manager-a32ab427f7a3a500857c7e8c4a822c1e.png",
+      "route": "/docs/assets/images/story-lock-manager-a32ab427f7a3a500857c7e8c4a822c1e.png",
+      "localPath": "assets/images/story-lock-manager-a32ab427f7a3a500857c7e8c4a822c1e.png",
+      "contentType": "image/png",
+      "size": 31788,
+      "sha256": "11edbfdc6c3b895172e757004ec10dedd20f6b744900168acb10b999e5a6ae1c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-properties-description-tab-f3664bd50cf1d7f05dd56c4eadbc301a.png",
+      "route": "/docs/assets/images/story-properties-description-tab-f3664bd50cf1d7f05dd56c4eadbc301a.png",
+      "localPath": "assets/images/story-properties-description-tab-f3664bd50cf1d7f05dd56c4eadbc301a.png",
+      "contentType": "image/png",
+      "size": 14489,
+      "sha256": "601a5c06b8a99f69ad22b6dbf8c7f539e25e88464281cf6c2209033ea9c75875"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-properties-dialogue-2144148fd1a0dce38c414cddeb46726c.png",
+      "route": "/docs/assets/images/story-properties-dialogue-2144148fd1a0dce38c414cddeb46726c.png",
+      "localPath": "assets/images/story-properties-dialogue-2144148fd1a0dce38c414cddeb46726c.png",
+      "contentType": "image/png",
+      "size": 20471,
+      "sha256": "e672e8cbf01fa4ac33d7bb87565380db8ecb839657a959915e5765a43a28d28e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-cg-context-menu-fa64220d8fa43a693a951c9c7e3863ef.png",
+      "route": "/docs/assets/images/story-script-cg-context-menu-fa64220d8fa43a693a951c9c7e3863ef.png",
+      "localPath": "assets/images/story-script-cg-context-menu-fa64220d8fa43a693a951c9c7e3863ef.png",
+      "contentType": "image/png",
+      "size": 15063,
+      "sha256": "b6142d15860e7815feac36a2f9a41e0220cc0c3e727e92fad0d9b520994bc18b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-cg-template-technical-area-bd29537730bf9eec086c0f86d22bfcf4.png",
+      "route": "/docs/assets/images/story-script-cg-template-technical-area-bd29537730bf9eec086c0f86d22bfcf4.png",
+      "localPath": "assets/images/story-script-cg-template-technical-area-bd29537730bf9eec086c0f86d22bfcf4.png",
+      "contentType": "image/png",
+      "size": 22022,
+      "sha256": "cd03f1ab155d98ff11f0a56aec2c698ce12d6a30b2d6782cdf88c43677fb1b03"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-config-dialogue-9b0774768cac6e939040a17be63586e1.png",
+      "route": "/docs/assets/images/story-script-config-dialogue-9b0774768cac6e939040a17be63586e1.png",
+      "localPath": "assets/images/story-script-config-dialogue-9b0774768cac6e939040a17be63586e1.png",
+      "contentType": "image/png",
+      "size": 23895,
+      "sha256": "b6e2b0c713a7b13c4130d008ad114e42573618a3cb609ed1997527347b436350"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-context-menu-78d96611f0b09aef037dc48d4703544c.png",
+      "route": "/docs/assets/images/story-script-context-menu-78d96611f0b09aef037dc48d4703544c.png",
+      "localPath": "assets/images/story-script-context-menu-78d96611f0b09aef037dc48d4703544c.png",
+      "contentType": "image/png",
+      "size": 24072,
+      "sha256": "267a95de83215a43551aa3e93be88e639b1fc0b4f6494c9faeae785593cd49f9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-editing-area-6096664e432bb75f8947f564304decb7.png",
+      "route": "/docs/assets/images/story-script-editing-area-6096664e432bb75f8947f564304decb7.png",
+      "localPath": "assets/images/story-script-editing-area-6096664e432bb75f8947f564304decb7.png",
+      "contentType": "image/png",
+      "size": 35403,
+      "sha256": "b57b880094ab82ca94c5c267b0951af55e0162d0339279a702adbeff1473c41c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-editor-with-technical-748cf113a70ebce84854f3874ed670b6.png",
+      "route": "/docs/assets/images/story-script-editor-with-technical-748cf113a70ebce84854f3874ed670b6.png",
+      "localPath": "assets/images/story-script-editor-with-technical-748cf113a70ebce84854f3874ed670b6.png",
+      "contentType": "image/png",
+      "size": 36053,
+      "sha256": "aaf58de9f17fd10329d3b133990118c7c56c23f85887a5b25c7d01a1647788ea"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-formating-context-menu-34337be2e672ecf0025925d4b812e0be.png",
+      "route": "/docs/assets/images/story-script-formating-context-menu-34337be2e672ecf0025925d4b812e0be.png",
+      "localPath": "assets/images/story-script-formating-context-menu-34337be2e672ecf0025925d4b812e0be.png",
+      "contentType": "image/png",
+      "size": 63416,
+      "sha256": "a31793b37102f38588b6417185b6710cfb9e0367be49df25724ea8cbd2f255db"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-history-724e636d876e42810f07236057a805f1.png",
+      "route": "/docs/assets/images/story-script-history-724e636d876e42810f07236057a805f1.png",
+      "localPath": "assets/images/story-script-history-724e636d876e42810f07236057a805f1.png",
+      "contentType": "image/png",
+      "size": 35856,
+      "sha256": "4e6bdead5e306268ed8361d8ed6d979c0f8c014a2b2ac16b663c5ab737cc65a2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-new-tag-b6971743cd75751d102cf0c7ea6a7b4a.png",
+      "route": "/docs/assets/images/story-script-new-tag-b6971743cd75751d102cf0c7ea6a7b4a.png",
+      "localPath": "assets/images/story-script-new-tag-b6971743cd75751d102cf0c7ea6a7b4a.png",
+      "contentType": "image/png",
+      "size": 37869,
+      "sha256": "644e8d3b9f77a1fd808c129408e53c5c40bcf53f33bccb16597e9d44a160cd1b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-spellcheck-banned-words-81fe0b23b5b18aa950b6c67014bcad97.png",
+      "route": "/docs/assets/images/story-script-spellcheck-banned-words-81fe0b23b5b18aa950b6c67014bcad97.png",
+      "localPath": "assets/images/story-script-spellcheck-banned-words-81fe0b23b5b18aa950b6c67014bcad97.png",
+      "contentType": "image/png",
+      "size": 22392,
+      "sha256": "dfb0c4c015bec939b56136e89b31a07e10a7496b918f1b522dc6e6d98728d760"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-studio-element-two-presenter-tag-3590864eb371b1777c7b3e54d4834363.png",
+      "route": "/docs/assets/images/story-script-studio-element-two-presenter-tag-3590864eb371b1777c7b3e54d4834363.png",
+      "localPath": "assets/images/story-script-studio-element-two-presenter-tag-3590864eb371b1777c7b3e54d4834363.png",
+      "contentType": "image/png",
+      "size": 24890,
+      "sha256": "dc72ddb94ba2acab9f9486fdda29ae76ec24306a24d3d451cff81feef7839cc6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-timing-st-and-pkg-349c6b57bf6bcfa90f14a331d001132f.png",
+      "route": "/docs/assets/images/story-script-timing-st-and-pkg-349c6b57bf6bcfa90f14a331d001132f.png",
+      "localPath": "assets/images/story-script-timing-st-and-pkg-349c6b57bf6bcfa90f14a331d001132f.png",
+      "contentType": "image/png",
+      "size": 39770,
+      "sha256": "8507492867b42472a2882fc2b00f74853a97207233b03143f49b7b59f9af5405"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-vo-element-8fd104a276349d90c9842c15061fd572.png",
+      "route": "/docs/assets/images/story-script-vo-element-8fd104a276349d90c9842c15061fd572.png",
+      "localPath": "assets/images/story-script-vo-element-8fd104a276349d90c9842c15061fd572.png",
+      "contentType": "image/png",
+      "size": 12472,
+      "sha256": "1aa6e1eabdf61df1bef278a03b9ff15937160e5058ee1d36337f999095f5ecbc"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-script-wire-assets-a591df55217c2c466cb9995f8521ffbf.png",
+      "route": "/docs/assets/images/story-script-wire-assets-a591df55217c2c466cb9995f8521ffbf.png",
+      "localPath": "assets/images/story-script-wire-assets-a591df55217c2c466cb9995f8521ffbf.png",
+      "contentType": "image/png",
+      "size": 84428,
+      "sha256": "ab3f6d354451fa2d774072004e86b893752f14a2a50d988c66fbd71694862f85"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-state-colour-7b42ca4b0af948bce1afc5bda80dbbed.png",
+      "route": "/docs/assets/images/story-state-colour-7b42ca4b0af948bce1afc5bda80dbbed.png",
+      "localPath": "assets/images/story-state-colour-7b42ca4b0af948bce1afc5bda80dbbed.png",
+      "contentType": "image/png",
+      "size": 17522,
+      "sha256": "fbb55f583e68347a29eb23edc438ff4b3d60ca32ef895d13eef7d0d7f9726019"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-state-new-060c939a9481973fe6669617cb308307.png",
+      "route": "/docs/assets/images/story-state-new-060c939a9481973fe6669617cb308307.png",
+      "localPath": "assets/images/story-state-new-060c939a9481973fe6669617cb308307.png",
+      "contentType": "image/png",
+      "size": 16683,
+      "sha256": "cacc6af72e0210b07fd395f383460750705bdda6a453ad32e302840495349c72"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-state-rule-3e9ba6ab7f0d42dab187db268b0cb3ca.png",
+      "route": "/docs/assets/images/story-state-rule-3e9ba6ab7f0d42dab187db268b0cb3ca.png",
+      "localPath": "assets/images/story-state-rule-3e9ba6ab7f0d42dab187db268b0cb3ca.png",
+      "contentType": "image/png",
+      "size": 50452,
+      "sha256": "ea2a953e5dbbb5a0ebcfdc830190abb205a348a4960aa803ab28037b4ab9c596"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/story-templates-b64e662013a6d7ffdf59c2649a69d641.png",
+      "route": "/docs/assets/images/story-templates-b64e662013a6d7ffdf59c2649a69d641.png",
+      "localPath": "assets/images/story-templates-b64e662013a6d7ffdf59c2649a69d641.png",
+      "contentType": "image/png",
+      "size": 602271,
+      "sha256": "6d6f354b4468ba8f9ca5c6c8f5a66d3cd6fb21840a15ae50b27f5f34a26e1633"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/system-forms-mediafilter-17795cf200a531f682d652d4a06aa462.png",
+      "route": "/docs/assets/images/system-forms-mediafilter-17795cf200a531f682d652d4a06aa462.png",
+      "localPath": "assets/images/system-forms-mediafilter-17795cf200a531f682d652d4a06aa462.png",
+      "contentType": "image/png",
+      "size": 34417,
+      "sha256": "ca61bf990a7caf09315bcd95256b51c34bb90961376b75670d3270bc06433bf8"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/system-forms-rundown-20cc8d5bea5efa8300c0da4f6bf64ca1.png",
+      "route": "/docs/assets/images/system-forms-rundown-20cc8d5bea5efa8300c0da4f6bf64ca1.png",
+      "localPath": "assets/images/system-forms-rundown-20cc8d5bea5efa8300c0da4f6bf64ca1.png",
+      "contentType": "image/png",
+      "size": 55925,
+      "sha256": "9d0bd00a80d4cb3c5a622cd74c64cb97dca1934794106321ffebef0a97709d8a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/system-forms-rundown-user-17c76fc99d160c7e2db45478f0284588.png",
+      "route": "/docs/assets/images/system-forms-rundown-user-17c76fc99d160c7e2db45478f0284588.png",
+      "localPath": "assets/images/system-forms-rundown-user-17c76fc99d160c7e2db45478f0284588.png",
+      "contentType": "image/png",
+      "size": 127128,
+      "sha256": "54d7a368a805226c6720ef83abb72f97b4a335bc7465ec0c2558cc007d83458b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/system-forms-showfilter-a3965c6e8c970f03f36fb718cafb8824.png",
+      "route": "/docs/assets/images/system-forms-showfilter-a3965c6e8c970f03f36fb718cafb8824.png",
+      "localPath": "assets/images/system-forms-showfilter-a3965c6e8c970f03f36fb718cafb8824.png",
+      "contentType": "image/png",
+      "size": 30045,
+      "sha256": "7ade943d95cd937bf59a5054d33bb2ada0efaf273eecf5f9d14afebb47aba095"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/system-setup-wires-tab-cde0e47c8a86bfb3a00a1d23fe68a8bb.png",
+      "route": "/docs/assets/images/system-setup-wires-tab-cde0e47c8a86bfb3a00a1d23fe68a8bb.png",
+      "localPath": "assets/images/system-setup-wires-tab-cde0e47c8a86bfb3a00a1d23fe68a8bb.png",
+      "contentType": "image/png",
+      "size": 99011,
+      "sha256": "51ed34a2898f794f2c5dc8ab15af7c9a6277f59e2b41a8176f8b2f333524381a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tab-drag-drop-split-953f9473f46ed819420202b427870c21.png",
+      "route": "/docs/assets/images/tab-drag-drop-split-953f9473f46ed819420202b427870c21.png",
+      "localPath": "assets/images/tab-drag-drop-split-953f9473f46ed819420202b427870c21.png",
+      "contentType": "image/png",
+      "size": 101896,
+      "sha256": "e86d94f1eb4b11f7c17de5cafdf508ba83919a275d27428c1fe5e78be7792655"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tab-drag-drop-split-current-4a45785928708235adddd906302ef7b7.png",
+      "route": "/docs/assets/images/tab-drag-drop-split-current-4a45785928708235adddd906302ef7b7.png",
+      "localPath": "assets/images/tab-drag-drop-split-current-4a45785928708235adddd906302ef7b7.png",
+      "contentType": "image/png",
+      "size": 81121,
+      "sha256": "3f69505255b9499055db848d74cf8ef0c854e6fd9f95798a6ed76e7f52f7cefb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tab-header-menu-710e907a50010363ba6ba529a6f77016.png",
+      "route": "/docs/assets/images/tab-header-menu-710e907a50010363ba6ba529a6f77016.png",
+      "localPath": "assets/images/tab-header-menu-710e907a50010363ba6ba529a6f77016.png",
+      "contentType": "image/png",
+      "size": 15965,
+      "sha256": "9ea8f180dd39de455b7c609c38eaeeb7a1a5d64475832d316ae65007def5f843"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tag-folder-inline-edit-de5c352d78580b9ffb0f3f1d21c5cce5.png",
+      "route": "/docs/assets/images/tag-folder-inline-edit-de5c352d78580b9ffb0f3f1d21c5cce5.png",
+      "localPath": "assets/images/tag-folder-inline-edit-de5c352d78580b9ffb0f3f1d21c5cce5.png",
+      "contentType": "image/png",
+      "size": 24102,
+      "sha256": "72c20d3cc24627fd2befa740eba2cdbe81c87cd902e175e6cacac91567a08835"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tag-folder-section-filter-f9db09be37a971aaaabd2e2356814802.png",
+      "route": "/docs/assets/images/tag-folder-section-filter-f9db09be37a971aaaabd2e2356814802.png",
+      "localPath": "assets/images/tag-folder-section-filter-f9db09be37a971aaaabd2e2356814802.png",
+      "contentType": "image/png",
+      "size": 12615,
+      "sha256": "2120bdd67939ceb39a00e96d6eaf9a7dd0280b6e02747ddc3633195b816861c6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/tag-topic-bins-story-create-add1dee94bce79c3d97d3fa5edcaaa34.png",
+      "route": "/docs/assets/images/tag-topic-bins-story-create-add1dee94bce79c3d97d3fa5edcaaa34.png",
+      "localPath": "assets/images/tag-topic-bins-story-create-add1dee94bce79c3d97d3fa5edcaaa34.png",
+      "contentType": "image/png",
+      "size": 18529,
+      "sha256": "af7d5e27b6f72a46d1f54e31cc184258287351aa1d048eccde073394d5769b84"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/timeline-cdc2844d00a5861910063daadd2ac7bd.png",
+      "route": "/docs/assets/images/timeline-cdc2844d00a5861910063daadd2ac7bd.png",
+      "localPath": "assets/images/timeline-cdc2844d00a5861910063daadd2ac7bd.png",
+      "contentType": "image/png",
+      "size": 146913,
+      "sha256": "eb4b820a5e1d2976650cd3efff718ff8d08ed7063a6c0a3a80cfc7fd334656e3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/toolbar-default-view-9887280fb6b60af873cc9a5b352c2878.png",
+      "route": "/docs/assets/images/toolbar-default-view-9887280fb6b60af873cc9a5b352c2878.png",
+      "localPath": "assets/images/toolbar-default-view-9887280fb6b60af873cc9a5b352c2878.png",
+      "contentType": "image/png",
+      "size": 12388,
+      "sha256": "24c15a079b12d756385ba1802c3fed00ed866c6f81aac5a7d43427a81bee67a2"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/toolbar-texy-only-view-4754c4d805a7f6a9ccfa3e1d2f97cb42.png",
+      "route": "/docs/assets/images/toolbar-texy-only-view-4754c4d805a7f6a9ccfa3e1d2f97cb42.png",
+      "localPath": "assets/images/toolbar-texy-only-view-4754c4d805a7f6a9ccfa3e1d2f97cb42.png",
+      "contentType": "image/png",
+      "size": 33166,
+      "sha256": "e40e90f6f43a82a03fdb5dba5de66a1d9e7a5678e06c875cd94495994f834206"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/trash-list-78bc067cb72106910d96994411ebaac4.png",
+      "route": "/docs/assets/images/trash-list-78bc067cb72106910d96994411ebaac4.png",
+      "localPath": "assets/images/trash-list-78bc067cb72106910d96994411ebaac4.png",
+      "contentType": "image/png",
+      "size": 13821,
+      "sha256": "ac9be36882a3c7439321c6a15479f23f78e48cec81e4b01df049693e4d9d4886"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-add-dialogue-bd51508b0894b7e4b2de6558888d77c8.png",
+      "route": "/docs/assets/images/user-add-dialogue-bd51508b0894b7e4b2de6558888d77c8.png",
+      "localPath": "assets/images/user-add-dialogue-bd51508b0894b7e4b2de6558888d77c8.png",
+      "contentType": "image/png",
+      "size": 20885,
+      "sha256": "b6d6b5772756dceba8822f357c280638d2da55c6e008bd94fc4ebfdf2fbac244"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-group-copy-f03530aeaae52519d0680714e0aaedc7.png",
+      "route": "/docs/assets/images/user-group-copy-f03530aeaae52519d0680714e0aaedc7.png",
+      "localPath": "assets/images/user-group-copy-f03530aeaae52519d0680714e0aaedc7.png",
+      "contentType": "image/png",
+      "size": 18750,
+      "sha256": "579367bdb80e328984aeff702a696d85ffb535dfec0987330926fe520f697394"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-group-dialogue-da6d686d3de90374227c91e936a6ae2c.png",
+      "route": "/docs/assets/images/user-group-dialogue-da6d686d3de90374227c91e936a6ae2c.png",
+      "localPath": "assets/images/user-group-dialogue-da6d686d3de90374227c91e936a6ae2c.png",
+      "contentType": "image/png",
+      "size": 55963,
+      "sha256": "da81009817c178782d8afbaf32545cfbb564baab28ae9425f41d4d675a7e5994"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-groups-hierarchy-111e5c61876c77e2c04dc43770d8ea3a.png",
+      "route": "/docs/assets/images/user-groups-hierarchy-111e5c61876c77e2c04dc43770d8ea3a.png",
+      "localPath": "assets/images/user-groups-hierarchy-111e5c61876c77e2c04dc43770d8ea3a.png",
+      "contentType": "image/png",
+      "size": 10453,
+      "sha256": "95d0fbbb15f5a977e058d1f2a1a34761533aec68ed66be1c707171651b398f40"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-import-dialogue-5c4fa250bb42ac144d5733dd10fc34d4.png",
+      "route": "/docs/assets/images/user-import-dialogue-5c4fa250bb42ac144d5733dd10fc34d4.png",
+      "localPath": "assets/images/user-import-dialogue-5c4fa250bb42ac144d5733dd10fc34d4.png",
+      "contentType": "image/png",
+      "size": 24167,
+      "sha256": "5f5f88125420eb7be8115f92b1dec744f76e803373e5f751e814b71e94f01e2d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-profile-dialogue-9d2cfadd42aebb4468eeb4aefe2ee743.png",
+      "route": "/docs/assets/images/user-profile-dialogue-9d2cfadd42aebb4468eeb4aefe2ee743.png",
+      "localPath": "assets/images/user-profile-dialogue-9d2cfadd42aebb4468eeb4aefe2ee743.png",
+      "contentType": "image/png",
+      "size": 20312,
+      "sha256": "b1d545524bde7a50a1df87116e96a635d1024cbae9a3352b401ddb6cbfb198f3"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-rights-menu-list-7fe470796f96ff1e1e2d0ee40ab8692a.png",
+      "route": "/docs/assets/images/user-rights-menu-list-7fe470796f96ff1e1e2d0ee40ab8692a.png",
+      "localPath": "assets/images/user-rights-menu-list-7fe470796f96ff1e1e2d0ee40ab8692a.png",
+      "contentType": "image/png",
+      "size": 31873,
+      "sha256": "83e4f0b076e619c62a46493a82ee92ec8a14cbf63d6f7b68bbae09adbe5bb5ab"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/user-rights-wires-d7002e4d33b59a5c60c92f66401be44c.png",
+      "route": "/docs/assets/images/user-rights-wires-d7002e4d33b59a5c60c92f66401be44c.png",
+      "localPath": "assets/images/user-rights-wires-d7002e4d33b59a5c60c92f66401be44c.png",
+      "contentType": "image/png",
+      "size": 22026,
+      "sha256": "da7dea1e33f0ade356ddd9cc00c371ae2b05372333d816218d1a5f738298b7a4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/web-search-controls-3f502b2d91e6a78112d9a068fb2a1bc5.png",
+      "route": "/docs/assets/images/web-search-controls-3f502b2d91e6a78112d9a068fb2a1bc5.png",
+      "localPath": "assets/images/web-search-controls-3f502b2d91e6a78112d9a068fb2a1bc5.png",
+      "contentType": "image/png",
+      "size": 28116,
+      "sha256": "88d08225571e693765472f4cc007948f2e505d5244044c533b888aae2d51ae47"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/web-search-fcd9df9cfe4380e4309d943cdada3704.png",
+      "route": "/docs/assets/images/web-search-fcd9df9cfe4380e4309d943cdada3704.png",
+      "localPath": "assets/images/web-search-fcd9df9cfe4380e4309d943cdada3704.png",
+      "contentType": "image/png",
+      "size": 1262405,
+      "sha256": "665635b38243dd42e8e842e20ddf23a242d792ba034a6962866c85b0da10032b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/welcome_web_page-858c52efea3bd372209015dba9427317.png",
+      "route": "/docs/assets/images/welcome_web_page-858c52efea3bd372209015dba9427317.png",
+      "localPath": "assets/images/welcome_web_page-858c52efea3bd372209015dba9427317.png",
+      "contentType": "image/png",
+      "size": 132898,
+      "sha256": "9a837c1b0649b25eb3525a0f6134b6be4912551613e5fa8e728077fb6fcb6b91"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/welcome-web-page-f50fe37ebc7bd6d0016190a045a93ff6.png",
+      "route": "/docs/assets/images/welcome-web-page-f50fe37ebc7bd6d0016190a045a93ff6.png",
+      "localPath": "assets/images/welcome-web-page-f50fe37ebc7bd6d0016190a045a93ff6.png",
+      "contentType": "image/png",
+      "size": 181752,
+      "sha256": "3cf8f3521aa60b5ce923d943f7a8ae38ff2445ebe177b07ca15f697b37195d84"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/widget-configuration-0a0dc1680d801bbd1a940dcfc054b025.png",
+      "route": "/docs/assets/images/widget-configuration-0a0dc1680d801bbd1a940dcfc054b025.png",
+      "localPath": "assets/images/widget-configuration-0a0dc1680d801bbd1a940dcfc054b025.png",
+      "contentType": "image/png",
+      "size": 51785,
+      "sha256": "95591bd4e472ae5925ceeb14f82a8e3b0b4ca3200d805791378abb3adea97c64"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/widget-configure-dialogue-c719601e073ef637de9e954b31b77630.png",
+      "route": "/docs/assets/images/widget-configure-dialogue-c719601e073ef637de9e954b31b77630.png",
+      "localPath": "assets/images/widget-configure-dialogue-c719601e073ef637de9e954b31b77630.png",
+      "contentType": "image/png",
+      "size": 73139,
+      "sha256": "c1e6a4e6432c9605c48ebf1847c37f26a31ace87ba4db45381ad969d99fc6218"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/widget-context-menu-8d9dab84ff1b9d619e9bebd842462e0c.png",
+      "route": "/docs/assets/images/widget-context-menu-8d9dab84ff1b9d619e9bebd842462e0c.png",
+      "localPath": "assets/images/widget-context-menu-8d9dab84ff1b9d619e9bebd842462e0c.png",
+      "contentType": "image/png",
+      "size": 18827,
+      "sha256": "31d410a34d0b781fe3a31d0bb0bcb44dc3fb3fd8cac7d935c7cfc646ae967431"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/widget-expanded-148bba600bfb9fdeeec3ea3be54c2d0e.png",
+      "route": "/docs/assets/images/widget-expanded-148bba600bfb9fdeeec3ea3be54c2d0e.png",
+      "localPath": "assets/images/widget-expanded-148bba600bfb9fdeeec3ea3be54c2d0e.png",
+      "contentType": "image/png",
+      "size": 16283,
+      "sha256": "71e4159a82fdfa1debb5708f664fb8c9cce9ba460e6205297fc15bf3e4e6ff00"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-agent-configuration-d8fc7747b7f1dddc0c6a0dccef0d61d5.png",
+      "route": "/docs/assets/images/wire-agent-configuration-d8fc7747b7f1dddc0c6a0dccef0d61d5.png",
+      "localPath": "assets/images/wire-agent-configuration-d8fc7747b7f1dddc0c6a0dccef0d61d5.png",
+      "contentType": "image/png",
+      "size": 67486,
+      "sha256": "348ae2a7e326e13bd4e694b81594f73bbd4a9b209bc0188f7cca5c90cf46d035"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-agent-log-tab-311772210aeb360424a9f27b31ffac52.png",
+      "route": "/docs/assets/images/wire-agent-log-tab-311772210aeb360424a9f27b31ffac52.png",
+      "localPath": "assets/images/wire-agent-log-tab-311772210aeb360424a9f27b31ffac52.png",
+      "contentType": "image/png",
+      "size": 43543,
+      "sha256": "d166a9f49e6e1a7b49724edaca668021df0adafb6daee92029e19014a9b57db4"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-attach-dialogue-cf2668693d8ce88a99ffd2cb924d6a18.png",
+      "route": "/docs/assets/images/wire-attach-dialogue-cf2668693d8ce88a99ffd2cb924d6a18.png",
+      "localPath": "assets/images/wire-attach-dialogue-cf2668693d8ce88a99ffd2cb924d6a18.png",
+      "contentType": "image/png",
+      "size": 28759,
+      "sha256": "286cd151f9ad171c295dfd64fa22c5cae2072b02f65a40f27f7c44f7ead7cbcf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-folder-list-and-create-85947841f8d15e92102863688922ac33.png",
+      "route": "/docs/assets/images/wire-folder-list-and-create-85947841f8d15e92102863688922ac33.png",
+      "localPath": "assets/images/wire-folder-list-and-create-85947841f8d15e92102863688922ac33.png",
+      "contentType": "image/png",
+      "size": 69656,
+      "sha256": "aca2005466b1d6b709a85cf19023caafec2c41057f2d80d0ad2e489c7026b37f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-list-with-flash-wire-280375c8f73945401912c1651730073c.png",
+      "route": "/docs/assets/images/wire-list-with-flash-wire-280375c8f73945401912c1651730073c.png",
+      "localPath": "assets/images/wire-list-with-flash-wire-280375c8f73945401912c1651730073c.png",
+      "contentType": "image/png",
+      "size": 74077,
+      "sha256": "2bdc329c131efa6b9a8568b0601ed5d5a5206cd439aaa288d8b7d7153c8cd850"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-preview-f79de882bb8543bfda2fbcbe574a82f3.png",
+      "route": "/docs/assets/images/wire-preview-f79de882bb8543bfda2fbcbe574a82f3.png",
+      "localPath": "assets/images/wire-preview-f79de882bb8543bfda2fbcbe574a82f3.png",
+      "contentType": "image/png",
+      "size": 845629,
+      "sha256": "dd49e0104a5e1296e8bb8c342565ef5befcb3cc9d896befa2ac7b127f9378143"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-rule-list-and-new-rule-a64214a2f3bb7de2d0ed5c19d8e8b326.png",
+      "route": "/docs/assets/images/wire-rule-list-and-new-rule-a64214a2f3bb7de2d0ed5c19d8e8b326.png",
+      "localPath": "assets/images/wire-rule-list-and-new-rule-a64214a2f3bb7de2d0ed5c19d8e8b326.png",
+      "contentType": "image/png",
+      "size": 76622,
+      "sha256": "9771434d340759b7abb1159ba05d02898032bbc82fd28d4f5163aa191dff506c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-rules-dialogue-2bcabb74d10b363f89fd07d1103d0725.png",
+      "route": "/docs/assets/images/wire-rules-dialogue-2bcabb74d10b363f89fd07d1103d0725.png",
+      "localPath": "assets/images/wire-rules-dialogue-2bcabb74d10b363f89fd07d1103d0725.png",
+      "contentType": "image/png",
+      "size": 20055,
+      "sha256": "83bd0464c0312c0a9d3befa71b215e4f606f195947a5b898c4164cac25eeedbf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-with-comment-ecc9eb823dc29bbb3643edd4224abe4e.png",
+      "route": "/docs/assets/images/wire-with-comment-ecc9eb823dc29bbb3643edd4224abe4e.png",
+      "localPath": "assets/images/wire-with-comment-ecc9eb823dc29bbb3643edd4224abe4e.png",
+      "contentType": "image/png",
+      "size": 69279,
+      "sha256": "cd2cd399ae5914f3441767b039ee61a7d9046e562b34e001d8c2a108d1c74c9d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wire-workflow-35b9e3f0151357d98cc1f396c33ff5ac.png",
+      "route": "/docs/assets/images/wire-workflow-35b9e3f0151357d98cc1f396c33ff5ac.png",
+      "localPath": "assets/images/wire-workflow-35b9e3f0151357d98cc1f396c33ff5ac.png",
+      "contentType": "image/png",
+      "size": 84083,
+      "sha256": "4cbb74cb65b887b94ee21b2772d36ed73ab7d1b568891b3b586194fb7a4a8cca"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wires-form-menu-0c333145fcdbb3c74be3ff807f56917a.png",
+      "route": "/docs/assets/images/wires-form-menu-0c333145fcdbb3c74be3ff807f56917a.png",
+      "localPath": "assets/images/wires-form-menu-0c333145fcdbb3c74be3ff807f56917a.png",
+      "contentType": "image/png",
+      "size": 19906,
+      "sha256": "ba7ebbfdf44c7dd094da6bda5b56cafead5aa1db84e273a1a175ac09810f3b51"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/images/wires-list-context-menu-9cbfa988a73a710fad42b2b0bb826fe2.png",
+      "route": "/docs/assets/images/wires-list-context-menu-9cbfa988a73a710fad42b2b0bb826fe2.png",
+      "localPath": "assets/images/wires-list-context-menu-9cbfa988a73a710fad42b2b0bb826fe2.png",
+      "contentType": "image/png",
+      "size": 12928,
+      "sha256": "382c0b5cb2bb58d7b4ee89a9ab972be187341a9d6d9a505501d36666f40815f9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/js/main.85163f99.js",
+      "route": "/docs/assets/js/main.85163f99.js",
+      "localPath": "assets/js/main.85163f99.js",
+      "contentType": "text/javascript",
+      "size": 616541,
+      "sha256": "5b6156843663531f6c7b6e9b96da06578dab1c1725597305a20b1c7c7e9eb7eb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/assets/js/runtime~main.eacfaf09.js",
+      "route": "/docs/assets/js/runtime~main.eacfaf09.js",
+      "localPath": "assets/js/runtime~main.eacfaf09.js",
+      "contentType": "text/javascript",
+      "size": 11555,
+      "sha256": "6f66fc26e7717b7e9a70d93d30836286f4b220159c74c611a45d5238824bb86f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/blog",
+      "route": "/docs/blog",
+      "localPath": "blog/index.html",
+      "contentType": "text/html",
+      "size": 4680,
+      "sha256": "e334a268f716d1c52d71fa750b91cd732f80111df22716b2f94588119a7f9cc6"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/additional-services-guide",
+      "route": "/docs/category/additional-services-guide",
+      "localPath": "category/additional-services-guide/index.html",
+      "contentType": "text/html",
+      "size": 11395,
+      "sha256": "6e941c26b4d49f1840440ee44eae5092eebe829ac776b5b1dd01be22f4b698b7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/admin-guide",
+      "route": "/docs/category/admin-guide",
+      "localPath": "category/admin-guide/index.html",
+      "contentType": "text/html",
+      "size": 40293,
+      "sha256": "6f74b4b58bcd76c0ea72193fc1f217f80c1c3d10ead55e30c0188736867b213f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/admin-guides",
+      "route": "/docs/category/admin-guides",
+      "localPath": "category/admin-guides/index.html",
+      "contentType": "text/html",
+      "size": 14211,
+      "sha256": "d82c0d54f3d52fa1a1194f96beccab957dbbeb7e88f7e9106c652ee9a5681f7a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/advanced-automation-features-1",
+      "route": "/docs/category/advanced-automation-features-1",
+      "localPath": "category/advanced-automation-features-1/index.html",
+      "contentType": "text/html",
+      "size": 22967,
+      "sha256": "a8a9cef989e2315ecef6d19c68dbf862e14613685e75c5a3d56e77428211f1d9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/advanced-automation-features",
+      "route": "/docs/category/advanced-automation-features",
+      "localPath": "category/advanced-automation-features/index.html",
+      "contentType": "text/html",
+      "size": 20559,
+      "sha256": "e75c09520947c8e6fed0888c9efa61159f7bab74cfc194166026d54902b0eecb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/ai-guide",
+      "route": "/docs/category/ai-guide",
+      "localPath": "category/ai-guide/index.html",
+      "contentType": "text/html",
+      "size": 14644,
+      "sha256": "1cb2ea7eeb366062cb46c3f908da7795f6fc4e00f6e7f9b1b2d7308c213f1a94"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/commercial-agent",
+      "route": "/docs/category/commercial-agent",
+      "localPath": "category/commercial-agent/index.html",
+      "contentType": "text/html",
+      "size": 20379,
+      "sha256": "4368b78652245d51267e4be68934202808be2f01812d77f94af6c837febc9be1"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/emergency-guide",
+      "route": "/docs/category/emergency-guide",
+      "localPath": "category/emergency-guide/index.html",
+      "contentType": "text/html",
+      "size": 16972,
+      "sha256": "b85a7b82f0748e9e22bfdc7619769ee564bb87eaf5ff6e5a035d432245880b35"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/fax-agent",
+      "route": "/docs/category/fax-agent",
+      "localPath": "category/fax-agent/index.html",
+      "contentType": "text/html",
+      "size": 20013,
+      "sha256": "adc4066453cf3fba97fba56d9d13228f8ac58cd3d09cb80470ad4af9ccde5fe9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/gateway-agent",
+      "route": "/docs/category/gateway-agent",
+      "localPath": "category/gateway-agent/index.html",
+      "contentType": "text/html",
+      "size": 20295,
+      "sha256": "2c3909b48f70945e993c6e627804114fdf15f343efb34888399860a390b1cd7a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/inject-agent",
+      "route": "/docs/category/inject-agent",
+      "localPath": "category/inject-agent/index.html",
+      "contentType": "text/html",
+      "size": 19814,
+      "sha256": "448a401727a5b321650ae87e38f2b6293e8a85711a66aadb64fab77cd7c195e5"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/log-reader",
+      "route": "/docs/category/log-reader",
+      "localPath": "category/log-reader/index.html",
+      "contentType": "text/html",
+      "size": 12664,
+      "sha256": "e567cb38d62eb6cc486268ad1cd84b7d1e73378f27453f32b1ad271b72cbc26f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/mail-agent",
+      "route": "/docs/category/mail-agent",
+      "localPath": "category/mail-agent/index.html",
+      "contentType": "text/html",
+      "size": 20350,
+      "sha256": "a885d9dac9a539112dd56f2fd752003d9d4f5afa35f9c85343d0edd3cc9a9a90"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/mos-agent",
+      "route": "/docs/category/mos-agent",
+      "localPath": "category/mos-agent/index.html",
+      "contentType": "text/html",
+      "size": 19586,
+      "sha256": "fa40e120f6b5b599a2fe5a9c57f654e5e7f59e1813ea0cd4cced03c081c748d9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/mos-partner",
+      "route": "/docs/category/mos-partner",
+      "localPath": "category/mos-partner/index.html",
+      "contentType": "text/html",
+      "size": 12665,
+      "sha256": "9e6689575bf7b143fcf9f5be95404b2de1c656651ebb5d5625de7174f5e1a53e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/mos-server",
+      "route": "/docs/category/mos-server",
+      "localPath": "category/mos-server/index.html",
+      "contentType": "text/html",
+      "size": 20158,
+      "sha256": "3a732081ea19182d9786c708a26304c2f2185ae61e2ff83234afb6baf44a6a99"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/multisite-agent",
+      "route": "/docs/category/multisite-agent",
+      "localPath": "category/multisite-agent/index.html",
+      "contentType": "text/html",
+      "size": 19530,
+      "sha256": "dd7fd8357fe8447257f08ffa0c499db5acce6d655f366578c245cf7e9f3b62d7"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/newmedia-agent",
+      "route": "/docs/category/newmedia-agent",
+      "localPath": "category/newmedia-agent/index.html",
+      "contentType": "text/html",
+      "size": 26452,
+      "sha256": "d9b73b753685ab4a90cbfa88aae1fc1f4bbf5af56509e32f378b6573d2ffc2ae"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/nle-plugin",
+      "route": "/docs/category/nle-plugin",
+      "localPath": "category/nle-plugin/index.html",
+      "contentType": "text/html",
+      "size": 14217,
+      "sha256": "3ce93709c43a0af5017d2cdef6a069a5e53412e99abba6e6ca2bd6470ed274c1"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/octopus-agent-guides",
+      "route": "/docs/category/octopus-agent-guides",
+      "localPath": "category/octopus-agent-guides/index.html",
+      "contentType": "text/html",
+      "size": 21422,
+      "sha256": "16541aae52c24c34aebf2608fb58e56c349a1d6b6b7588363b1018517d72c812"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/portal-guide",
+      "route": "/docs/category/portal-guide",
+      "localPath": "category/portal-guide/index.html",
+      "contentType": "text/html",
+      "size": 15243,
+      "sha256": "8927b84993ffce6a65e808d8069f034cc0689367aee851b7491640065fe928c9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/rss-agent",
+      "route": "/docs/category/rss-agent",
+      "localPath": "category/rss-agent/index.html",
+      "contentType": "text/html",
+      "size": 20095,
+      "sha256": "2e3832d8bfa3ce0150cacf82b83d63cf64696da9b917559845efcf74b1a304a9"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/sms-agent",
+      "route": "/docs/category/sms-agent",
+      "localPath": "category/sms-agent/index.html",
+      "contentType": "text/html",
+      "size": 19757,
+      "sha256": "4db1edba2d36217b23b97b06649cab8209b52295ed0587b59ee7f1ccb2213107"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/user-guide",
+      "route": "/docs/category/user-guide",
+      "localPath": "category/user-guide/index.html",
+      "contentType": "text/html",
+      "size": 38037,
+      "sha256": "bc65a349d2c62f724bdd65a6d6bd20c65bfde303c7a2c74bea5e44cbc46486cf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/user-guides",
+      "route": "/docs/category/user-guides",
+      "localPath": "category/user-guides/index.html",
+      "contentType": "text/html",
+      "size": 10996,
+      "sha256": "d5d8e77d075ebb398c62f813978a2a64d9c75a4475e8c8208a901bfb265be5bf"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/category/wires-agent",
+      "route": "/docs/category/wires-agent",
+      "localPath": "category/wires-agent/index.html",
+      "contentType": "text/html",
+      "size": 19583,
+      "sha256": "609a78d4230eafad768c093c6477b191f8a88d2a3dd4f805663ff0715c6fc996"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/img/favicon_75.png",
+      "route": "/docs/img/favicon_75.png",
+      "localPath": "img/favicon_75.png",
+      "contentType": "image/png",
+      "size": 1808,
+      "sha256": "8c5a82030830b0e0ce9b56915501dedf75da832b34ae390a66271aac9cc2a66d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/img/logo.png",
+      "route": "/docs/img/logo.png",
+      "localPath": "img/logo.png",
+      "contentType": "image/png",
+      "size": 9793,
+      "sha256": "995a580f2cc050b136f7f06f9797489d54ac14722f4a2b3fcf3b4a7fc4f3ae31"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/",
+      "route": "/docs/",
+      "localPath": "index.html",
+      "contentType": "text/html",
+      "size": 7279,
+      "sha256": "c917e557ead921020d5f17769cfbf46109faab077a5de5dca11777bef68d7324"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/AI/chat-interface",
+      "route": "/docs/other/AI/chat-interface",
+      "localPath": "other/AI/chat-interface/index.html",
+      "contentType": "text/html",
+      "size": 17678,
+      "sha256": "ec81b4756dce0f4d925c38a695dd5bbb285693e1e5175c9dc0105b4474e2b3dd"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/AI/debug-tool",
+      "route": "/docs/other/AI/debug-tool",
+      "localPath": "other/AI/debug-tool/index.html",
+      "contentType": "text/html",
+      "size": 25493,
+      "sha256": "63e1e38c6b8fd9da33359f55de855fae8cd9449168d39cebf65bf661f42d931a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/AI/keyboard-shortcuts",
+      "route": "/docs/other/AI/keyboard-shortcuts",
+      "localPath": "other/AI/keyboard-shortcuts/index.html",
+      "contentType": "text/html",
+      "size": 17784,
+      "sha256": "982a4cbf3fa43e97471a1a74bea851a13cbdca16257d6e9a8eacb09fa3327964"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/AI/overview",
+      "route": "/docs/other/AI/overview",
+      "localPath": "other/AI/overview/index.html",
+      "contentType": "text/html",
+      "size": 16008,
+      "sha256": "9dffaa747ef1335e2b7c8af5cd64f1568995a1ac9498cfe8bccb13f00962921e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/AI/settings",
+      "route": "/docs/other/AI/settings",
+      "localPath": "other/AI/settings/index.html",
+      "contentType": "text/html",
+      "size": 21593,
+      "sha256": "bdcee6dc74d4bdba8b6f96bad39c63f343a5a48d5d07595359ff17dace9b5798"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/ai-configuration",
+      "route": "/docs/other/Portal/ai-configuration",
+      "localPath": "other/Portal/ai-configuration/index.html",
+      "contentType": "text/html",
+      "size": 20659,
+      "sha256": "0cfaffee8a53f91d4d2230450857295b972dcbd4d3c67c51deca9a1d25a12f63"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/company",
+      "route": "/docs/other/Portal/company",
+      "localPath": "other/Portal/company/index.html",
+      "contentType": "text/html",
+      "size": 17758,
+      "sha256": "74b10c1ebd0055814e63626d709f0aa569c579c3328679c7dccbc976492f3190"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/home",
+      "route": "/docs/other/Portal/home",
+      "localPath": "other/Portal/home/index.html",
+      "contentType": "text/html",
+      "size": 17497,
+      "sha256": "3cbd51aacd6a9d053cfbb7d43d23406bc6a1d7533e8faad408d28c890d684e5d"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/",
+      "route": "/docs/other/Portal/",
+      "localPath": "other/Portal/index.html",
+      "contentType": "text/html",
+      "size": 14981,
+      "sha256": "9c5324ec989c5df00830d1d713bc0f817ed44949e2d768ecddaa8c7f66015949"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/integrations",
+      "route": "/docs/other/Portal/integrations",
+      "localPath": "other/Portal/integrations/index.html",
+      "contentType": "text/html",
+      "size": 16936,
+      "sha256": "486eae0cd4521761f00dbddaa722e71efbb3e00689aff478bb5068b4d57f5f6f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/other/Portal/users",
+      "route": "/docs/other/Portal/users",
+      "localPath": "other/Portal/users/index.html",
+      "contentType": "text/html",
+      "size": 18923,
+      "sha256": "f51e1a1df36a6f207b3a85bb28592d3550af5ec21c9a8fa5879084fdb4342dde"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/NLEPlugin/nle-plugin-configuration",
+      "route": "/docs/user/NLEPlugin/nle-plugin-configuration",
+      "localPath": "user/NLEPlugin/nle-plugin-configuration/index.html",
+      "contentType": "text/html",
+      "size": 15953,
+      "sha256": "b2ef43d867c9d62374812d1ba5efee567d56da4c8544dffa56d421de52930511"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/NLEPlugin/nle-plugin-installation",
+      "route": "/docs/user/NLEPlugin/nle-plugin-installation",
+      "localPath": "user/NLEPlugin/nle-plugin-installation/index.html",
+      "contentType": "text/html",
+      "size": 16362,
+      "sha256": "43ca2325782d3f887ebba2771241be22aaeb3c2cd4f60bfcbb71c07818515d6c"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/NLEPlugin/nle-plugin-introduction",
+      "route": "/docs/user/NLEPlugin/nle-plugin-introduction",
+      "localPath": "user/NLEPlugin/nle-plugin-introduction/index.html",
+      "contentType": "text/html",
+      "size": 14803,
+      "sha256": "127d5c7673710ef69f9fabe838dbd015c8288cd58d6b9c3fa18aae3ad82d3916"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/NLEPlugin/nle-plugin-troubleshooting",
+      "route": "/docs/user/NLEPlugin/nle-plugin-troubleshooting",
+      "localPath": "user/NLEPlugin/nle-plugin-troubleshooting/index.html",
+      "contentType": "text/html",
+      "size": 16619,
+      "sha256": "803b09af533411e7fa3f7ca2705a86e688edcbc36a866f721ede079f6a790dea"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/AdvancedAutomation/automation-filtering",
+      "route": "/docs/user/UserGuide/AdvancedAutomation/automation-filtering",
+      "localPath": "user/UserGuide/AdvancedAutomation/automation-filtering/index.html",
+      "contentType": "text/html",
+      "size": 20041,
+      "sha256": "237d61f59220b3af215053867384145c2155a5bfd908a98f8266e8de51e041bd"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/AdvancedAutomation/automation-rules",
+      "route": "/docs/user/UserGuide/AdvancedAutomation/automation-rules",
+      "localPath": "user/UserGuide/AdvancedAutomation/automation-rules/index.html",
+      "contentType": "text/html",
+      "size": 18700,
+      "sha256": "02e89762e3dcfd41a64f1bdaffb292f47f937054a2a5e7e996549855f06d6c6f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/AdvancedAutomation/bound-rules",
+      "route": "/docs/user/UserGuide/AdvancedAutomation/bound-rules",
+      "localPath": "user/UserGuide/AdvancedAutomation/bound-rules/index.html",
+      "contentType": "text/html",
+      "size": 18672,
+      "sha256": "54b673c2bc321e9d15a543e3a112f652011ffc66b2313cde92c03805899d8fef"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/AdvancedAutomation/subelement-rules",
+      "route": "/docs/user/UserGuide/AdvancedAutomation/subelement-rules",
+      "localPath": "user/UserGuide/AdvancedAutomation/subelement-rules/index.html",
+      "contentType": "text/html",
+      "size": 28038,
+      "sha256": "bf067a417a82029f97c0cd03d0e4e6a365d09d93bf514e66a4339bccf357dd92"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-assignments-user",
+      "route": "/docs/user/UserGuide/user-guide-assignments-user",
+      "localPath": "user/UserGuide/user-guide-assignments-user/index.html",
+      "contentType": "text/html",
+      "size": 29511,
+      "sha256": "19e68c56bbba67c4d8fe45b96d871d1903fbd257489f1c47c37ee45aa08a074e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-cg-control",
+      "route": "/docs/user/UserGuide/user-guide-cg-control",
+      "localPath": "user/UserGuide/user-guide-cg-control/index.html",
+      "contentType": "text/html",
+      "size": 22886,
+      "sha256": "60e8693c8756cb7503cf3e2f3ce4c14b8b1a7d613eba5a78316984858f1674cb"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-contacts-and-guests-management",
+      "route": "/docs/user/UserGuide/user-guide-contacts-and-guests-management",
+      "localPath": "user/UserGuide/user-guide-contacts-and-guests-management/index.html",
+      "contentType": "text/html",
+      "size": 29084,
+      "sha256": "8228287297dc211b4128aabdd5780d451fdd6cf435367c54b94ef141287d4769"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-forms",
+      "route": "/docs/user/UserGuide/user-guide-forms",
+      "localPath": "user/UserGuide/user-guide-forms/index.html",
+      "contentType": "text/html",
+      "size": 46841,
+      "sha256": "8eab7dfe374f196a4fa7e877786cd99355c2bfc0772e68984e02d6085829d210"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-introduction",
+      "route": "/docs/user/UserGuide/user-guide-introduction",
+      "localPath": "user/UserGuide/user-guide-introduction/index.html",
+      "contentType": "text/html",
+      "size": 34642,
+      "sha256": "6bd18233bdd3ad5ce05b8399ee609ef119a381013e5c024262942c651b161071"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-media-and-how-octopus-controls-devices",
+      "route": "/docs/user/UserGuide/user-guide-media-and-how-octopus-controls-devices",
+      "localPath": "user/UserGuide/user-guide-media-and-how-octopus-controls-devices/index.html",
+      "contentType": "text/html",
+      "size": 28135,
+      "sha256": "d0cbbbb015c73d840d452f7355e5fa8a5dd2bdb999ec790e9fc94b71f44fa898"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-messaging",
+      "route": "/docs/user/UserGuide/user-guide-messaging",
+      "localPath": "user/UserGuide/user-guide-messaging/index.html",
+      "contentType": "text/html",
+      "size": 37885,
+      "sha256": "0a153e5b6587731cbdee4ee01feee7d5cbf187ba2640aabcef42bfeba7436523"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-my-octopus",
+      "route": "/docs/user/UserGuide/user-guide-my-octopus",
+      "localPath": "user/UserGuide/user-guide-my-octopus/index.html",
+      "contentType": "text/html",
+      "size": 22987,
+      "sha256": "27eac1630bc65897f5a382fc256310bce17332d7001184123ceb81a7de0fcc96"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-octopus-client",
+      "route": "/docs/user/UserGuide/user-guide-octopus-client",
+      "localPath": "user/UserGuide/user-guide-octopus-client/index.html",
+      "contentType": "text/html",
+      "size": 51584,
+      "sha256": "ce6703c8fb0ce7a24e352922dfe3f39344a436d5496e1836e4896261fce92854"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-octopus-interface-basics",
+      "route": "/docs/user/UserGuide/user-guide-octopus-interface-basics",
+      "localPath": "user/UserGuide/user-guide-octopus-interface-basics/index.html",
+      "contentType": "text/html",
+      "size": 85198,
+      "sha256": "7bf30e031bf22742e64abf3f46ce7b76c1e831abed6acdfdc4c95b601d75b430"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-reports",
+      "route": "/docs/user/UserGuide/user-guide-reports",
+      "localPath": "user/UserGuide/user-guide-reports/index.html",
+      "contentType": "text/html",
+      "size": 22273,
+      "sha256": "9257c3f8cb4251e65ff93c506c75a32d6121829159b93eb5cebd1e9f5b8bfd1e"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-rundowns-and-broadcasting",
+      "route": "/docs/user/UserGuide/user-guide-rundowns-and-broadcasting",
+      "localPath": "user/UserGuide/user-guide-rundowns-and-broadcasting/index.html",
+      "contentType": "text/html",
+      "size": 105693,
+      "sha256": "a7750d8425bdb67e9f0d1f3048c4cd891c89a8501fcb4c91bed7303af6b68012"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-scripts",
+      "route": "/docs/user/UserGuide/user-guide-scripts",
+      "localPath": "user/UserGuide/user-guide-scripts/index.html",
+      "contentType": "text/html",
+      "size": 151398,
+      "sha256": "0d73300b29f0db01684dc511fa98585b1d0925e6f4bb73964cd4120e4b080905"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-search-types",
+      "route": "/docs/user/UserGuide/user-guide-search-types",
+      "localPath": "user/UserGuide/user-guide-search-types/index.html",
+      "contentType": "text/html",
+      "size": 39245,
+      "sha256": "aebd4e228e2b07ee90ac38838fb8e64b30cff1998f06bb56faddeebcd7936d59"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-social-media",
+      "route": "/docs/user/UserGuide/user-guide-social-media",
+      "localPath": "user/UserGuide/user-guide-social-media/index.html",
+      "contentType": "text/html",
+      "size": 24401,
+      "sha256": "50a2d506495cb4d60eb41aaf508c31982415721c348ceb81070aa48311a9f18b"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-stories-archive",
+      "route": "/docs/user/UserGuide/user-guide-stories-archive",
+      "localPath": "user/UserGuide/user-guide-stories-archive/index.html",
+      "contentType": "text/html",
+      "size": 21919,
+      "sha256": "ab958ce18a42f38c3f7cd1dda07d7fe398f6dcb8f779bc14ea5b2f8e696e8456"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-stories-trash",
+      "route": "/docs/user/UserGuide/user-guide-stories-trash",
+      "localPath": "user/UserGuide/user-guide-stories-trash/index.html",
+      "contentType": "text/html",
+      "size": 21830,
+      "sha256": "bc70d5e23ce1f09d37db089d041a7a975cc3aef72fbdeb28f4720b2cf418f000"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-story-folders",
+      "route": "/docs/user/UserGuide/user-guide-story-folders",
+      "localPath": "user/UserGuide/user-guide-story-folders/index.html",
+      "contentType": "text/html",
+      "size": 32672,
+      "sha256": "2c186c4a1cb0a5ca7b19f0e682c6d6028af8487d7c32f66219d7a68fcac09b5f"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-tags-and-tag-folders",
+      "route": "/docs/user/UserGuide/user-guide-tags-and-tag-folders",
+      "localPath": "user/UserGuide/user-guide-tags-and-tag-folders/index.html",
+      "contentType": "text/html",
+      "size": 21297,
+      "sha256": "cfaf9c7d8ac441ccdd67bf5d331e8906213981b1a1c1ac5b8fcb5db8bb4f1b59"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-uploading-files",
+      "route": "/docs/user/UserGuide/user-guide-uploading-files",
+      "localPath": "user/UserGuide/user-guide-uploading-files/index.html",
+      "contentType": "text/html",
+      "size": 18788,
+      "sha256": "5af2a254986c42b9d4b44c19077fb0c21873c043e81ba5f418c54a1434c31c4a"
+    },
+    {
+      "sourceUrl": "http://192.168.10.13/docs/user/UserGuide/user-guide-wire-rss-email",
+      "route": "/docs/user/UserGuide/user-guide-wire-rss-email",
+      "localPath": "user/UserGuide/user-guide-wire-rss-email/index.html",
+      "contentType": "text/html",
+      "size": 68529,
+      "sha256": "e133d5b8e0cecd1308066027efc504b3fbc0931e0918051420afe8b6735f1a36"
+    }
+  ],
+  "failures": []
+}

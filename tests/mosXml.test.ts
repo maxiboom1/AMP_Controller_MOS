@@ -139,4 +139,17 @@ describe("MOS XML helpers", () => {
       }
     });
   });
+
+  it("builds an explicit empty itemChannel when the controller assignment is cleared", () => {
+    const xml = buildRoElementStat(
+      defaultSettings.mos,
+      { roID: "r", storyID: "s", itemID: "i", objID: "o", status: "READY", itemChannel: null },
+      100
+    );
+
+    expect(xml).toMatch(/<itemChannel(?:\s*\/|><\/itemChannel)>/);
+    expect(parseMosXml(xml)).toMatchObject({
+      mos: { roElementStat: { itemChannel: "", status: "READY" } }
+    });
+  });
 });

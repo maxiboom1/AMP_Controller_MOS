@@ -26,8 +26,8 @@ async function createWindow(): Promise<void> {
   const amp = new AmpClient(logger);
   const tally = new TallyListener();
   const mos = new MosService(storage.getSettings(), logger, {
-    load: () => storage.getMosObjectCatalog(),
-    save: (catalog) => storage.saveMosObjectCatalog(catalog)
+    load: () => storage.getMosMediaState(),
+    save: (state) => storage.saveMosMediaState(state)
   });
   controller = new AppController(storage, amp, logger, tally, mos);
   controller.installIpc();

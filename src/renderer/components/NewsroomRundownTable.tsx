@@ -1,4 +1,4 @@
-import { RotateCw } from "lucide-react";
+import { AlertTriangle, RotateCw } from "lucide-react";
 import type { ReactElement } from "react";
 import type { AppSnapshot } from "../../shared/types.js";
 import { classNames } from "../utils.js";
@@ -46,6 +46,9 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                   <td>{item.item || "-"}</td>
                   <td className="clip-cell" title={item.storySlug}>
                     {item.storySlug || "-"}
+                    {item.validationWarning ? (
+                      <AlertTriangle className="newsroom-validation-warning" size={14} aria-label={item.validationWarning} />
+                    ) : null}
                   </td>
                   <td className={classNames("clip-cell", item.online ? "online" : "offline")} title={item.storySlug || item.clipName}>
                     {item.clipName || "-"}
@@ -64,38 +67,9 @@ export function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): R
                     )}
                   </td>
                   <td>
-                    {item.channelSynced ? (
-                      <span className="channel-chip" title={item.assignedChannel ? `Channel ${item.assignedChannel}` : "No channel"}>
-                        {item.assignedChannel ?? "-"}
-                      </span>
-                    ) : (
-                      <button
-                        className={classNames("channel-chip channel-sync-button unsynced", item.channelSyncState)}
-                        disabled={!item.operatorChannel || item.state !== "idle" || item.channelSyncState === "syncing"}
-                        title={
-                          item.state !== "idle"
-                            ? "Channel sync blocked while clip is cued/playing"
-                            : item.channelSyncState === "syncing"
-                              ? "Syncing channel to Octopus"
-                              : item.pendingNewsroomChannel
-                                ? `Using ${item.assignedChannel ?? "-"}, Octopus pending ${item.pendingNewsroomChannel}`
-                                : item.operatorChannel
-                                  ? `Click to restore Octopus channel ${item.newsroomChannel ?? "-"}`
-                                  : `Octopus channel ${item.newsroomChannel ?? "-"}`
-                        }
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void window.tria.syncNewsroomStoryChannel({
-                            runtimeID: item.runtimeID,
-                            storyID: item.storyID,
-                            itemID: item.itemID,
-                            objID: item.objID
-                          });
-                        }}
-                      >
-                        {item.assignedChannel ?? "-"}
-                      </button>
-                    )}
+                    <span className="channel-chip" title={item.assignedChannel ? `Channel ${item.assignedChannel}` : "No channel"}>
+                      {item.assignedChannel ?? "-"}
+                    </span>
                   </td>
                 </tr>
               ))

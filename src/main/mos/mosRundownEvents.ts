@@ -1,5 +1,5 @@
 import type { MosRundownStory, MosRundownSummary } from "../../shared/types.js";
-import { asRecord, mosRoot, normalizeRundownStory, parseRundownStorySend, stringify } from "./mosRundownParser.js";
+import { asRecord, hasRundownItemPayload, mosRoot, normalizeRundownStory, parseRundownStorySend, stringify } from "./mosRundownParser.js";
 
 export interface MosRundownEventState {
   availableRundowns: MosRundownSummary[];
@@ -144,7 +144,7 @@ function applyStorySend(state: MosRundownEventState, payload: unknown): MosRundo
     return unchanged(state);
   }
 
-  return replaceOrAppendStory(state, parsed.story!, "Story sent");
+  return mergeStorySend(state, parsed.story!);
 }
 
 function applyStoryReplace(state: MosRundownEventState, payload: unknown): MosRundownEventResult {
@@ -257,6 +257,29 @@ function insertStory(state: MosRundownEventState, story: MosRundownStory | null,
 
 function replaceOrAppendStory(state: MosRundownEventState, story: MosRundownStory, action: string): MosRundownEventResult {
   return replaceStoryById(state, story.storyID, story, action);
+}
+
+function mergeStorySend(state: MosRundownEventState, story: MosRundownStory): MosRundownEventResult {
+  const existing = state.rundownStories.find((entry) => entry.storyID === story.storyID);
+  if (!existing) {
+    return replaceOrAppendStory(state, story, "Story sent");
+  }
+
+  const incomingRaw = asRecord(story.raw) ?? {};
+  const existingRaw = asRecord(existing.raw) ?? {};
+  const hasItems = hasRundownItemPayload(incomingRaw);
+  const hasStorySlug = Object.prototype.hasOwnProperty.call(incomingRaw, "storySlug");
+  const hasStoryNum = Object.prototype.hasOwnProperty.call(incomingRaw, "storyNum");
+  const merged: MosRundownStory = {
+    ...story,
+    storySlug: hasStorySlug ? story.storySlug : existing.storySlug,
+    storyNum: hasStoryNum ? story.storyNum : existing.storyNum,
+    skipped: hasStorySlug ? story.skipped : existing.skipped,
+    items: hasItems ? story.items : existing.items,
+    raw: { ...existingRaw, ...incomingRaw }
+  };
+
+  return replaceStoryById(state, story.storyID, merged, "Story sent");
 }
 
 function replaceStoryById(state: MosRundownEventState, storyID: string, story: MosRundownStory, action: string): MosRundownEventResult {

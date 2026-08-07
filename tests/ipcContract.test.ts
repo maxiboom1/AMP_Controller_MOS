@@ -18,7 +18,6 @@ const expectedChannels = [
   "app:playNewsroomStory",
   "app:setNewsroomStoryLoop",
   "app:assignNewsroomStoryChannel",
-  "app:syncNewsroomStoryChannel",
   "app:refreshInventory",
   "app:setInventoryFolder",
   "app:saveState",
@@ -45,5 +44,24 @@ describe("IPC contract", () => {
     for (const channel of expectedChannels) {
       expect(source).toContain(channel);
     }
+  });
+
+  it("does not expose legacy sync or outbound on-air/story status paths", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const preload = readFileSync(join(here, "../src/preload/preload.ts"), "utf8");
+    const ipc = readFileSync(join(here, "../src/main/ipcHandlers.ts"), "utf8");
+    const mosXml = readFileSync(join(here, "../src/main/mos/mosXml.ts"), "utf8");
+    const renderer = readFileSync(join(here, "../src/renderer/components/NewsroomRundownTable.tsx"), "utf8");
+    const styles = readFileSync(join(here, "../src/renderer/styles.css"), "utf8");
+    const source = `${preload}\n${ipc}\n${mosXml}\n${renderer}\n${styles}`;
+
+    expect(source).not.toContain("syncNewsroomStoryChannel");
+    expect(source).not.toContain("buildRoStoryReplace");
+    expect(source).not.toContain("buildRoReadyToAir");
+    expect(source).not.toContain("buildRoItemStat");
+    expect(source).not.toContain('"@_element": "STORY"');
+    expect(source).not.toContain("unsynced");
+    expect(source).not.toContain("channel-sync");
+    expect(source).not.toContain("newsroomChannel");
   });
 });

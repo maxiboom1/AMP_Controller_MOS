@@ -1,12 +1,11 @@
 import Store from "electron-store";
-import type { AppSettings, MosObjectCatalog, NewsroomOperatorState, PersistedState } from "../shared/types.js";
+import type { AppSettings, MosItemState, MosMediaState, MosObjectCatalog, PersistedState } from "../shared/types.js";
 import { isChannelId } from "../shared/channels.js";
 
 export const defaultSettings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
-  showEmptyStories: false,
   showSkippedStories: false,
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
@@ -23,7 +22,8 @@ export const defaultSettings: AppSettings = {
   },
   onAirGuardEnabled: true,
   loggingLevel: "normal",
-  newsroomMappingMode: "legacy-fields",
+  ampLoggingLevel: "normal",
+  mosLoggingLevel: "normal",
   mos: {
     enabled: true,
     mosID: "ABSMOS",
@@ -55,23 +55,42 @@ export const defaultState: PersistedState = {
 interface StoreShape {
   settings: AppSettings;
   state: PersistedState;
-  newsroomOperatorState: NewsroomOperatorState;
-  mosObjectCatalog: MosObjectCatalog;
+  mosItemState: MosItemState;
+  newsroomOperatorState?: unknown;
+  mosMediaState: MosMediaState;
+  mosObjectCatalog?: MosObjectCatalog;
 }
 
+export const defaultMosMediaState: MosMediaState = {
+  schemaVersion: 2,
+  objects: {},
+  receipts: {}
+};
+
 export class AppStorage {
-  private store = new Store<StoreShape>({
-    name: "tria-controller",
-    defaults: {
-      settings: defaultSettings,
-      state: defaultState,
-      newsroomOperatorState: {},
-      mosObjectCatalog: {}
-    }
-  });
+  private store: Store<StoreShape>;
+
+  constructor() {
+    this.store = new Store<StoreShape>({
+      name: "tria-controller",
+      defaults: {
+        settings: defaultSettings,
+        state: defaultState,
+        mosItemState: {},
+        mosMediaState: defaultMosMediaState
+      }
+    });
+    this.migrateMosMediaState();
+    this.migrateMosItemState();
+    this.store.set("settings", this.getSettings());
+  }
 
   getSettings(): AppSettings {
-    const storedSettings = this.store.get("settings");
+    const rawSettings = this.store.get("settings") as AppSettings & {
+      newsroomMappingMode?: unknown;
+      showEmptyStories?: unknown;
+    };
+    const { newsroomMappingMode: _legacyMode, showEmptyStories: _legacyEmpty, ...storedSettings } = rawSettings;
     const storedTallyIds = storedSettings.tallyChannelIds;
     const tallyChannelIds =
       storedTallyIds?.A === 1 && storedTallyIds.B === 2 && storedTallyIds.C === 3 && storedTallyIds.D === 4
@@ -106,7 +125,6 @@ export class AppStorage {
       ...defaultSettings,
       ...settings,
       port: Number(settings.port) || defaultSettings.port,
-      showEmptyStories: settings.showEmptyStories === true,
       showSkippedStories: settings.showSkippedStories === true,
       idChangePollMs: Math.max(1000, Number(settings.idChangePollMs) || defaultSettings.idChangePollMs),
       inventoryFullRefreshMs: Math.max(5000, Number(settings.inventoryFullRefreshMs) || defaultSettings.inventoryFullRefreshMs),
@@ -116,8 +134,9 @@ export class AppStorage {
       tallyEnabled: settings.tallyEnabled !== false,
       tallyPort: tallyPort > 0 ? tallyPort : defaultSettings.tallyPort,
       onAirGuardEnabled: settings.onAirGuardEnabled !== false,
-      loggingLevel: settings.loggingLevel === "debug" ? "debug" : "normal",
-      newsroomMappingMode: settings.newsroomMappingMode === "mos-objects" ? "mos-objects" : "legacy-fields",
+      loggingLevel: settings.loggingLevel === "off" || settings.loggingLevel === "debug" ? settings.loggingLevel : "normal",
+      ampLoggingLevel: protocolLoggingLevel(settings.ampLoggingLevel, settings.loggingLevel),
+      mosLoggingLevel: protocolLoggingLevel(settings.mosLoggingLevel, settings.loggingLevel),
       shortcuts: {
         ...defaultSettings.shortcuts,
         ...settings.shortcuts
@@ -158,25 +177,97 @@ export class AppStorage {
     return state;
   }
 
-  getNewsroomOperatorState(): NewsroomOperatorState {
-    return sanitizeNewsroomOperatorState(this.store.get("newsroomOperatorState"));
+  getMosItemState(): MosItemState {
+    return sanitizeMosItemState(this.store.get("mosItemState"));
   }
 
-  saveNewsroomOperatorState(state: NewsroomOperatorState): NewsroomOperatorState {
-    const next = sanitizeNewsroomOperatorState(state);
-    this.store.set("newsroomOperatorState", next);
+  saveMosItemState(state: MosItemState): MosItemState {
+    const next = sanitizeMosItemState(state);
+    this.store.set("mosItemState", next);
     return next;
   }
 
-  getMosObjectCatalog(): MosObjectCatalog {
-    return sanitizeMosObjectCatalog(this.store.get("mosObjectCatalog"));
+  getMosMediaState(): MosMediaState {
+    return sanitizeMosMediaState(this.store.get("mosMediaState"));
   }
 
-  saveMosObjectCatalog(catalog: MosObjectCatalog): MosObjectCatalog {
-    const next = sanitizeMosObjectCatalog(catalog);
-    this.store.set("mosObjectCatalog", next);
+  saveMosMediaState(state: MosMediaState): MosMediaState {
+    const next = sanitizeMosMediaState(state);
+    this.store.set("mosMediaState", next);
     return next;
   }
+
+  private migrateMosMediaState(): void {
+    const current = sanitizeMosMediaState(this.store.get("mosMediaState"));
+    const legacy = sanitizeMosObjectCatalog(this.store.get("mosObjectCatalog"));
+    const next: MosMediaState = {
+      schemaVersion: 2,
+      objects: Object.keys(current.objects).length > 0 ? current.objects : legacy,
+      receipts: current.receipts
+    };
+    this.store.set("mosMediaState", next);
+    if (this.store.has("mosObjectCatalog")) {
+      this.store.delete("mosObjectCatalog");
+    }
+  }
+
+  private migrateMosItemState(): void {
+    const current = sanitizeMosItemState(this.store.get("mosItemState"));
+    const migrated = migrateLegacyObjectItemState(this.store.get("newsroomOperatorState"));
+    const merged: MosItemState = { ...migrated };
+    for (const [roID, items] of Object.entries(current)) {
+      merged[roID] = { ...(merged[roID] ?? {}), ...items };
+    }
+    this.store.set("mosItemState", migrateMosItemRuntimeIDs(merged));
+    if (this.store.has("newsroomOperatorState")) {
+      this.store.delete("newsroomOperatorState");
+    }
+  }
+}
+
+function protocolLoggingLevel(value: unknown, legacyValue: unknown): AppSettings["ampLoggingLevel"] {
+  if (value === "off" || value === "normal" || value === "debug") {
+    return value;
+  }
+  return legacyValue === "debug" ? "debug" : "normal";
+}
+
+export function sanitizeMosMediaState(value: unknown): MosMediaState {
+  const record = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  const rawReceipts =
+    record.receipts && typeof record.receipts === "object" && !Array.isArray(record.receipts)
+      ? (record.receipts as Record<string, unknown>)
+      : {};
+  const receipts: MosMediaState["receipts"] = {};
+  for (const [key, rawReceipt] of Object.entries(rawReceipts)) {
+    if (!rawReceipt || typeof rawReceipt !== "object" || Array.isArray(rawReceipt)) {
+      continue;
+    }
+    const receipt = rawReceipt as Partial<MosMediaState["receipts"][string]>;
+    const requestKey = String(receipt.requestKey ?? key).trim();
+    const payloadHash = String(receipt.payloadHash ?? "").trim();
+    const action = receipt.action === "UPDATE" || receipt.action === "DELETE" ? receipt.action : "CREATE";
+    const createdAt = String(receipt.createdAt ?? "").trim();
+    const expiresAt = String(receipt.expiresAt ?? "").trim();
+    if (!requestKey || !payloadHash || !createdAt || !expiresAt) {
+      continue;
+    }
+    receipts[requestKey] = {
+      requestKey,
+      payloadHash,
+      action,
+      accepted: receipt.accepted === true,
+      description: String(receipt.description ?? ""),
+      objID: String(receipt.objID ?? ""),
+      createdAt,
+      expiresAt
+    };
+  }
+  return {
+    schemaVersion: 2,
+    objects: sanitizeMosObjectCatalog(record.objects),
+    receipts
+  };
 }
 
 export function sanitizeMosObjectCatalog(value: unknown): MosObjectCatalog {
@@ -215,36 +306,85 @@ export function sanitizeMosObjectCatalog(value: unknown): MosObjectCatalog {
   return catalog;
 }
 
-export function sanitizeNewsroomOperatorState(value: unknown): NewsroomOperatorState {
+export function sanitizeMosItemState(value: unknown): MosItemState {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return {};
   }
 
-  const next: NewsroomOperatorState = {};
+  const next: MosItemState = {};
   for (const [rawRoID, rawStories] of Object.entries(value)) {
     const roID = rawRoID.trim();
     if (!roID || !rawStories || typeof rawStories !== "object" || Array.isArray(rawStories)) {
       continue;
     }
 
-    const stories: NewsroomOperatorState[string] = {};
-    for (const [rawStoryID, rawPreference] of Object.entries(rawStories)) {
-      const storyID = rawStoryID.trim();
-      if (!storyID || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
+    const items: MosItemState[string] = {};
+    for (const [rawRuntimeID, rawPreference] of Object.entries(rawStories)) {
+      const runtimeID = rawRuntimeID.trim();
+      if (!runtimeID.startsWith("mos-object:") || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
         continue;
       }
 
-      const preference = rawPreference as { loop?: unknown; operatorChannel?: unknown };
+      const preference = rawPreference as { loop?: unknown; assignedChannel?: unknown };
       const loop = preference.loop === true;
-      const operatorChannel = isChannelId(preference.operatorChannel) ? preference.operatorChannel : null;
-      if (loop || operatorChannel) {
-        stories[storyID] = { loop, operatorChannel };
+      const assignedChannel = isChannelId(preference.assignedChannel) ? preference.assignedChannel : null;
+      if (loop || assignedChannel) {
+        items[runtimeID] = { loop, assignedChannel };
       }
     }
 
-    if (Object.keys(stories).length > 0) {
-      next[roID] = stories;
+    if (Object.keys(items).length > 0) {
+      next[roID] = items;
     }
   }
   return next;
+}
+
+export function migrateLegacyObjectItemState(value: unknown): MosItemState {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  const migrated: MosItemState = {};
+  for (const [rawRoID, rawItems] of Object.entries(value)) {
+    const roID = rawRoID.trim();
+    if (!roID || !rawItems || typeof rawItems !== "object" || Array.isArray(rawItems)) {
+      continue;
+    }
+    for (const [rawRuntimeID, rawPreference] of Object.entries(rawItems)) {
+      const runtimeID = rawRuntimeID.trim();
+      if (!runtimeID.startsWith("mos-object:") || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
+        continue;
+      }
+      const preference = rawPreference as { loop?: unknown; operatorChannel?: unknown };
+      const loop = preference.loop === true;
+      const assignedChannel = isChannelId(preference.operatorChannel) ? preference.operatorChannel : null;
+      if (loop || assignedChannel) {
+        migrated[roID] ??= {};
+        migrated[roID][runtimeID] = { loop, assignedChannel };
+      }
+    }
+  }
+  return migrated;
+}
+
+export function migrateMosItemRuntimeIDs(value: MosItemState): MosItemState {
+  const migrated: MosItemState = {};
+  for (const [roID, items] of Object.entries(value)) {
+    for (const [runtimeID, preference] of Object.entries(items)) {
+      let nextRuntimeID = runtimeID;
+      if (runtimeID.startsWith("mos-object:")) {
+        try {
+          const identity = JSON.parse(runtimeID.slice("mos-object:".length)) as unknown;
+          if (Array.isArray(identity) && identity.length === 3) {
+            nextRuntimeID = `mos-object:${JSON.stringify([roID, ...identity])}`;
+          }
+        } catch {
+          continue;
+        }
+      }
+      migrated[roID] ??= {};
+      migrated[roID][nextRuntimeID] = preference;
+    }
+  }
+  return migrated;
 }

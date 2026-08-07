@@ -16,6 +16,7 @@ export default [
       "coverage/**",
       "Reference/**",
       "Documents/**",
+      "docs/octopus-portal/**",
       "updated_version/**",
       ".tools/**"
     ]

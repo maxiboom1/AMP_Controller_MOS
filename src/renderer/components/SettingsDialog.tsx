@@ -119,21 +119,6 @@ export function SettingsDialog({
               <div className="settings-pane">
                 <div className="settings-grid">
                   <label>
-                    Newsroom mapping
-                    <select
-                      value={settings.newsroomMappingMode}
-                      onChange={(event) =>
-                        onChange({
-                          ...settings,
-                          newsroomMappingMode: event.target.value === "mos-objects" ? "mos-objects" : "legacy-fields"
-                        })
-                      }
-                    >
-                      <option value="legacy-fields">Legacy story custom fields</option>
-                      <option value="mos-objects">ABSMOS MOS objects</option>
-                    </select>
-                  </label>
-                  <label>
                     Tria IP
                     <input value={settings.triaIp} onChange={(event) => onChange({ ...settings, triaIp: event.target.value })} />
                   </label>
@@ -269,14 +254,6 @@ export function SettingsDialog({
                   <label className="settings-check">
                     <input
                       type="checkbox"
-                      checked={settings.showEmptyStories}
-                      onChange={(event) => onChange({ ...settings, showEmptyStories: event.target.checked })}
-                    />
-                    Show empty stories
-                  </label>
-                  <label className="settings-check">
-                    <input
-                      type="checkbox"
                       checked={settings.showSkippedStories}
                       onChange={(event) => onChange({ ...settings, showSkippedStories: event.target.checked })}
                     />
@@ -408,23 +385,50 @@ export function SettingsDialog({
               <div className="settings-pane">
                 <div className="settings-grid">
                   <div className="settings-wide">
-                    <div className="settings-subhead">Logging level</div>
+                    <div className="settings-subhead">Application logging</div>
                     <div className="segmented-control">
-                      <button
-                        className={classNames(settings.loggingLevel === "normal" && "selected")}
-                        onClick={() => onChange({ ...settings, loggingLevel: "normal" })}
-                      >
-                        Normal
-                      </button>
-                      <button
-                        className={classNames(settings.loggingLevel === "debug" && "selected")}
-                        onClick={() => onChange({ ...settings, loggingLevel: "debug" })}
-                      >
-                        Debug
-                      </button>
+                      {(["off", "normal", "debug"] as const).map((level) => (
+                        <button
+                          key={level}
+                          className={classNames(settings.loggingLevel === level && "selected")}
+                          onClick={() => onChange({ ...settings, loggingLevel: level })}
+                        >
+                          {level[0].toUpperCase() + level.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="helper-text">General controller, renderer, and tally messages.</p>
+                  </div>
+                  <div className="settings-wide">
+                    <div className="settings-subhead">AMP logging</div>
+                    <div className="segmented-control">
+                      {(["off", "normal", "debug"] as const).map((level) => (
+                        <button
+                          key={level}
+                          className={classNames(settings.ampLoggingLevel === level && "selected")}
+                          onClick={() => onChange({ ...settings, ampLoggingLevel: level })}
+                        >
+                          {level[0].toUpperCase() + level.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="helper-text">Off removes AMP socket, command, response, and parsed-message traffic from the log.</p>
+                  </div>
+                  <div className="settings-wide">
+                    <div className="settings-subhead">MOS logging</div>
+                    <div className="segmented-control">
+                      {(["off", "normal", "debug"] as const).map((level) => (
+                        <button
+                          key={level}
+                          className={classNames(settings.mosLoggingLevel === level && "selected")}
+                          onClick={() => onChange({ ...settings, mosLoggingLevel: level })}
+                        >
+                          {level[0].toUpperCase() + level.slice(1)}
+                        </button>
+                      ))}
                     </div>
                     <p className="helper-text">
-                      Turn Debug off during normal operation. It records high-volume protocol traffic and can create large local log files.
+                      Use Application Off, AMP Off, and MOS Debug to capture only complete MOS XML, ACK/NACK, object, and rundown traffic.
                     </p>
                   </div>
                 </div>

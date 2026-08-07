@@ -2,13 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { MosService } from "../src/main/mos/mosService.js";
 import { MosAckQueue } from "../src/main/mos/mosAckQueue.js";
 import { parseMosXml } from "../src/main/mos/mosXml.js";
-import type { AppSettings } from "../src/shared/types.js";
+import type { AppSettings, MosMediaState } from "../src/shared/types.js";
 
 const settings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
-  showEmptyStories: false,
   showSkippedStories: false,
   idChangePollMs: 6000,
   inventoryFullRefreshMs: 30000,
@@ -25,7 +24,8 @@ const settings: AppSettings = {
   },
   onAirGuardEnabled: true,
   loggingLevel: "normal",
-  newsroomMappingMode: "legacy-fields",
+  ampLoggingLevel: "normal",
+  mosLoggingLevel: "normal",
   shortcuts: {
     play: "Space",
     cue: "Enter",
@@ -150,7 +150,12 @@ describe("MosService offline rundown cache", () => {
     );
 
     expect(service.snapshot().selectedRundownId).toBe("A");
+    expect(service.activeRundowns()).toMatchObject([
+      { roID: "A", stories: [{ storyID: "a" }] },
+      { roID: "B", stories: [{ storyID: "b", storySlug: "After" }] }
+    ]);
     internals.applyRundownPayload("roDelete", parseMosXml("<mos><roDelete><roID>B</roID></roDelete></mos>"));
+    expect(service.activeRundowns().map((rundown) => rundown.roID)).toEqual(["A"]);
     expect(service.loadRundown("B")).toBe(true);
     expect(service.snapshot().rundownStories).toMatchObject([{ storyID: "b", storySlug: "After", storyNum: "5" }]);
   });
@@ -216,9 +221,7 @@ describe("MosService object protocol", () => {
     internals.applyMediaPayload(
       "mosReqObjAction",
       "12",
-      parseMosXml(
-        `<mos><mosReqObjAction><objAction>UPDATE</objAction><objID>${created.objID}</objID><objSlug>CLIP_B</objSlug></mosReqObjAction></mos>`
-      ),
+      parseMosXml(`<mos><mosReqObjAction operation="UPDATE" objID="${created.objID}"><objSlug>CLIP_B</objSlug></mosReqObjAction></mos>`),
       source
     );
     expect(service.snapshot().objects[0]).toMatchObject({ objID: created.objID, objSlug: "CLIP_B", status: "UPDATED" });
@@ -232,11 +235,57 @@ describe("MosService object protocol", () => {
     internals.applyMediaPayload(
       "mosReqObjAction",
       "14",
-      parseMosXml(`<mos><mosReqObjAction><action>DELETE</action><objID>${created.objID}</objID></mosReqObjAction></mos>`),
+      parseMosXml(`<mos><mosReqObjAction operation="DELETE" objID="${created.objID}"/></mos>`),
       source
     );
     expect(service.snapshot().objects[0]).toMatchObject({ objID: created.objID, deleted: true, status: "DELETED" });
     expect(queued.some((xml) => xml.includes("<mosObj>") && xml.includes("<status>DELETED</status>"))).toBe(true);
+    internals.mediaQueue.acknowledge(internals.mediaQueue.snapshot().inFlight ?? "");
+    internals.applyMediaPayload("mosReqAll", "15", parseMosXml("<mos><mosReqAll/></mos>"), source);
+    expect(queued.at(-1)).toContain("<mosListAll>");
+    expect(queued.at(-1)).not.toContain("CLIP_B");
+  });
+
+  it("logs a rejected object operation without turning it into a connection error", () => {
+    const logger = { write: vi.fn(async () => undefined) };
+    const sent: string[] = [];
+    const service = new MosService(settings, logger);
+    const internals = service as unknown as {
+      applyMediaPayload: (
+        messageType: string,
+        messageID: string,
+        parsed: unknown,
+        source: { name: "mediaListener"; role: "listener"; send: (xml: string) => boolean }
+      ) => void;
+    };
+    internals.applyMediaPayload(
+      "mosReqObjAction",
+      "30306",
+      parseMosXml('<mos><mosReqObjAction operation="RENAME" objID="ABSMOS-missing"><objSlug>CLIP</objSlug></mosReqObjAction></mos>'),
+      {
+        name: "mediaListener",
+        role: "listener",
+        send: (xml) => {
+          sent.push(xml);
+          return true;
+        }
+      }
+    );
+
+    expect(sent[0]).toContain("<status>NACK</status>");
+    expect(service.snapshot().lastError).toBe("");
+    expect(logger.write).toHaveBeenCalledWith(
+      "WARN",
+      "MOS mosAck NACK",
+      expect.objectContaining({ messageID: "30306", accepted: false, objID: "ABSMOS-missing" }),
+      "mos"
+    );
+    expect(logger.write).toHaveBeenCalledWith(
+      "WARN",
+      "MOS object request rejected",
+      expect.objectContaining({ action: "RENAME", description: expect.stringContaining("Unsupported") }),
+      "mos"
+    );
   });
 
   it("publishes READY only when inventory duration is known and converts frames to objTB", () => {
@@ -275,6 +324,247 @@ describe("MosService object protocol", () => {
     expect(service.snapshot().objects[0]).toMatchObject({ objAir: "READY", objDur: 500 });
   });
 
+  it("creates READY immediately from a complete cached inventory and requests missing duration with priority", () => {
+    const queued: string[] = [];
+    const requested: string[] = [];
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const internals = service as unknown as {
+      mediaQueue: MosAckQueue;
+      applyMediaPayload: (
+        messageType: string,
+        messageID: string,
+        parsed: unknown,
+        source: { name: "mediaListener"; role: "listener"; send: () => boolean }
+      ) => void;
+    };
+    internals.mediaQueue = new MosAckQueue((xml) => {
+      queued.push(xml);
+      return true;
+    });
+    internals.mediaQueue.setWritable(true);
+    service.onDurationNeeded((commandId) => requested.push(commandId));
+    service.updateInventorySnapshot({
+      loading: false,
+      complete: true,
+      frameRate: 25,
+      clips: [
+        {
+          id: "ready",
+          name: "READY_CLIP",
+          folder: "IMPORTS",
+          fullPath: "IMPORTS/READY_CLIP",
+          commandId: "READY_CLIP",
+          online: true,
+          duration: "00:00:08:00"
+        },
+        {
+          id: "pending",
+          name: "PENDING_CLIP",
+          folder: "IMPORTS",
+          fullPath: "IMPORTS/PENDING_CLIP",
+          commandId: "PENDING_CLIP",
+          online: true
+        }
+      ]
+    });
+    const source = { name: "mediaListener" as const, role: "listener" as const, send: () => true };
+
+    internals.applyMediaPayload(
+      "mosObjCreate",
+      "ready-create",
+      parseMosXml("<mos><mosObjCreate><objSlug>READY_CLIP</objSlug></mosObjCreate></mos>"),
+      source
+    );
+    expect(service.snapshot().objects[0]).toMatchObject({ objAir: "READY", objDur: 400, status: "NEW" });
+    expect(queued[0]).toContain("<objAir>READY</objAir>");
+    expect(queued[0]).toContain("<objDur>400</objDur>");
+
+    internals.applyMediaPayload(
+      "mosObjCreate",
+      "pending-create",
+      parseMosXml("<mos><mosObjCreate><objSlug>PENDING_CLIP</objSlug></mosObjCreate></mos>"),
+      source
+    );
+    expect(service.snapshot().objects.find((entry) => entry.objSlug === "PENDING_CLIP")).toMatchObject({
+      objAir: "NOTREADY",
+      objDur: 0
+    });
+    expect(requested).toEqual(["PENDING_CLIP"]);
+
+    service.updateInventorySnapshot({
+      loading: false,
+      complete: true,
+      frameRate: 25,
+      clips: [
+        {
+          id: "pending",
+          name: "PENDING_CLIP",
+          folder: "IMPORTS",
+          fullPath: "IMPORTS/PENDING_CLIP",
+          commandId: "PENDING_CLIP",
+          online: true,
+          duration: "00:00:04:00"
+        }
+      ]
+    });
+    expect(service.snapshot().objects.find((entry) => entry.objSlug === "PENDING_CLIP")).toMatchObject({
+      objAir: "READY",
+      objDur: 200,
+      status: "UPDATED"
+    });
+  });
+
+  it("preserves cached readiness during loading, reevaluates renamed clips, and only trusts complete inventory", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const internals = service as unknown as {
+      applyMediaPayload: (
+        messageType: string,
+        messageID: string,
+        parsed: unknown,
+        source: { name: "mediaListener"; role: "listener"; send: () => boolean }
+      ) => void;
+    };
+    const source = { name: "mediaListener" as const, role: "listener" as const, send: () => true };
+    service.updateInventorySnapshot({
+      loading: false,
+      complete: true,
+      frameRate: 25,
+      clips: [
+        {
+          id: "a",
+          name: "CLIP_A",
+          folder: "",
+          fullPath: "CLIP_A",
+          commandId: "CLIP_A",
+          online: true,
+          duration: "00:00:05:00"
+        }
+      ]
+    });
+    internals.applyMediaPayload(
+      "mosObjCreate",
+      "create",
+      parseMosXml("<mos><mosObjCreate><objSlug>CLIP_A</objSlug></mosObjCreate></mos>"),
+      source
+    );
+    const created = service.snapshot().objects[0];
+    expect(created.objAir).toBe("READY");
+
+    service.updateInventorySnapshot({ loading: true, complete: false, frameRate: 25, clips: [] });
+    expect(service.getObject(created.objID)).toMatchObject({ objAir: "READY", objDur: 250 });
+
+    service.updateInventorySnapshot({
+      loading: false,
+      complete: true,
+      frameRate: 25,
+      clips: [
+        {
+          id: "b",
+          name: "CLIP_B",
+          folder: "",
+          fullPath: "CLIP_B",
+          commandId: "CLIP_B",
+          online: true,
+          duration: "00:00:06:00"
+        }
+      ]
+    });
+    expect(service.getObject(created.objID)).toMatchObject({ objAir: "NOTREADY", objDur: 0 });
+    internals.applyMediaPayload(
+      "mosReqObjAction",
+      "rename",
+      parseMosXml(`<mos><mosReqObjAction operation="UPDATE" objID="${created.objID}"><objSlug>CLIP_B</objSlug></mosReqObjAction></mos>`),
+      source
+    );
+    expect(service.getObject(created.objID)).toMatchObject({ objID: created.objID, objSlug: "CLIP_B", objAir: "READY", objDur: 300 });
+  });
+
+  it("replays crash-safe create requests and compacts acknowledged deletion tombstones while retaining receipts", () => {
+    let persisted: MosMediaState = { schemaVersion: 2, objects: {}, receipts: {} };
+    const persistence = {
+      load: () => persisted,
+      save: (state: MosMediaState) => (persisted = state)
+    };
+    const sourceAcks: string[] = [];
+    const source = {
+      name: "mediaListener" as const,
+      role: "listener" as const,
+      send: (xml: string) => {
+        sourceAcks.push(xml);
+        return true;
+      }
+    };
+    const first = new MosService(settings, { write: vi.fn(async () => undefined) }, persistence);
+    const firstInternals = first as unknown as {
+      applyMediaPayload: (messageType: string, messageID: string, parsed: unknown, source: typeof source) => void;
+    };
+    const createXml = parseMosXml("<mos><mosObjCreate><objSlug>CRASH_SAFE</objSlug></mosObjCreate></mos>");
+    firstInternals.applyMediaPayload("mosObjCreate", "operation-1", createXml, source);
+    const objID = first.snapshot().objects[0].objID;
+
+    const restarted = new MosService(settings, { write: vi.fn(async () => undefined) }, persistence);
+    const queued: string[] = [];
+    const restartedInternals = restarted as unknown as {
+      mediaQueue: MosAckQueue;
+      applyMediaPayload: (messageType: string, messageID: string, parsed: unknown, source: typeof source) => void;
+      replayPendingDeletions: () => void;
+      handleMediaAcknowledgement: (messageID: string) => boolean;
+    };
+    restartedInternals.mediaQueue = new MosAckQueue((xml) => {
+      queued.push(xml);
+      return true;
+    });
+    restartedInternals.mediaQueue.setWritable(true);
+    restartedInternals.applyMediaPayload("mosObjCreate", "operation-1", createXml, source);
+    expect(restarted.snapshot().objects).toHaveLength(1);
+    expect(restarted.snapshot().objects[0].objID).toBe(objID);
+    expect(sourceAcks.at(-1)).toContain(objID);
+
+    restartedInternals.mediaQueue.acknowledge(restartedInternals.mediaQueue.snapshot().inFlight ?? "");
+    restartedInternals.applyMediaPayload(
+      "mosReqObjAction",
+      "operation-2",
+      parseMosXml(`<mos><mosReqObjAction operation="DELETE" objID="${objID}"/></mos>`),
+      source
+    );
+    expect(persisted.objects[objID]).toMatchObject({ deleted: true, status: "DELETED" });
+
+    const deletionRestart = new MosService(settings, { write: vi.fn(async () => undefined) }, persistence);
+    const deletionRestartInternals = deletionRestart as unknown as {
+      mediaQueue: MosAckQueue;
+      replayPendingDeletions: () => void;
+      handleMediaAcknowledgement: (messageID: string) => boolean;
+    };
+    deletionRestartInternals.mediaQueue = new MosAckQueue((xml) => {
+      queued.push(xml);
+      return true;
+    });
+    deletionRestartInternals.mediaQueue.setWritable(true);
+    deletionRestartInternals.replayPendingDeletions();
+    const deletionMessageID = deletionRestartInternals.mediaQueue.snapshot().inFlight;
+    expect(deletionMessageID).not.toBeNull();
+    expect(queued.at(-1)).toContain("<status>DELETED</status>");
+    expect(deletionRestartInternals.handleMediaAcknowledgement(deletionMessageID ?? "")).toBe(true);
+    expect(deletionRestart.snapshot().objects).toEqual([]);
+    expect(persisted.objects).toEqual({});
+    expect(Object.values(persisted.receipts)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ action: "DELETE", accepted: true, objID })])
+    );
+
+    const afterAckRestart = new MosService(settings, { write: vi.fn(async () => undefined) }, persistence);
+    const afterAckInternals = afterAckRestart as unknown as {
+      applyMediaPayload: (messageType: string, messageID: string, parsed: unknown, source: typeof source) => void;
+    };
+    afterAckInternals.applyMediaPayload(
+      "mosReqObjAction",
+      "operation-2",
+      parseMosXml(`<mos><mosReqObjAction operation="DELETE" objID="${objID}"/></mos>`),
+      source
+    );
+    expect(afterAckRestart.snapshot().objects).toEqual([]);
+    expect(sourceAcks.at(-1)).toContain("<status>ACK</status>");
+  });
+
   it("suppresses unchanged item status and channel messages", () => {
     const service = new MosService(settings, { write: vi.fn(async () => undefined) });
     const input = { roID: "r", storyID: "s", itemID: "i", objID: "o", status: "READY" as const, itemChannel: "A" as const };
@@ -282,5 +572,29 @@ describe("MosService object protocol", () => {
     expect(service.publishItemStatus(input)).toBe(true);
     expect(service.publishItemStatus(input)).toBe(false);
     expect(service.publishItemStatus({ ...input, itemChannel: "B" })).toBe(true);
+    expect(service.publishItemStatus({ ...input, itemChannel: null })).toBe(true);
+    expect(service.publishItemStatus({ ...input, itemChannel: null })).toBe(false);
+  });
+
+  it("reasserts item status after a full rundown refresh", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const internals = service as unknown as { applyRundownPayload: (messageType: string, parsed: unknown) => void };
+    const input = { roID: "12", storyID: "s", itemID: "i", objID: "o", status: "READY" as const, itemChannel: "A" as const };
+
+    expect(service.publishItemStatus(input)).toBe(true);
+    expect(service.publishItemStatus(input)).toBe(false);
+    internals.applyRundownPayload("roList", parseMosXml("<mos><roList><roID>12</roID><story><storyID>s</storyID></story></roList></mos>"));
+    expect(service.publishItemStatus(input)).toBe(true);
+  });
+
+  it("reasserts an explicit cleared channel after a full rundown refresh", () => {
+    const service = new MosService(settings, { write: vi.fn(async () => undefined) });
+    const internals = service as unknown as { applyRundownPayload: (messageType: string, parsed: unknown) => void };
+    const input = { roID: "12", storyID: "s", itemID: "i", objID: "o", status: "READY" as const, itemChannel: null };
+
+    expect(service.publishItemStatus(input)).toBe(true);
+    expect(service.publishItemStatus(input)).toBe(false);
+    internals.applyRundownPayload("roList", parseMosXml("<mos><roList><roID>12</roID><story><storyID>s</storyID></story></roList></mos>"));
+    expect(service.publishItemStatus(input)).toBe(true);
   });
 });

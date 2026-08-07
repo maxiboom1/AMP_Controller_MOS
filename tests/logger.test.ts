@@ -33,20 +33,33 @@ describe("AppLogger", () => {
     await rm(logDir, { recursive: true, force: true });
   });
 
-  it("keeps operational logs in normal mode and gates raw protocol logs to debug mode", async () => {
+  it("filters AMP and MOS independently and includes the log domain", async () => {
     const logger = new AppLogger();
     (logger as unknown as { logDir: string }).logDir = logDir;
+    logger.setLevels({ app: "normal", amp: "off", mos: "debug" });
 
     await logger.write("INFO", "started");
-    await logger.write("TX", "raw command");
-
-    expect(await readLogLines()).toHaveLength(1);
-
-    logger.setLevel("debug");
-    await logger.write("RX", "raw response");
+    await logger.write("TX", "AMP raw command", undefined, "amp");
+    await logger.write("RX", "MOS raw response", undefined, "mos");
 
     const lines = await readLogLines();
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain("raw response");
+    expect(JSON.parse(lines[0])).toMatchObject({ domain: "app", message: "started" });
+    expect(JSON.parse(lines[1])).toMatchObject({ domain: "mos", message: "MOS raw response" });
+    expect(lines.join("\n")).not.toContain("AMP raw command");
+  });
+
+  it("supports a MOS-only diagnostic log", async () => {
+    const logger = new AppLogger();
+    (logger as unknown as { logDir: string }).logDir = logDir;
+    logger.setLevels({ app: "off", amp: "off", mos: "debug" });
+
+    await logger.write("INFO", "application status");
+    await logger.write("ERROR", "AMP socket error", undefined, "amp");
+    await logger.write("RX", "MOS update XML", { rawXml: "<mos/>" }, "mos");
+
+    const lines = await readLogLines();
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0])).toMatchObject({ domain: "mos", level: "RX", message: "MOS update XML" });
   });
 });

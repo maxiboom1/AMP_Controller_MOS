@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-admin/AdminGuide/admin-guide-server-configuration" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.1">
+<title data-rh="true">Server Configuration | Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" name="twitter:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" property="og:url" content="https://documentation-host/docs/admin/AdminGuide/admin-guide-server-configuration"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Server Configuration | Documentation"><meta data-rh="true" name="description" content="Basic server configuration is stored in .ini files in the server folder. There are two files by default, server.ini and server-local.ini. The first one contains all values common to (possibly) more servers, while the second one contains the differences. This layout is kept even in case of a non-clustered setup. Every .ini file has sections and values inside them. There might be an additional server-overlay.ini config file that overrides the server.ini settings, most typically the logs levels. There are the following options:"><meta data-rh="true" property="og:description" content="Basic server configuration is stored in .ini files in the server folder. There are two files by default, server.ini and server-local.ini. The first one contains all values common to (possibly) more servers, while the second one contains the differences. This layout is kept even in case of a non-clustered setup. Every .ini file has sections and values inside them. There might be an additional server-overlay.ini config file that overrides the server.ini settings, most typically the logs levels. There are the following options:"><link data-rh="true" rel="icon" href="../../../img/favicon_75.png"><link data-rh="true" rel="canonical" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-server-configuration"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-server-configuration" hreflang="en"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-server-configuration" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Admin Guides","item":"https://documentation-host/docs/category/admin-guides"},{"@type":"ListItem","position":2,"name":"Admin guide","item":"https://documentation-host/docs/category/admin-guide"},{"@type":"ListItem","position":3,"name":"Server Configuration","item":"https://documentation-host/docs/admin/AdminGuide/admin-guide-server-configuration"}]}</script><link rel="stylesheet" href="../../../assets/css/styles.9740d58e.css">
+<script src="../../../assets/js/runtime~main.eacfaf09.js" defer="defer"></script>
+<script src="../../../assets/js/main.85163f99.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>document.documentElement.setAttribute("data-theme","light"),document.documentElement.setAttribute("data-theme-choice","light"),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="../../../index.html"><div class="navbar__logo"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="../../../category/user-guides/index.html">All Guides</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="../../../category/user-guides/index.html"><span title="All guides" class="categoryLinkLabel_W154">All guides</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/user-guides/index.html"><span title="User Guides" class="categoryLinkLabel_W154">User Guides</span></a><button aria-label="Expand sidebar category &#x27;User Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guides/index.html"><span title="Admin Guides" class="categoryLinkLabel_W154">Admin Guides</span></a><button aria-label="Collapse sidebar category &#x27;Admin Guides&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guide/index.html"><span title="Admin guide" class="categoryLinkLabel_W154">Admin guide</span></a><button aria-label="Collapse sidebar category &#x27;Admin guide&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-4 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/advanced-automation-features-1/index.html"><span title="Advanced Automation Features" class="categoryLinkLabel_W154">Advanced Automation Features</span></a><button aria-label="Expand sidebar category &#x27;Advanced Automation Features&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-introduction/index.html"><span title="Introduction" class="linkLabel_WmDU">Introduction</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-terms-and-octopus-objects/index.html"><span title="Definition of Terms and Octopus Objects" class="linkLabel_WmDU">Definition of Terms and Octopus Objects</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-admin-interface/index.html"><span title="Admin Interface" class="linkLabel_WmDU">Admin Interface</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-workflow/index.html"><span title="Definition of Workflow" class="linkLabel_WmDU">Definition of Workflow</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-tags/index.html"><span title="Custom tags" class="linkLabel_WmDU">Custom tags</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-story-locks-management/index.html"><span title="Story Locks Management" class="linkLabel_WmDU">Story Locks Management</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-spell-check-dictionaries/index.html"><span title="Spell-check Dictionaries" class="linkLabel_WmDU">Spell-check Dictionaries</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-assignments/index.html"><span title="Assignments" class="linkLabel_WmDU">Assignments</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-users-and-user-groups/index.html"><span title="Users and User Groups" class="linkLabel_WmDU">Users and User Groups</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-wires-email-rss-sms-fax/index.html"><span title="Wires, E-mails, RSS, SMS, Fax and other information sources" class="linkLabel_WmDU">Wires, E-mails, RSS, SMS, Fax and other information sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-rules-script/index.html"><span title="Octopus Rules Script" class="linkLabel_WmDU">Octopus Rules Script</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-notification-rules/index.html"><span title="Notification Rules" class="linkLabel_WmDU">Notification Rules</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-stories-export/index.html"><span title="Stories Export" class="linkLabel_WmDU">Stories Export</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-print-forms/index.html"><span title="Custom Print Forms" class="linkLabel_WmDU">Custom Print Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-cg-control-configuration.xml"><span title="CG Control configuration" class="linkLabel_WmDU">CG Control configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-system-setup/index.html"><span title="System Setup" class="linkLabel_WmDU">System Setup</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-forms/index.html"><span title="Forms" class="linkLabel_WmDU">Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-main-menu/index.html"><span title="Main Menu" class="linkLabel_WmDU">Main Menu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-api/index.html"><span title="API" class="linkLabel_WmDU">API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-monitoring/index.html"><span title="Server Monitoring" class="linkLabel_WmDU">Server Monitoring</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-maintenance/index.html"><span title="Server Maintenance" class="linkLabel_WmDU">Server Maintenance</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="./index.html"><span title="Server Configuration" class="linkLabel_WmDU">Server Configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-administrator-troubleshooting/index.html"><span title="Frequently Asked Questions" class="linkLabel_WmDU">Frequently Asked Questions</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/emergency-guide/index.html"><span title="Emergency guide" class="categoryLinkLabel_W154">Emergency guide</span></a><button aria-label="Expand sidebar category &#x27;Emergency guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="../../LanguageEditor/index.html"><span title="Language editor" class="linkLabel_WmDU">Language editor</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/log-reader/index.html"><span title="Log reader" class="categoryLinkLabel_W154">Log reader</span></a><button aria-label="Expand sidebar category &#x27;Log reader&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/mos-partner/index.html"><span title="MOS partner" class="categoryLinkLabel_W154">MOS partner</span></a><button aria-label="Expand sidebar category &#x27;MOS partner&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/octopus-agent-guides/index.html"><span title="Octopus Agent Guides" class="categoryLinkLabel_W154">Octopus Agent Guides</span></a><button aria-label="Expand sidebar category &#x27;Octopus Agent Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/additional-services-guide/index.html"><span title="Additional services guide" class="categoryLinkLabel_W154">Additional services guide</span></a><button aria-label="Expand sidebar category &#x27;Additional services guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="../../../index.html"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">All guides</span></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guides/index.html"><span>Admin Guides</span></a></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guide/index.html"><span>Admin guide</span></a></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Server Configuration</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Server Configuration</h1></header><p>Basic server configuration is stored in <strong><code>.ini</code></strong> files in the server folder. There are two files by default, <strong><code>server.ini</code></strong> and <strong><code>server-local.ini</code></strong>. The first one contains all values common to (possibly) more servers, while the second one contains the differences. This layout is kept even in case of a non-clustered setup. Every <strong><code>.ini</code></strong> file has sections and values inside them. There might be an additional <strong><code>server-overlay.ini</code></strong> config file that overrides the <strong><code>server.ini</code></strong> settings, most typically the logs levels. There are the following options:</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="serverini">server.ini<a href="#serverini" class="hash-link" aria-label="Direct link to server.ini" title="Direct link to server.ini" translate="no">​</a></h2>
+<div class="theme-admonition theme-admonition-tip admonition_xJq3 alert alert--success"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 12 16"><path fill-rule="evenodd" d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 1.22 0 2.36.42 3.22 1.19C10.55 2.94 11 3.94 11 5c0 .66-.44 1.78-.86 2.48zM4 14h5c-.23 1.14-1.3 2-2.5 2s-2.27-.86-2.5-2z"></path></svg></span>tip</div><div class="admonitionContent_BuS1"><p>We currently have some parameters in <strong><code>server.ini</code></strong> that do not need a restart of the whole Octopus Server service. The config can be reloaded from the Octopus Admin Web Page (<strong>http://IP_or_hostname_of_your_octopus_server/admin</strong>, go to the right upper corner menu / <strong><code>Reload config</code></strong>). Those parameters are:</p><ul>
+<li class="">basic section - openfireServer, openfirePort</li>
+<li class="">smtp section - everything</li>
+<li class="">maintenance section - everything</li>
+<li class="">log section - everything, just keep in mind that the logLevel change is done either in the client Administration/Users/Online Users or in the Octopus Admin Web Page (<strong>http://IP_or_hostname_of_your_octopus_server/admin</strong>)</li>
+<li class="">mobile section - everything</li>
+<li class="">backup section - everything</li>
+</ul></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="basic">basic<a href="#basic" class="hash-link" aria-label="Direct link to basic" title="Direct link to basic" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>multicastttl</strong><br>
+<!-- -->TTL set on multicast packets used for server discovery, defaults to 1 (one hop).</p>
+</li>
+<li class="">
+<p><strong>clusterName</strong><br>
+<!-- -->Logical name of Octopus system, this is what will appear in the user login dialog. Usual value is &quot;OCTOPUS&quot; or &quot;OCTOPUS-%CHANNEL%&quot;. From version 6.0.7 this can only contain capital letters, numbers, underscore, or hyphen (dash) characters.</p>
+</li>
+<li class="">
+<p><strong>useCluster</strong><br>
+<!-- -->Specifies whether the application server is clustered (i.e., there are more application servers than one). Defaults to false. When this argument is present, the server attempts to start JGroups cluster (<strong>cluster.xml</strong> in working directory is needed) and talks to other servers. It&#x27;s advisable to set <strong>serverAddresses</strong> in this case as well as server priority.</p>
+</li>
+<li class="">
+<p><strong>serverAddressForm</strong><br>
+<!-- -->Possible options are host, hostname, or ip. Defaults to host. Specifies server address form used for server discovery multicast. Normally it should not matter; however, there might be a need to change it to IP if there&#x27;s no proper DNS on site (usual situation in various demo environments), while there is no other way than hostname if you need to make the server reachable from two distinct networks (Intranet vs Internet) on two or more network adapters. If you use IP in <strong>listenOn</strong>, this must be set to ip; when you use host(name), this must be set to host/hostname.</p>
+</li>
+<li class="">
+<p><strong>serverAddresses</strong><br>
+<!-- -->Values only used in cluster mode, contains full list of comma-separated server addresses. This is required to be synchronized between the servers. The order of the IPs/hostnames matters!! <strong>MAIN</strong> first, <strong>BACKUP</strong> second. These values are used in the client connection string in <strong>octopus.jnlp</strong>.</p>
+</li>
+<li class="">
+<p><strong>applyPermissions</strong><br>
+<!-- -->&quot;Backdoor&quot; allowing us to bypass user rights. This is useful especially after a mistake in rights configuration is made. When set to false, every user becomes an administrator. Defaults to true, of course. This setting should not be present in a production system, the installer should not add it (not even with <strong><code>#</code></strong> at the beginning of the line) and support should remove it as soon as it&#x27;s no longer required.</p>
+</li>
+<li class="">
+<p><strong>serial</strong><br>
+<!-- -->Serial number of customer&#x27;s license.</p>
+</li>
+<li class="">
+<p><strong>instance</strong><br>
+<!-- -->Instance of license if multiple licenses are issued within one license file. It is related to the serial number and is downloaded as part of <strong>server.ini</strong> from the license system.</p>
+</li>
+<li class="">
+<p><strong>sharedClusterAddress</strong><br>
+<!-- -->Shared address on which the JWS has to be available. Only correct format is <strong>%IP_address%/%subnet%</strong>.</p>
+</li>
+<li class="">
+<p><strong>sharedClusterInterface</strong><br>
+<!-- -->Name of the network interface that will have the <strong>sharedClusterAddress</strong> assigned - Ethernet, Local Network Connection, eno1, eno2, eno3, etc.</p>
+</li>
+<li class="">
+<p><strong>openfireServer</strong><br>
+<!-- -->Messaging server IP/hostname. The hostname should be FQDN (accessible from all locations using this name) - see preceding configuration option.</p>
+</li>
+<li class="">
+<p><strong>openfirePort</strong><br>
+<!-- -->Messaging server port, defaults to 5222.</p>
+</li>
+<li class="">
+<p><strong>storeStatistics</strong><br>
+<!-- -->By default true, server is logging machine-level values by default, i.e., total CPU load and memory, agents are only logging process-level ones. If you have an agent-only machine, you can dedicate one agent to log machine-level values by adding <strong>-Doctopus.statistics.reportMachineValues=true</strong> to its <strong>javaArguments</strong>. If Prometheus integration is present, we do not want to persist statistical data for too long on the server; this can be turned off by setting this to <strong>false</strong> - in this case, only an hour&#x27;s worth of stats will be stored in the Octopus database.</p>
+</li>
+<li class="">
+<p><strong>prism</strong><br>
+<!-- -->Setting this key to true will enable branding to BitCentral Prism.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="smtp">smtp<a href="#smtp" class="hash-link" aria-label="Direct link to smtp" title="Direct link to smtp" translate="no">​</a></h3>
+<p>This offers the ability to send statuses of the services (Server start/stop, cluster status, database status, database dump, services start/stop of the active instances) to the configured e-mail addresses. This smtp setting is used also when sending notification e-mails related to the subscribed notification rules. This is a matter of the particular user and widget setting. Users can receive notification when they have their e-mail address set in their user profile and set the notification option (None, Offline and Always). See more in the user guide. Logs can be found in the <strong><code>\octopus\server\log\%date%\&lt;filename&gt;mailer.log&lt;/filename&gt;</code></strong>.</p>
+<ul>
+<li class="">
+<p><strong>server</strong><br>
+<!-- -->SMTP server hostname, if missing sending email on errors will be switched off</p>
+</li>
+<li class="">
+<p><strong>port</strong></p>
+<ul>
+<li class="">If the value is not specified port 25 is used (this is the default setting)</li>
+<li class="">If <strong>ssl=true</strong> set port=465, this port is then used for the communication between Octopus Server and SMTP server</li>
+<li class="">If <strong>ssl=false</strong> set port=587, this port is then used for the communication between Octopus Server and SMTP server</li>
+</ul>
+</li>
+<li class="">
+<p><strong>ssl</strong><br>
+<!-- -->With <strong>ssl=false</strong> and port=587 you set the server to use StartTLS mode, when you set <strong>ssl=true</strong> and port=465 you will enable the SSL mode. You can find more about the ports and the mentioned modes on the Internet.</p>
+</li>
+<li class="">
+<p><strong>from</strong><br>
+<!-- -->Address used as the sender of error messages - server shutdown, server start, change of the state of the cluster member</p>
+</li>
+<li class="">
+<p><strong>to</strong><br>
+<!-- -->Recipient of error messages, please note that <strong><a href="mailto:support@octopus-news.com" target="_blank" rel="noopener noreferrer" class="">support@octopus-news.com</a></strong> is added automatically to recipient list every time (it does not even have to be present). You can add multiple recipients separated by comma.</p>
+</li>
+<li class="">
+<p><strong>user</strong><br>
+<!-- -->Username needed for SMTP AUTHentication - specify only if needed</p>
+</li>
+<li class="">
+<p><strong>password</strong><br>
+<!-- -->Password needed for SMTP AUTHentication - specify only if needed<br>
+<!-- -->Password can be in the encrypted format. Encrypted password starts with a star sign (*) and ends with an equals sign (=) and is longer than 24 characters. If you need to encrypt a password, run the following command:</p>
+<div class="language-sh codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sh codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">java -jar OctopusServer.jar --encrypt-password</span><br></div></code></pre></div></div>
+<p>and then put the result into server.ini file.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="authentication">authentication<a href="#authentication" class="hash-link" aria-label="Direct link to authentication" title="Direct link to authentication" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>type</strong>
+Valid options are:</p>
+<ul>
+<li class=""><strong>basic</strong> - for Octopus-driven authentication. Hashed passwords are stored locally in OCTOPUS database.</li>
+<li class=""><strong>ldap</strong> - for integration with external LDAP(S) server for the authentication, users have to exist in OCTOPUS database, but then username and password are checked also against the LDAP(S) server. See more options below for LDAP mode.</li>
+<li class=""><strong>ldap,basic</strong> - the LDAP(S) server is used for the authentication as described above, but should it fail for any reason the server tries to authenticate the user also against local OCTOPUS database only as described above as well. See more options below for LDAP mode.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>searchsubtree</strong>
+Specifies whether users in LDAP mode are searched for on given location only or in child containers as well, defaults to false</p>
+</li>
+<li class="">
+<p><strong>ldapserver</strong>
+Hostname or IP address of LDAP server, if there are more servers than one you can separate them by commas. Octopus attempts to use them in given order, second server is used once we detect timeout on one of the following: TCP socket connection open; reply to socket message.</p>
+</li>
+<li class="">
+<p><strong>ldapserver.somedomain.com</strong>
+Should you ever need to avoid server detecting the LDAP(S) servers automatically in case of resolving foreign security principals, you can enforce particular LDAP(S) server to the particular domain by replacing <strong>somedomain.com</strong> with the domain you want to map and setting the IP or FQDN of the LDAP(S) server. You can search for the servers by using:</p>
+<div class="language-sh codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sh codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">nslookup</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">set type=srv</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">_ldap._tcp.somedomain.com</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p><strong>usernametemplate</strong>
+Template for username, this allows us to define username used to login to LDAP. This key replaces obsolete domain key, direct replacement is this: <strong><code>usernametemplate={USERNAME}@somedomain.com</code></strong></p>
+</li>
+<li class="">
+<p><strong>root</strong>
+Root context where Octopus users are stored, this is specified in standard LDAP format, i.e., something like <strong>ou=OCTOPUS,dc=somedomain,dc=com</strong><br>
+<!-- -->You can specify multiple roots by separating them with the &quot;||&quot; sign, for example: <strong>root=ou=FirstOU,dc=somedomain,dc=com||ou=SecondOU,dc=somedomain,dc=com</strong></p>
+</li>
+<li class="">
+<p><strong>user</strong>
+For successful LDAP integration (i.e., user import) a user with read-only access is needed, specify username here.</p>
+</li>
+<li class="">
+<p><strong>password</strong>
+Password of read-only LDAP user.<br>
+<!-- -->Password can be in the encrypted format. Encrypted password starts with a star sign (<code>*</code>) and ends with an equals sign (<code>=</code>) and is longer than 24 characters. If you need to encrypt a password, run the following command:</p>
+<div class="language-sh codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sh codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">java -jar OctopusServer.jar --encrypt-password</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p><strong>pagesize</strong>
+Microsoft explains the MaxPageSize as the values that control the number of objects that are returned in a single search result. MS Active Directory default is 1000. In case this is different, you have to set the number accordingly.</p>
+</li>
+<li class="">
+<p><strong>querytemplate</strong>
+LDAP import query template/filter, only specified when there is a need to override default which is: <strong><code>(&amp;(cn={SEARCH})(&amp;(objectClass=person)(objectClass=user)))</code></strong>. This uses the LDAP filter syntax to query LDAP servers. You can find examples and learn more in:</p>
+<ul>
+<li class=""><a href="https://social.technet.microsoft.com/wiki/contents/articles/5392.active-directory-ldap-syntax-filters.aspx" target="_blank" rel="noopener noreferrer" class="">Active Directory LDAP Syntax Filters</a></li>
+<li class=""><a href="https://www.easy365manager.com/understand-ldap-filter-and-syntax/" target="_blank" rel="noopener noreferrer" class="">Understand LDAP Filter and Syntax</a></li>
+<li class=""><a href="https://ldap.com/ldap-filters/" target="_blank" rel="noopener noreferrer" class="">LDAP Filters</a></li>
+<li class=""><a href="https://www.ldapexplorer.com/en/manual/109050000-famous-filters.htm" target="_blank" rel="noopener noreferrer" class="">Famous Filters</a></li>
+<li class=""><a href="https://confluence.atlassian.com/kb/how-to-write-ldap-search-filters-792496933.html" target="_blank" rel="noopener noreferrer" class="">How to Write LDAP Search Filters</a></li>
+</ul>
+</li>
+<li class="">
+<p><strong>shortnamefield</strong>
+You can specify what field will be used as the shortname field while importing the user from LDAP. Server uses &quot;username&quot; by default as the shortname. If you want to use surname, set it to &quot;sn&quot;.</p>
+</li>
+<li class="">
+<p><strong>usernamefield</strong>
+Default to <code>sAMAccountName</code>, can be set for example to &quot;cn&quot;.</p>
+</li>
+<li class="">
+<p><strong>usefulldnforbind</strong>
+Full DN (Distinguished Name) is used for user binding to the configured LDAP(S) server if set to true, default is false. Different LDAP integration uses different methods; set this to true if bind with the username does not work, for example in OpenLDAP environment or in Microsoft Active Directory with the trusted domain zones where resolving the users from different domains (FSP, Foreign Security Principals) is needed.</p>
+</li>
+<li class="">
+<p><strong>authenticationquerytemplate</strong>
+<em>(No description provided)</em></p>
+</li>
+<li class="">
+<p><strong>querygrouproot</strong>
+Defaults to whatever is set in root parameter.</p>
+</li>
+<li class="">
+<p><strong>querygrouptemplate</strong>
+LDAP import query group template/filter, only specified when there is a need to filter the groups used for import, default is all. This uses the LDAP filter syntax to query LDAP servers. You can find examples and learn more in:</p>
+<ul>
+<li class=""><a href="https://social.technet.microsoft.com/wiki/contents/articles/5392.active-directory-ldap-syntax-filters.aspx" target="_blank" rel="noopener noreferrer" class="">Active Directory LDAP Syntax Filters</a></li>
+<li class=""><a href="https://www.easy365manager.com/understand-ldap-filter-and-syntax/" target="_blank" rel="noopener noreferrer" class="">Understand LDAP Filter and Syntax</a></li>
+<li class=""><a href="https://ldap.com/ldap-filters/" target="_blank" rel="noopener noreferrer" class="">LDAP Filters</a></li>
+<li class=""><a href="https://www.ldapexplorer.com/en/manual/109050000-famous-filters.htm" target="_blank" rel="noopener noreferrer" class="">Famous Filters</a></li>
+<li class=""><a href="https://confluence.atlassian.com/kb/how-to-write-ldap-search-filters-792496933.html" target="_blank" rel="noopener noreferrer" class="">How to Write LDAP Search Filters</a></li>
+</ul>
+</li>
+<li class="">
+<p><strong>memberoffield</strong>
+Defaults to &quot;memberOf&quot;.</p>
+</li>
+<li class="">
+<p><strong>allowclientpasswordstorage</strong>
+When set to true, the user&#x27;s password is stored in the local client&#x27;s cache (<code>octopus.properties</code> file in .octopus folder) and the user does not have to fill in the password every single time. This might be potentially dangerous.</p>
+</li>
+<li class="">
+<p><strong>ssl</strong>
+Enables LDAPS (SSL support). Remember to change the port to the correct one (usually TCP 636, or with global catalog server TCP 3269) in <code>ldapserver</code> key (host<!-- -->:port<!-- -->) in case the port is not the default one on the LDAPS server. Default is false.</p>
+</li>
+<li class="">
+<p><strong>userhierarchymode</strong>
+Should the structure of the users be based on the security groups in MS AD and not based on the OU (Organization Units). With this setting set to <code>group</code>, the server will read the member of the security groups in the configured root.</p>
+</li>
+<li class="">
+<p><strong>resolveforeignsecurityprincipals</strong>
+Should the servers be part of the trusted domain zones, the users from the trusted domain appear as the Foreign Security Principals in the local domains represented just by the SID. Setting this to <code>true</code> will allow the server to resolve their SID, domain, and the correct LDAP(S) server. The condition is that the account for AD access has to be present in all domains and it has the same credentials everywhere so Octopus Server can connect to the detected servers and communicate/read from them. The detection of the available LDAPS servers is done through <code>nslookup</code> (looking for type srv (<code>set type=srv</code>) and <code>_ldap._tcp.somedomain.com</code>). Should you ever need to avoid server detecting the LDAP(S) servers automatically, you can enforce a particular LDAP(S) server to the particular domain by using a key <code>ldapserver.somedomain.com=IP_or_fqdn_of_the_LDAP(S)_server</code>.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="http">http<a href="#http" class="hash-link" aria-label="Direct link to http" title="Direct link to http" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>port</strong><br>
+<!-- -->Port for HTTP server, used mainly for JWS and mobile clients, defaults to 80 on Windows, 8080 on Linux.</p>
+</li>
+<li class="">
+<p><strong>externalport</strong><br>
+<em>(No description provided)</em></p>
+</li>
+<li class="">
+<p><strong>sslport</strong><br>
+<!-- -->Port for SSL server, this is the port used for client-server communication (in case that the externalsslport is not set) as of 6.1+ version, also for mobile clients, defaults to 443 on Windows, 8443 on Linux.</p>
+</li>
+<li class="">
+<p><strong>externalsslport</strong><br>
+<!-- -->as of 8.0+ - Custom port for client/agent-server communication, default is whatever is set in sslport. This port simply replaces sslport in the connection string used in the client jnlp file and is used for client-&gt;server connection. Sometimes you might want to change the communication port from 8443 to 443 if the external users are connecting through some proxy servers (google, amazon) that protects against the DDoS attacks - they support only 80 and 443 ports.</p>
+</li>
+<li class="">
+<p><strong>sslKeyFile</strong><br>
+<!-- -->Path to the private key file, bypassing octopus.ks (keystore), can be added/updated even while the server is running, we are checking for certificate validity and warn in the log if certificate is no longer or not yet valid, defaults is ssl/privkey.pem, the path is relative to server working directory (can be absolute, if needed), <strong>Reload SSL</strong> option is available in the http://$IP_of_the_octopus_server/admin web page.</p>
+</li>
+<li class="">
+<p><strong>sslCertFile</strong><br>
+<!-- -->Path to the certificate file, bypassing octopus.ks (keystore), can be added/updated even while the server is running, we are checking for certificate validity and warn in the log if certificate is no longer or not yet valid, defaults is ssl/fullchain.pem, the path is relative to server working directory (can be absolute, if needed), <strong>Reload SSL</strong> option is available in the http://$IP_of_the_octopus_server/admin web page.</p>
+</li>
+<li class="">
+<p><strong>autoexternalhost</strong><br>
+<!-- -->When set to true it overwrites the host header in http request. The dynamically generated jnlp file is affected as well, as it overwrites the URL in the connection string the client will use (if set to false the value in listenOn is used instead). This is useful in case there is a proxy server between the client and the server.</p>
+</li>
+<li class="">
+<p><strong>threadPoolSize</strong><br>
+<!-- -->Don&#x27;t touch this, ever, unless instructed to do so by developers or in case of big amount of connections. Default 512. This number can not be lower and in case hibernate.c3p0.max_size is higher than 512 this number has to be the same otherwise the server will never use all possible database connections (every thread initiate one database connection so effectively there can be only as many database connections as many threads). When the number of active threads reaches the half of available threads it starts prioritising them. This number should be at least double of number of connections to the server (users plus agents and all of their instances).</p>
+</li>
+<li class="">
+<p><strong>apiMaxRequests</strong><br>
+<em>(No description provided)</em></p>
+</li>
+<li class="">
+<p><strong>apiDocumentationPasswordProtected</strong><br>
+<!-- -->You can protect access to the API documentation and sandboxes with password, set by default to false.</p>
+</li>
+<li class="">
+<p><strong>metricsAuthorization</strong><br>
+<!-- -->Maximum number of requests for the metrics is 1 per second. As an additional protection against DoS attack you can protect access to the server metrics with a bearer token. If no token is specified it is not checked. If no whitelist is specified, it is not checked either. If you specify both, both will be checked.</p>
+</li>
+<li class="">
+<p><strong>metricsWhitelist</strong><br>
+<!-- -->Maximum number of requests for the metrics is 1 per second. As an additional protection against DoS attack you can protect access to the server metrics with IP whitelist. If no token is specified it is not checked. If no whitelist is specified, it is not checked either. If you specify both, both will be checked.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="jws">jws<a href="#jws" class="hash-link" aria-label="Direct link to jws" title="Direct link to jws" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>enabled</strong><br>
+<!-- -->Specifies whether JWS is available, defaults to true.</p>
+</li>
+<li class="">
+<p><strong>master</strong><br>
+<!-- -->Path to master file for JWS, relative to $SERVER_ROOT, defaults to <strong>jwsmaster/jws.zip</strong>.</p>
+</li>
+<li class="">
+<p><strong>logLevel</strong><br>
+<!-- -->Client log level, defaults to TRACE, valid levels are TRACE, DEBUG, INFO, WARN, ERROR.</p>
+</li>
+<li class="">
+<p><strong>jvmArguments</strong><br>
+<!-- -->Additional client JVM arguments (apart from heap size below).</p>
+</li>
+<li class="">
+<p><strong>startupScript</strong><br>
+<!-- -->This parameter allows to enforce particular java version to be used to run the client on the particular Operating System, plus additional arguments.</p>
+</li>
+</ul>
+<p>OWS (see the clientLaunchType) reads a list of JREs from the Oracle <strong>deployment.properties</strong> file, which is located here:</p>
+<ul>
+<li class="">Windows - <strong><code>USER_HOME_DIRECTORY\AppData\LocalLow\Sun\Java\Deployment\deployment.properties</code></strong></li>
+<li class="">MacOS - <strong><code>USER_HOME_DIRECTORY/Library/Application Support/Oracle/Java/Deployment/deployment.properties</code></strong></li>
+<li class="">Linux - <strong><code>USER_HOME_DIRECTORY/.java/deployment/deployment.properties</code></strong></li>
+</ul>
+<p>and next scans all drives for more JREs</p>
+<ul>
+<li class="">Windows - all &quot;Program files&quot;-like directories are searched for a file called &quot;release&quot; which is included in directories of modern JREs.</li>
+<li class="">MacOS - all <strong>/Library/Java/JavaVirtualMachines</strong> subdirectories are searched for the same &quot;release&quot; file.</li>
+</ul>
+<p>Out of all JREs found in the discovery phase, one is selected as the JRE to start the Octopus client. We select the latest (version) JRE which conforms to requirements. Most parameters describing a JRE are found in the <strong>deployment.properties</strong> file or the &quot;release&quot; file.</p>
+<ul>
+<li class="">Basic Windows requirements - JRE architecture is &quot;x86&quot; or &quot;i586&quot;</li>
+<li class="">Basic MacOS requirements - JRE architecture is &quot;x86_64&quot;</li>
+<li class="">Basic Linux requirements - JRE architecture is &quot;amd64&quot;</li>
+</ul>
+<p>By default the JRE must be version 1.8 or higher. Further requirements can be specified by this key. The script logs its inputs and outputs to <strong>http.log</strong>.</p>
+<p><strong>Inputs of startupScript:</strong></p>
+<ul>
+<li class=""><strong><code>osArch</code></strong> - CPU architecture of the client computer e.g. &quot;amd64&quot;</li>
+<li class=""><strong><code>osName</code></strong> - OS name of the client computer e.g. &quot;Windows 10&quot;</li>
+<li class=""><strong><code>osVersion</code></strong> - OS version of the client computer e.g. &quot;10.0&quot;</li>
+</ul>
+<p><strong>Outputs of startupScript:</strong></p>
+<ul>
+<li class="">
+<p>String <strong><code>jreVersion</code></strong> - Specifies the required version of JRE e.g. &quot;1.8&quot;. If it ends with &quot;+&quot; (e.g. &quot;1.8+&quot;) then newer versions than 1.8 are also allowed. Default value of jreVersion is &quot;1.8+&quot;.</p>
+</li>
+<li class="">
+<p>String <strong><code>jreMaxVersion</code></strong> - Specifies the maximum allowed version of JRE e.g. &quot;1.8.152&quot; means that &quot;1.8.153&quot; and newer versions are not allowed.</p>
+</li>
+<li class="">
+<p>String <strong><code>jreImplementor</code></strong> - Specifies the required value of the IMPLEMENTOR of JRE, which is an optional attribute in the &quot;release&quot; file of the JRE. E.g. <strong><code>jreImplementor</code></strong> set to &quot;AdoptOpenJDK&quot; will only accept AOJDK because in its &quot;release&quot; file it has IMPLEMENTOR set to &quot;AdoptOpenJDK&quot;.</p>
+</li>
+<li class="">
+<p>String <strong><code>jrePathContains</code></strong> - Specifies that the path to JRE is required to contain given string. E.g. <strong><code>jrePathContains</code></strong> set to &quot;AdoptOpenJDK&quot; will accept JRE on path <strong>c:\Program Files (x86)\AdoptOpenJDK\jre-11.0.3.7-hotspot</strong> but it will refuse JRE on path <strong>c:\Program Files (x86)\Java\jdk1.7.0_80</strong> because the latter does not have &quot;AdoptOpenJDK&quot; anywhere in the path.</p>
+</li>
+<li class="">
+<p>String <strong><code>pathToJDKPatch</code></strong> - Path to a patch of JDK stored inside the OctopusClient.jar file, e.g. &quot;octopus/OctopusJDK.jar&quot;.</p>
+</li>
+<li class="">
+<p>String <strong><code>skipShortcut</code></strong> - whether the desktop icon should be created or not, can be either true or false, default to true. The following example means that the desktop shortcut will not be created.</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">skipShortcut</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">boolean</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">false</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">boolean</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+</li>
+</ul>
+<p>Versions of JREs and those set by startupScript are unified e.g. version &quot;1.8&quot; becomes just version &quot;8&quot; and because of this for example the following is true when comparing versions: version &quot;7&quot; is considered to be older than version &quot;1.8&quot;, although the number 7 is bigger than the number 1.</p>
+<p><strong>Examples of startupScript:</strong></p>
+<ul>
+<li class="">
+<p>This sets required version to 1.8.0_202:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">jreVersion</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1.8.0_202</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>This sets required version to be between 1.8.0_130 and 1.8.0_152:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">jreVersion</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1.8.0_130+</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">jreMaxVersion</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1.8.0_152</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>This sets required JRE implementor to AdoptOpenJDK:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">jreImplementor</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">AdoptOpenJDK</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">&lt;/set</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>This sets required version to 1.8.0_130 and applies JDK patch stored at octopus/OctopusJDK.jar:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">jreVersion</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1.8.0_130</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">pathToJDKPatch</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">octopus/OctopusJDK.jar</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>This sets required version to 1.8.0_202 and applies JDK patch stored at octopus/OctopusJDK.jar - but only if the client runs on Windows OS:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">startupScript=</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">if</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">equals</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">&lt;getVar name=\&quot;osName\&quot;/&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">Windows 10</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">equals</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">&lt;setVar name=\&quot;jreVersion\&quot;&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1.8.0_202</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">&lt;setVar name=\&quot;pathToJDKPatch\&quot;&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">octopus/OctopusJDK.jar</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">setVar</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">cmds</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">if</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p><strong>initialHeapSize</strong><br>
+<!-- -->Initial client heap size, defaults to 128m.</p>
+</li>
+<li class="">
+<p><strong>maxHeapSize</strong><br>
+<!-- -->Maximal client heap size, defaults to 512m.</p>
+</li>
+<li class="">
+<p><strong>clientLaunchType</strong><br>
+<!-- -->You can choose the client deployment: Oracle Java WebStart as JWS (deprecated in Java9+) or OctopusWebStart as OWS, or both as JWS,OWS.</p>
+</li>
+<li class="">
+<p><strong>desktopShortcut</strong><br>
+<!-- -->Specifies whether desktop and menu shortcuts should be created on client stations, defaults to true.</p>
+</li>
+<li class="">
+<p><strong>content</strong><br>
+<!-- -->Specifies the path to static content served by another webserver rather than the inbuilt one. If using a 3rd party HTTP Server to handle requests for the JWS client, this is the directory where content will be extracted.</p>
+</li>
+<li class="">
+<p><strong>contentBaseUrl</strong><br>
+<!-- -->Base URL requested by clients to get JNLP files over a 3rd party HTTP Server using a proxy, defaults to <strong><a href="http://octopus/" target="_blank" rel="noopener noreferrer" class="">http://octopus/</a></strong>.</p>
+</li>
+<li class="">
+<p><strong>clientArg.0(1,2,...)</strong><br>
+<!-- -->Additional client arguments, e.g., to store Octopus files (.octopus folder) elsewhere than the default path (userhome directory): <strong><code>clientArg.0=--userdir=c:\Octopus Files\</code></strong><br>
+<!-- -->Environment variables can also be used, for instance, to use the username of the current OS user: <strong><code>clientArg.0=--userdir=c:\Octopus Files\${env.USERNAME}\</code></strong></p>
+</li>
+<li class="">
+<p><strong>clearCache</strong><br>
+<!-- -->If set to true, an applet to clean up the client JWS cache will be embedded in the launch page. <strong>contentBaseUrl</strong> must be set for this to be initialized.</p>
+</li>
+<li class="">
+<p><strong>clearCacheDate</strong><br>
+<!-- -->Instructs the JWS Cache cleaning applet to delete only resources older than a specified date; <strong>clearCache</strong> must also be set to true.</p>
+</li>
+<li class="">
+<p><strong>requiredJVMVersion</strong><br>
+<!-- -->Instructs the client to use a specific JRE version, e.g., 1.6+, 1.7+, or 1.8+.</p>
+</li>
+<li class="">
+<p><strong>forceUpdate</strong><br>
+<!-- -->Instructs JWS to download a fresh copy of all client resources before running.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="api">api<a href="#api" class="hash-link" aria-label="Direct link to api" title="Direct link to api" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>authentication.UploadedFile</strong></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mobile">mobile<a href="#mobile" class="hash-link" aria-label="Direct link to mobile" title="Direct link to mobile" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>videoDropFolder</strong><br>
+<!-- -->Path where server stores uploaded video files from mobile clients</p>
+</li>
+<li class="">
+<p><strong>audioDropFolder</strong><br>
+<!-- -->Path where server stores uploaded audio files from mobile clients</p>
+</li>
+<li class="">
+<p><strong>imgDropFolder</strong><br>
+<!-- -->Path where server stores uploaded image files from mobile clients</p>
+</li>
+<li class="">
+<p><strong>newsMLDropFolder</strong><br>
+<!-- -->Path where XML files in NewsML2 format (%ID%.xml) for each wire uploaded from our mobile app are stored. You can let our MOSServer process that (in newsML mode) or pass those files to a 3rd party solution that can do that, and the media objects will be linked to the wire.</p>
+</li>
+<li class="">
+<p><strong>debug</strong><br>
+<!-- -->Enables publishing of Mobile API Debug page. This should not be enabled at production servers, allowed values: true, false</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="maintenance">maintenance<a href="#maintenance" class="hash-link" aria-label="Direct link to maintenance" title="Direct link to maintenance" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>spacecheck.server</strong><br>
+<!-- -->Server is checking free space of the specified hard drive in the path. When the free space is lower than 25% and 15%, a notification appears in the left bottom corner of every Octopus Client. Most of the time <strong>c:\octopus\server</strong> on Windows or <strong>/octopus/server/</strong> on Linux. First threshold - 25% - only gets logged as an error in the <strong>server.log</strong>, second threshold - 15% - gets logged in the <code>server.log</code> and sends an urgent message to all users connected to the system.</p>
+</li>
+<li class="">
+<p><strong>spacecheck.database</strong><br>
+<!-- -->Server is checking free space of the specified hard drive in the path. When the free space is lower than 25% and 15%, a notification appears in the left bottom corner of every Octopus Client. Most of the time <strong>c:\octopus\data</strong> on Windows or <strong>/octopus/data/</strong> on Linux. First threshold - 25% - only gets logged as an error in the <strong>server.log</strong>, second threshold - 15% - gets logged in the <strong>server.log</strong> and sends an urgent message to all users connected to the system.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="persistence">persistence<a href="#persistence" class="hash-link" aria-label="Direct link to persistence" title="Direct link to persistence" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>database.server.primary</strong><br>
+<!-- -->IP address of the primary database server<br>
+<!-- -->This value is used for <strong>pg_dump</strong> process if <strong>server-local.ini</strong> is present. Value of <strong>database.server</strong> in <strong>server-local.ini</strong> specifies the server database role (primary, or secondary).</p>
+</li>
+<li class="">
+<p><strong>database.server.secondary</strong><br>
+<!-- -->IP address of the secondary database server if present<br>
+<!-- -->This value is used for <strong>pg_dump</strong> process if <strong>server-local.ini</strong> is present. Value of <strong>database.server</strong> in <strong>server-local.ini</strong> specifies the server database role (primary, or secondary).</p>
+</li>
+<li class="">
+<p><strong>database.trigger</strong><br>
+<!-- -->Path which is being checked for the <strong>trigger</strong> file by the PostgreSQL server. BACKUP read-only database starts accepting connections when the <strong>trigger</strong> file is detected.</p>
+</li>
+<li class="">
+<p><strong>hibernate.connection.url</strong><br>
+<!-- -->Database connection URL in the following syntax: <code>jdbc:postgresql://$DATABASE_SERVER/octopus</code> where the <strong>$DATABASE_SERVER</strong> is replaced by the values in <strong>database.server.primary</strong> or <strong>database.server.secondary</strong>.</p>
+</li>
+<li class="">
+<p><strong>hibernate.connection.username</strong><br>
+<!-- -->Defaults to Octopus</p>
+</li>
+<li class="">
+<p><strong>hibernate.connection.password</strong><br>
+<!-- -->Database password for Octopus user.<br>
+<!-- -->Password can be in the encrypted format. Encrypted password starts with a star sign (<strong><code>*</code></strong>) and ends with an equals sign (<code>=</code>) and is longer than 24 characters. If you need to encrypt a password, run the following command:</p>
+<div class="language-sh codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-sh codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">java -jar OctopusServer.jar --encrypt-password</span><br></div></code></pre></div></div>
+<p>and then put the result into server.ini file.</p>
+</li>
+<li class="">
+<p><strong>hibernate.c3p0.max_size</strong>
+Connection pool size (i.e., maximal amount of database connections made by the server), defaults to 250. Remember to keep <strong>max_size</strong> in reasonable bounds; it has to be lower than database maximum connection count - Openfire server connection count - reserved connections for HiLo identity generator in Hibernate. Server checks a couple of configuration parameters during startup and refuses to start should the values differ - and <strong>max_size</strong> is one of them.</p>
+</li>
+<li class="">
+<p><strong>database.server (in server-local.ini)</strong>
+Primary on the MAIN server, secondary BACKUP server</p>
+</li>
+<li class="">
+<p><strong>hibernate.caching</strong>
+Optional support for second level cache, it is enabled when it is set to <code>true</code>. Once enabled, it exposes MBeans with statistics, you can see those in jconsole or VisualVM <a href="https://visualvm.github.io/index.html" target="_blank" rel="noopener noreferrer" class="">https://visualvm.github.io/index.html</a> with <strong><code>VisualVM-MBeans</code></strong> plugin.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rabbit">rabbit<a href="#rabbit" class="hash-link" aria-label="Direct link to rabbit" title="Direct link to rabbit" translate="no">​</a></h3>
+<p>The <code>[rabbit]</code> section in the configuration file specifies the connection details for the RabbitMQ server.</p>
+<ul>
+<li class="">
+<p><strong>url</strong>
+The connection URL for the RabbitMQ server. It specifies the protocol, host For example, <code>url=amqp://localhost</code> or <code>url=amqp://rbt.api.octopus-news.com</code> or <code>url=amqp://your-octopus-server-ip</code>.</p>
+</li>
+<li class="">
+<p><strong>user</strong>
+The username used to authenticate with the RabbitMQ server.</p>
+</li>
+<li class="">
+<p><strong>password</strong>
+The password for the user specified in the <code>user</code> parameter.</p>
+</li>
+<li class="">
+<p><strong>exchange</strong>
+The name of the RabbitMQ exchange. An exchange receives messages from producers and pushes them to queues.</p>
+</li>
+<li class="">
+<p><strong>vhost</strong>
+The virtual host (vhost) on the RabbitMQ server. A vhost provides a way to create separate messaging environments within a single RabbitMQ instance.</p>
+</li>
+<li class="">
+<p><strong>port</strong>
+The port number on which the RabbitMQ server is listening for AMQP connections.Default is <code>5672</code> (The standard AMQP port. This parameter is commented out by default).</p>
+</li>
+</ul>
+<p>Here is an example of the configuration:</p>
+<div class="language-ini codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-ini codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">[rabbit]</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">url=amqp://localhost</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">#url=amqp://rbt.api.octopus-news.com</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">#user=octopus</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">password=whateverYourPasswordIs</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">#exchange=octopus.server</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">#vhost=octopus</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">#port=5672</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="log">log<a href="#log" class="hash-link" aria-label="Direct link to log" title="Direct link to log" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>level</strong>
+Default log level applied to all logs, defaults to DEBUG. Valid levels are TRACE, DEBUG, INFO, WARN, ERROR.</p>
+</li>
+<li class="">
+<p><strong>path</strong>
+Default path, subdirectory where logs are stored. Relative to `<strong>SERVER_ROOT</strong>, defaults to <strong>log</strong>.</p>
+</li>
+<li class="">
+<p><strong>archive</strong>
+Specifies time after which logs get compressed. Time is set as number and character (scale), number is positive integer and char is one of h, d, w, m (with obvious meanings).</p>
+</li>
+<li class="">
+<p><strong>purge</strong>
+Specifies time after which (compressed) logs will be deleted, defaults to 14d.</p>
+</li>
+</ul>
+<p>On top of default log levels, it is also possible to set log levels to individual topics. The syntax is as follows - <strong><code>level.&lt;LogTopicSimpleName&gt;=&lt;LEVEL&gt;</code></strong> - where <strong>LEVEL</strong> is one of TRACE, DEBUG, INFO, WARN, ERROR, FATAL and defaults to TRACE. For example, to set logging of all HTTP related messages at level ERROR, use the following - <strong><code>level.Server.HTTP=ERROR</code></strong>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="backup">backup<a href="#backup" class="hash-link" aria-label="Direct link to backup" title="Direct link to backup" translate="no">​</a></h3>
+<p>Database backup process can be tracked in the <strong>database.log</strong>:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">  2021-01-02 01:00:01.432 122 LogTopic.Server.DATABASE INFO Database dump start {file=backup\octopus_20210102_0100.dump} {pid=21142}</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  2021-01-02 01:00:01.432 122 LogTopic.Server.DATABASE DEBUG Going to run PostgreSQL process: [c:\Program Files\PostgreSQL\14\bin\pg_dump, --verbose, --format=c, --host=$DATABASE_SERVER_PRIMARY, --username=%username%,</span><br></div></code></pre></div></div>
+<ul>
+<li class="">
+<p>postgresPath
+Empty by default - not needed if <strong>pg_dump</strong> is present in the PATH, this is the case on Linux. You need to set the path to PostgreSQL directory on Windows (<strong>c:\Program Files\PostgreSQL\10\bin</strong>). Do not forget to change this path when doing major PostgreSQL upgrade otherwise, the backups will not be created.</p>
+</li>
+<li class="">
+<p>enabled
+Defaults to false</p>
+</li>
+<li class="">
+<p>dumpPath
+Default to the relative path of backup</p>
+</li>
+<li class="">
+<p>schedule
+Defaults to <code>0 3 * * *</code>, full cron syntax is supported (i.e., lists, ranges, steps). If you&#x27;re not familiar with cron configuration (&quot;man cron&quot; &gt; Google), the order is minute hour day-of-month month day-of-week. Asterisk is a wildcard that matches anything. Default value means 3:00 am.</p>
+<ul>
+<li class="">purge
+Specifies time after which dumps will be deleted, defaults to 1m (one month).</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="debug">debug<a href="#debug" class="hash-link" aria-label="Direct link to debug" title="Direct link to debug" translate="no">​</a></h3>
+<ul>
+<li class="">enabled
+Used to enable debug mode - this is typical in a development environment, it disables automatic init data import and switches the client to debug mode. Under no circumstances, this should be even present on customer site!</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="server-localini">server-local.ini<a href="#server-localini" class="hash-link" aria-label="Direct link to server-local.ini" title="Direct link to server-local.ini" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="basic-1">basic<a href="#basic-1" class="hash-link" aria-label="Direct link to basic" title="Direct link to basic" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>serverName</strong>
+Specifies logical server name. Usual value is MAIN or the values must be MAIN/BACKUP in case of cluster. If the fixed list of addresses is used, servers are automatically assigned names in the following order (corresponding to address order) - <strong>MAIN, BACKUP</strong>, only capital letters, numbers, hyphen and underscore are valid characters.</p>
+</li>
+<li class="">
+<p><strong>serverPriority</strong>
+Server priority helps us to select MASTER server in clustered environment, it has to be unique for every server, highest priority is the lowest number (1 in case of MAIN server and 2 in case of BACKUP server).</p>
+</li>
+<li class="">
+<p><strong>listenOn</strong>
+List of addresses (separated by comma if more than one) on which server should listen (see http section for ports). If not specified all machine&#x27;s interfaces are enumerated and server binds to all of them (except for P-t-p and loopback ones).</p>
+</li>
+<li class="">
+<p><strong>clusterListenOn</strong>
+Specifies IP/hostname used for internal inter-server communication. If there are more network cards in servers it&#x27;s recommended to reserve one for cluster communication only. In case of two application servers, it&#x27;s recommended to wire them directly with a cross cable. If not specified default interface of server is used (probably first network interface).</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="persistence-1">persistence<a href="#persistence-1" class="hash-link" aria-label="Direct link to persistence" title="Direct link to persistence" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>database.server</strong>
+Primary on <strong>MAIN</strong> server, secondary on the <strong>BACKUP</strong> server
+This value is used for <strong>pg_dump</strong> process together with the values in <strong>server.ini</strong>. Value of <strong>database.server</strong> in <strong>server-local.ini</strong> specifies the server database role (primary, or secondary).</li>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="../admin-guide-server-maintenance/index.html"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Server Maintenance</div></a><a class="pagination-nav__link pagination-nav__link--next" href="../admin-guide-administrator-troubleshooting/index.html"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Frequently Asked Questions</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#serverini" class="table-of-contents__link toc-highlight">server.ini</a><ul><li><a href="#basic" class="table-of-contents__link toc-highlight">basic</a></li><li><a href="#smtp" class="table-of-contents__link toc-highlight">smtp</a></li><li><a href="#authentication" class="table-of-contents__link toc-highlight">authentication</a></li><li><a href="#http" class="table-of-contents__link toc-highlight">http</a></li><li><a href="#jws" class="table-of-contents__link toc-highlight">jws</a></li><li><a href="#api" class="table-of-contents__link toc-highlight">api</a></li><li><a href="#mobile" class="table-of-contents__link toc-highlight">mobile</a></li><li><a href="#maintenance" class="table-of-contents__link toc-highlight">maintenance</a></li><li><a href="#persistence" class="table-of-contents__link toc-highlight">persistence</a></li><li><a href="#rabbit" class="table-of-contents__link toc-highlight">rabbit</a></li><li><a href="#log" class="table-of-contents__link toc-highlight">log</a></li><li><a href="#backup" class="table-of-contents__link toc-highlight">backup</a></li><li><a href="#debug" class="table-of-contents__link toc-highlight">debug</a></li></ul></li><li><a href="#server-localini" class="table-of-contents__link toc-highlight">server-local.ini</a><ul><li><a href="#basic-1" class="table-of-contents__link toc-highlight">basic</a></li><li><a href="#persistence-1" class="table-of-contents__link toc-highlight">persistence</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Octopus Newsroom.</div></div></div></footer></div>
+</body>
+</html>

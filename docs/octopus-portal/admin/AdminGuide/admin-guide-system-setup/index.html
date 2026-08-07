@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-admin/AdminGuide/admin-guide-system-setup" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.1">
+<title data-rh="true">System Setup | Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" name="twitter:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" property="og:url" content="https://documentation-host/docs/admin/AdminGuide/admin-guide-system-setup"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="System Setup | Documentation"><meta data-rh="true" name="description" content="Advanced system configuration options can be found under Administration/System Setup. These settings are system-wide, all users will be affected by anything that you change here. Some of these settings, such as those under the System tab, should not be modified by the administrator unless advised to do so by Octopus Support. The below lists describe the available settings in the System Setup section tabs."><meta data-rh="true" property="og:description" content="Advanced system configuration options can be found under Administration/System Setup. These settings are system-wide, all users will be affected by anything that you change here. Some of these settings, such as those under the System tab, should not be modified by the administrator unless advised to do so by Octopus Support. The below lists describe the available settings in the System Setup section tabs."><link data-rh="true" rel="icon" href="../../../img/favicon_75.png"><link data-rh="true" rel="canonical" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-system-setup"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-system-setup" hreflang="en"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/admin/AdminGuide/admin-guide-system-setup" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Admin Guides","item":"https://documentation-host/docs/category/admin-guides"},{"@type":"ListItem","position":2,"name":"Admin guide","item":"https://documentation-host/docs/category/admin-guide"},{"@type":"ListItem","position":3,"name":"System Setup","item":"https://documentation-host/docs/admin/AdminGuide/admin-guide-system-setup"}]}</script><link rel="stylesheet" href="../../../assets/css/styles.9740d58e.css">
+<script src="../../../assets/js/runtime~main.eacfaf09.js" defer="defer"></script>
+<script src="../../../assets/js/main.85163f99.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>document.documentElement.setAttribute("data-theme","light"),document.documentElement.setAttribute("data-theme-choice","light"),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="../../../index.html"><div class="navbar__logo"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="../../../category/user-guides/index.html">All Guides</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="../../../category/user-guides/index.html"><span title="All guides" class="categoryLinkLabel_W154">All guides</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/user-guides/index.html"><span title="User Guides" class="categoryLinkLabel_W154">User Guides</span></a><button aria-label="Expand sidebar category &#x27;User Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guides/index.html"><span title="Admin Guides" class="categoryLinkLabel_W154">Admin Guides</span></a><button aria-label="Collapse sidebar category &#x27;Admin Guides&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/admin-guide/index.html"><span title="Admin guide" class="categoryLinkLabel_W154">Admin guide</span></a><button aria-label="Collapse sidebar category &#x27;Admin guide&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-4 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/advanced-automation-features-1/index.html"><span title="Advanced Automation Features" class="categoryLinkLabel_W154">Advanced Automation Features</span></a><button aria-label="Expand sidebar category &#x27;Advanced Automation Features&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-introduction/index.html"><span title="Introduction" class="linkLabel_WmDU">Introduction</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-terms-and-octopus-objects/index.html"><span title="Definition of Terms and Octopus Objects" class="linkLabel_WmDU">Definition of Terms and Octopus Objects</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-admin-interface/index.html"><span title="Admin Interface" class="linkLabel_WmDU">Admin Interface</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-definition-of-workflow/index.html"><span title="Definition of Workflow" class="linkLabel_WmDU">Definition of Workflow</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-tags/index.html"><span title="Custom tags" class="linkLabel_WmDU">Custom tags</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-story-locks-management/index.html"><span title="Story Locks Management" class="linkLabel_WmDU">Story Locks Management</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-spell-check-dictionaries/index.html"><span title="Spell-check Dictionaries" class="linkLabel_WmDU">Spell-check Dictionaries</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-assignments/index.html"><span title="Assignments" class="linkLabel_WmDU">Assignments</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-users-and-user-groups/index.html"><span title="Users and User Groups" class="linkLabel_WmDU">Users and User Groups</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-wires-email-rss-sms-fax/index.html"><span title="Wires, E-mails, RSS, SMS, Fax and other information sources" class="linkLabel_WmDU">Wires, E-mails, RSS, SMS, Fax and other information sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-rules-script/index.html"><span title="Octopus Rules Script" class="linkLabel_WmDU">Octopus Rules Script</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-notification-rules/index.html"><span title="Notification Rules" class="linkLabel_WmDU">Notification Rules</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-stories-export/index.html"><span title="Stories Export" class="linkLabel_WmDU">Stories Export</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-custom-print-forms/index.html"><span title="Custom Print Forms" class="linkLabel_WmDU">Custom Print Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-cg-control-configuration.xml"><span title="CG Control configuration" class="linkLabel_WmDU">CG Control configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="./index.html"><span title="System Setup" class="linkLabel_WmDU">System Setup</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-forms/index.html"><span title="Forms" class="linkLabel_WmDU">Forms</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-main-menu/index.html"><span title="Main Menu" class="linkLabel_WmDU">Main Menu</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-api/index.html"><span title="API" class="linkLabel_WmDU">API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-monitoring/index.html"><span title="Server Monitoring" class="linkLabel_WmDU">Server Monitoring</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-maintenance/index.html"><span title="Server Maintenance" class="linkLabel_WmDU">Server Maintenance</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-server-configuration/index.html"><span title="Server Configuration" class="linkLabel_WmDU">Server Configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../admin-guide-administrator-troubleshooting/index.html"><span title="Frequently Asked Questions" class="linkLabel_WmDU">Frequently Asked Questions</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/emergency-guide/index.html"><span title="Emergency guide" class="categoryLinkLabel_W154">Emergency guide</span></a><button aria-label="Expand sidebar category &#x27;Emergency guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="../../LanguageEditor/index.html"><span title="Language editor" class="linkLabel_WmDU">Language editor</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/log-reader/index.html"><span title="Log reader" class="categoryLinkLabel_W154">Log reader</span></a><button aria-label="Expand sidebar category &#x27;Log reader&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/mos-partner/index.html"><span title="MOS partner" class="categoryLinkLabel_W154">MOS partner</span></a><button aria-label="Expand sidebar category &#x27;MOS partner&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/octopus-agent-guides/index.html"><span title="Octopus Agent Guides" class="categoryLinkLabel_W154">Octopus Agent Guides</span></a><button aria-label="Expand sidebar category &#x27;Octopus Agent Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/additional-services-guide/index.html"><span title="Additional services guide" class="categoryLinkLabel_W154">Additional services guide</span></a><button aria-label="Expand sidebar category &#x27;Additional services guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="../../../index.html"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">All guides</span></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guides/index.html"><span>Admin Guides</span></a></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/admin-guide/index.html"><span>Admin guide</span></a></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">System Setup</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>System Setup</h1></header><p>Advanced system configuration options can be found under <strong>Administration/System Setup</strong>. These settings are system-wide, all users will be affected by anything that you change here. Some of these settings, such as those under the System tab, should not be modified by the administrator unless advised to do so by Octopus Support. The below lists describe the available settings in the System Setup section tabs.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="general">General<a href="#general" class="hash-link" aria-label="Direct link to General" title="Direct link to General" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>Timing Standard</strong> - Number of frames per second, available standards are PAL, NTSC and NTSCD. Only one timing standard can be used at the same time. PAL is 50 in objTB and NTSC is 60 in objTB - this value can be found in the mos object XML.</p>
+</li>
+<li class="">
+<p><strong>Client locale override</strong> - You can set default global locale setting. This will be forced to all users by default. Every user can set its own locale in the user profile when this option is unlocked by the administrator here first. If this option isn&#x27;t set, the client will use the OS locale instead.</p>
+</li>
+<li class="">
+<p><strong>Idle disconnection timeout [m]</strong> - Users will be disconnected if they do not press any key on the keyboard or click with the mouse button for more than the specified time.</p>
+</li>
+<li class="">
+<p><strong>Client download of UNC-located files through server</strong> - The files as lowres proxies and thumbnails can be accessed via the server or directly from the client machine. The shared folder has to be set with read rights for everyone without authentication when accessing the path through the server.</p>
+</li>
+<li class="">
+<p><strong>Streaming of attached video files rather than download + open</strong> - This speeds up the loading and playback of the files stored on the server received from the agency. Streaming is much faster in case that the files are very big - agency HD clips.</p>
+</li>
+<li class="">
+<p><strong>Default reading speed [ms/char]</strong> - The read-rate that will be used to calculate the duration of script text when a presenter is not assigned or the assigned presenter has not set their read-rate.</p>
+</li>
+<li class="">
+<p><strong>Reading speed helper text</strong> - You can change the text used in the reading speed calculation dialogue to the local language, the exact length of the text does not matter.</p>
+</li>
+<li class="">
+<p><strong>First day of week</strong> - Select the day of the week that will be the first day in the Scheduler.</p>
+</li>
+<li class="">
+<p><strong>Display week numbers</strong> - Enables the week numbers in the calendars.</p>
+</li>
+<li class="">
+<p><strong>Drag-drop recognition threshold [pixels]</strong> - This sets the range of pixels for the minimum movement required for a drag and drop and the range around the pointer that will start scrolling within a tab.</p>
+</li>
+<li class="">
+<p><strong>Drag-drop default action Story/Jingle/Template -&gt; Story</strong></p>
+<ul>
+<li class=""><strong>COPY</strong> - Drag and drop creates an independent copy of the story in a different location.</li>
+<li class=""><strong>MOVE</strong> - Drag and drop moves the story to a different location.</li>
+<li class=""><strong>ASSIGN</strong> - Drag and drop creates a linked story in a different location.</li>
+<li class=""><strong>TEMPLATE ACTION</strong> - The behaviour is based on the setting on the story template level. Template-based action can be either Link story (default) or Copy story.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Drag-drop default action Non-Story -&gt; Story</strong></p>
+<ul>
+<li class=""><strong>COPY</strong> - Drag and drop creates an independent copy of the story in a different location.</li>
+<li class=""><strong>MOVE</strong> - Drag and drop moves the story to a different location.</li>
+<li class=""><strong>ASSIGN</strong> - Drag and drop creates a linked story in a different location.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Drag-drop default action My Stories/My Stuff -&gt; Story</strong></p>
+<ul>
+<li class=""><strong>COPY</strong> - Drag and drop creates an independent copy of the story in a different location.</li>
+<li class=""><strong>MOVE</strong> - Drag and drop moves the story to a different location.</li>
+<li class=""><strong>ASSIGN</strong> - Drag and drop creates a linked story in a different location.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Drag-drop default action any/Story -&gt; My Stories/My Stuff</strong></p>
+<ul>
+<li class=""><strong>COPY</strong> - Drag and drop creates an independent copy of the story in a different location.</li>
+<li class=""><strong>MOVE</strong> - Drag and drop moves the story to a different location.</li>
+<li class=""><strong>ASSIGN</strong> - Drag and drop creates a linked story in a different location.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Drag-drop default action Assignment -&gt; Assignment</strong></p>
+<ul>
+<li class=""><strong>COPY</strong> - Drag and drop creates an independent copy of the assignment in a different location.</li>
+<li class=""><strong>MOVE</strong> - Drag and drop moves the assignment to a different location.</li>
+<li class=""><strong>ASSIGN</strong> - Drag and drop creates a linked assignment in a different location.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Copy remote files when added</strong> - Affects the behaviour of <strong><em>Add files(s)</em></strong> actions, as well as drop actions: files from a Windows File Sharing source will be uploaded as UPLOADED_FILE attachment if the checkbox is ticked while such files will be linked as URL-type attachment, containing the UNC path when the checkbox is cleared.</p>
+</li>
+<li class="">
+<p><strong>Rundown naming pattern</strong> - This pattern is used for the rundown names when generated (pattern is only applied to new ones and the ones you reschedule). The name can contain the following patterns:</p>
+<ul>
+<li class=""><strong><code>%CHANNEL</code></strong> - Name of the channel.</li>
+<li class=""><strong><code>%NAME(%TYPE)</code></strong> - Rundown name if manually set, if not rundown type instead.</li>
+<li class=""><strong><code>%NAME</code></strong> - Rundown name (if manually set, otherwise blank).</li>
+<li class=""><strong><code>%TYPE</code></strong> - Rundown type.</li>
+<li class=""><strong><code>%START</code></strong> - Scheduled start in SMART format (no date for today).</li>
+<li class=""><strong><code>%YEAR</code></strong> - Year of the scheduled start in YYYY format.</li>
+<li class=""><strong><code>%MONTH</code></strong> - Month of the scheduled start in MM format.</li>
+<li class=""><strong><code>%DAY</code></strong> - Day of the scheduled start in DD format.</li>
+<li class=""><strong><code>%HOUR</code></strong> - Hour of the scheduled start in HH and 24h format.</li>
+<li class=""><strong><code>%MINUTE</code></strong> - Minute of the scheduled start in MM format.</li>
+<li class=""><strong><code>%SECOND</code></strong> - Second of the scheduled start in SS format.</li>
+</ul>
+<p>The default value is <strong><code>%TYPE %START</code></strong> - the <strong><code>%START</code></strong> uses the system locale.</p>
+</li>
+<li class="">
+<p><strong>Maximum age of protected rundowns [days]</strong> - How long the rundown stays protected in terms of story archive protection.</p>
+</li>
+<li class="">
+<p><strong>Archiving of rundown protects stories in other rundowns</strong> - This setting protects the stories in other rundowns when the story is assigned to multiple locations and some of the rundowns/stories in the story folder are archived.</p>
+</li>
+<li class="">
+<p><strong>Archiving of rundown protects stories in folders</strong> - This setting protects the stories in other story folders when the story is assigned to multiple locations and some of the rundowns/stories in the story folder are archived.</p>
+</li>
+<li class="">
+<p><strong>Copying of rundown also copies its stories</strong> - You can copy just the rundown properties with the rundown or the whole content.</p>
+</li>
+<li class="">
+<p><strong>List action opens rundown</strong> - Double click in the Rundown schedule opens the Rundown properties. It opens the rundown content by enabling this option.</p>
+</li>
+<li class="">
+<p><strong>Check unique story names in shows</strong> - It checks the story names in the rundowns. You cannot have more than one story with the same name in the same rundown when enabled.</p>
+</li>
+<li class="">
+<p><strong>Check unique story names in folders</strong> - It checks the story names in the story folders. You cannot have more than one story with the same name in the same story folder for the same schedule day when enabled.</p>
+</li>
+<li class="">
+<p><strong>The time after which inactive tab becomes idle [s]</strong> - Some tabs with dynamic changes can consume a lot of resources. This setting lowers the client consumption of resources.</p>
+</li>
+<li class="">
+<p><strong>Scripting engine</strong> - Default or RHINO. Engine used for custom export scripts and other scripts as well.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="gui">GUI<a href="#gui" class="hash-link" aria-label="Direct link to GUI" title="Direct link to GUI" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Users can modify forms</strong> - Users can not change the position of the columns in the forms and can not enable/disable the columns in the forms when disabled.</li>
+<li class=""><strong>Inactive tab overlay colour</strong> - This colour is used to distinguish between the active and inactive tab in the splits. Change is applied after client restart.</li>
+<li class=""><strong>Inactive tab overlay alpha (0.0-1.0)</strong> - Alpha channel of the colour set in Inactive tab overlay colour setting. It is basically opacity of the colour.</li>
+<li class=""><strong>Max number of characters in the input text</strong> - How many characters you can insert in the input text box as Story name, Wire name, etc.</li>
+<li class=""><strong>Delay of list sorting recommendation [s]</strong> - default is 20 seconds</li>
+<li class=""><strong>Alternate row shading [%]</strong> - Background colour difference of even lines in the list.</li>
+<li class=""><strong>Enable CEF media player</strong> - when MPEG-DASH format is used for the lowres the CEF media player should be used.</li>
+<li class=""><strong>Enable VLC media player</strong> - It forces 32bit VideoLAN player for lowres preview. Player must be locally installed on each client. If VLC is not available, it tries JavaFX (if enabled) or default system player as Windows Media Player or QuickTime, when neither of the options is enabled.</li>
+<li class=""><strong>Enable CEF (Chromium Embedded Framework) browser</strong> - Uses embedded chromium browser for the URL links instead of the Operating System native browser.</li>
+<li class=""><strong>RTL wrong layout (line break with spaces at the end) workaround</strong> - Should be enabled when customer is using RTL language and experiences issues with the selection of the text, change requires restart of the client.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="story">Story<a href="#story" class="hash-link" aria-label="Direct link to Story" title="Direct link to Story" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Story template order</strong> - defines how are the story templates ordered in the quick story buttons in the toolbar in the story folders and rundowns. This option require reopen the client to see the changes.<!-- -->
+<ul>
+<li class=""><strong>Alphabetical</strong> - story templates are ordered alphabetically in the toolbar (Ordered button is disabled in the administration of story templates)</li>
+<li class=""><strong>Position</strong> - story templates are ordered manually in the toolbar (Ordered button is enabled/toggled in the administration of story templates so it is easier to realize what the current order is)</li>
+</ul>
+</li>
+<li class=""><strong>Story notification</strong> - Notifications about the story changes. This is applied together with the widget source settings. There are following options:<!-- -->
+<ul>
+<li class=""><strong>Reporter assignment</strong> - notifications about the changes of the assigned reporters</li>
+<li class=""><strong>Planned duration</strong> - notifications about the changes in the planned duration</li>
+<li class=""><strong>Status</strong> - notifications about the changes in the story statuses</li>
+<li class=""><strong>Script</strong> - notifications about the changes in the story script</li>
+<li class=""><strong>Any modification</strong> - notifications about the all above mentioned changes</li>
+</ul>
+</li>
+<li class=""><strong>Expired story action</strong>
+<ul>
+<li class=""><strong>None</strong> - no story expiration action is configure</li>
+<li class=""><strong>Delete</strong> - story will be deleted after the date configured in the <strong><em>Expired story field</em></strong></li>
+<li class=""><strong>Archive</strong> - story will be archived after the date configured in the <strong><em>Expired story field</em></strong></li>
+</ul>
+</li>
+<li class=""><strong>Expired story field</strong>
+<ul>
+<li class=""><strong>Expiration</strong> - date field will be available in the New/Edit story dialogue</li>
+<li class=""><strong>Schedule to</strong> - date in schedule will be considered as the date for the expired story action</li>
+</ul>
+</li>
+<li class=""><strong>Story schedule is defined by a range of dates</strong> - Story can be scheduled for one day or for range of dates. You will see two date boxes (from/to) in the New/Edit story dialogue instead of just one.</li>
+<li class=""><strong>Script timecode format</strong>
+<ul>
+<li class=""><strong>FULL</strong> - time code in frames (HH:MM:SS<!-- -->:FF<!-- -->=00:00:00:00)</li>
+<li class=""><strong>SMART</strong> - timecode in minutes and second (0:00)</li>
+</ul>
+</li>
+<li class=""><strong>Add version number to copied stories</strong> - When ticked a version number in brackets will be added to the title of copied stories.</li>
+<li class=""><strong>Delete history when archiving</strong> - When checked, the history versions of stories will be removed from archived stories. This is recommended to prevent wasting DB space.</li>
+<li class=""><strong>Copy history when copying</strong> - Users will copy the story history versions together with the story when it is copied if this option is enabled.</li>
+<li class=""><strong>Slug hit time affects rundown start and duration</strong> - The rundown start and duration will be affected when somebody uses <strong><code>Set retime</code></strong> under the <strong><code>Timer</code></strong> in the rundown. It&#x27;s duration will be recalculated accordingly.</li>
+<li class=""><strong>Total History Versions</strong> - The number of previously saved versions that are available in script history. By default -1, which means infinite amount of versions.</li>
+<li class=""><strong>Merge consecutive changes by one user</strong> - changes done by the same user will be merged together in the interval specified in <strong><em>Merge interval [m]</em></strong></li>
+<li class=""><strong>Merge interval [m]</strong> - how often the changes will be merged together</li>
+<li class=""><strong>Trash story days limit [d]</strong> - The number of days that stories will remain before being automatically purged. By default 7.</li>
+<li class=""><strong>Status field content</strong>
+<ul>
+<li class=""><strong>State text</strong> - only the status text will be visible in the story status</li>
+<li class=""><strong>Initials of last modifier</strong> - only the initials of the last modifier will be visible in the story status</li>
+<li class=""><strong>Both state text and initials</strong> - status text and initials of last modifier will be visible in the story status</li>
+</ul>
+</li>
+<li class=""><strong>Rundown export path</strong> - The path where rundowns set to be exported will be exported to.</li>
+<li class=""><strong>Export rundown as individual stories too</strong> - You can define whether the exported rundowns will be one big file per rundown or also one file for every individual story.</li>
+<li class=""><strong>Export rundown in TXT format</strong> - You can choose whether the exported rundowns will be in the textual format.</li>
+<li class=""><strong>Export rundown in XML format</strong> - You can choose whether the exported rundowns will be in the XML format.</li>
+<li class=""><strong>Story folder export path</strong> - The path where stories in folders set to be exported will be exported to.</li>
+<li class=""><strong>Export story in TXT format</strong> - You can choose whether the exported stories will be in the textual format.</li>
+<li class=""><strong>Export rundown in XML format</strong> - You can choose whether the exported stories will be in the XML format.</li>
+<li class=""><strong>Replace all non-ascii characters in folder/file names</strong> -</li>
+<li class=""><strong>Story group delimiter</strong> - Any symbol that will specify the prefix for the story group. Most of the time dash (-) or slash (/), but it can be anything else. You can drag and drop multiple stories as one when they are grouped together. Example is story with name PRESIDENT-Part1 and PRESIDENT-Part2 - this will create story group PRESIDENT and you can treat with the group as with one story.</li>
+<li class=""><strong>Story group width [px]</strong> - Default width of the story group when story group delimiter is configured.</li>
+<li class=""><strong>Rundown Lock Picker Group</strong> - Users in the group specified here are able to modify locked rundowns no matter how lock extents are configured, the user that locked the rundown and administrators are similarly unaffected. This is different to a user rights group - if necessary add the <strong><em>User groups</em></strong> section to the menu, create some group there (the group must be Public-Read Only) and assign some members. Now you can select that group in this drop down.</li>
+<li class=""><strong>Rundown Lock Extent</strong> - Definition of parts of the rundown that will be locked by locking the rundown. If nothing is selected the users won&#x27;t be able to remove stories from the locked rundown, but everything else will still be unlocked.<!-- -->
+<ul>
+<li class=""><strong>SCRIPT</strong> - save script, story commit (production requirement)</li>
+<li class=""><strong>SLUG</strong> - renumber, save slug edit dialog, set Hit time, inline editing</li>
+<li class=""><strong>OTHER</strong> - create new slug, slug archive, skip, move, edit (existing) show, archive show, delete show</li>
+</ul>
+</li>
+<li class=""><strong>Only the locker of rundown can unlock it</strong> - Only the user who locked the rundown can unlock it if enabled. Very dangerous option.</li>
+<li class=""><strong>Story clip ids/in-outs mode</strong> - You can configure what MOS objects will be visible in the Clips column. Bound MOS objects are completely excluded.<!-- -->
+<ul>
+<li class=""><strong>All media</strong> - MOS objects in elements as well the MOS objects in script will be visible</li>
+<li class=""><strong>Element media</strong> - Only clips in elements will be visible</li>
+<li class=""><strong>MOS command media</strong> - Only clips in script (subelements) will be visible</li>
+</ul>
+</li>
+<li class=""><strong>Story clip ids element format</strong> - Clips column can contain label of the element or the system type of the element in front of the name of every each clip.<!-- -->
+<ul>
+<li class=""><strong>None</strong> - Nothing is visible in front of the name of the clip</li>
+<li class=""><strong>Type</strong> - System type of the element is visible in front of the name of the clip</li>
+<li class=""><strong>Label</strong> - Label of the element is visible in front of the name of the clip</li>
+</ul>
+</li>
+<li class=""><strong>Story clip ids tape element format</strong>
+<ul>
+<li class=""><strong>Name</strong> - Name is visible in the Clips column</li>
+<li class=""><strong>Id</strong> - ID is visible in the Clips column</li>
+</ul>
+</li>
+<li class=""><strong>Using MOS channels</strong> - Enables the option to assign MOS channels. These have to be configured in the particular device, typically playout, in the device configuration under Channels tab. See the MOSAgent guide for more information.</li>
+<li class=""><strong>Using production requirement</strong> - This option is for committed stories only. This will give you an ability to Commit story (basically replace the story by prerecorded clip). It also enables <em>Should be recorded</em> checkbox in the New story dialogue and in the Rundown template and Rundown attributes dialogue.</li>
+<li class=""><strong>Script alternative mode</strong>
+<ul>
+<li class=""><strong>Text only</strong> - the elements are shared between the alternatives, only text differs</li>
+<li class=""><strong>Whole script</strong> - whole script can be different, elements, text, technical part</li>
+</ul>
+</li>
+<li class=""><strong>Drag stories by name only</strong> - You can drag the story just and only by its name, it will not work with anything else.</li>
+<li class=""><strong>Max clip whisperer results [items]</strong> - How many results</li>
+<li class=""><strong>Script MOS object import script</strong> - JavaScript converting dragged text to a MOS object XML. Used with David integration. </li>
+<li class=""><strong>Media browser width [px]</strong> - Default width of the Media window when opened from the story script with <strong>F4</strong> or by <strong><em>Browse...</em></strong>.</li>
+<li class=""><strong>Media browser height [px]</strong> - Default height of the Media window when opened from the story script with <strong>F4</strong> or by <strong><em>Browse...</em></strong>.</li>
+<li class=""><strong>Show full story folder path</strong> - Show the full story folder path in the header of the story folder, in the tab and in the location dialogue (<strong><code>Locate</code></strong>). This is very useful when some folders have same name but different parent folders and you want to see the full path.</li>
+<li class=""><strong>Manual element channel</strong> - You can define foreground and background colour of the font of the manually assigned mosItemChannels.</li>
+<li class=""><strong>Mosart option selector</strong> - Enables the advance automation templates filtering. See the <a class="" href="../AdvancedAutomation/automation-filtering/index.html">automation-filtering</a>.</li>
+<li class=""><strong>Mosart variant is optional</strong> - Leaves the &quot;variant&quot; field of the automation object empty after manually inserting the bound object. This forces user to select some variant manually instead of using the default. It also prevents triggering the advanced sub-element rules by the default variant before user has a chance to change it.</li>
+<li class=""><strong>Story scripts</strong> - Can contain JS that interacts with the story editor. See <a class="" href="../AdvancedAutomation/story-scripts/index.html">story-scripts</a> for more.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="wires">Wires<a href="#wires" class="hash-link" aria-label="Direct link to Wires" title="Direct link to Wires" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Read Text Colour</strong> - The colour of read wire title text.</li>
+<li class=""><strong>Flash Text Colour</strong> - The colour of flash wire title text.</li>
+<li class=""><strong>Flash Highlight Colour</strong> - The colour of flash wire highlighting.</li>
+<li class=""><strong>Read Flash Text Colour</strong> - The colour of read flash wire title text.</li>
+<li class=""><strong>Read Flash Highlight Colour</strong> - The colour of read flash wire highlighting.</li>
+<li class=""><strong>Force Flash to Everyone</strong> - All users will receive flash notification.</li>
+<li class=""><strong>Wire description length (zero for none) [characters]</strong> - Some received wires can contain description field. This can be added to the form and it is already present if you enable the extended form by right click on column name and click on <strong><em>Show extended</em></strong> option in the context menu.</li>
+<li class=""><strong>Default folder age limit [days]</strong> - How long does the wire stays in the wire folder before it is deleted. This value is used as default when you are creating wire folder.</li>
+<li class=""><strong>Default folder limit [# messages]</strong> - How many wires is stored in the folder before they are deleted. The oldest are deleted first. This value is used as default when you are creating wire folder.</li>
+<li class=""><strong>Default source field value</strong> - The option to display the source of manually created wires<!-- -->
+<ul>
+<li class="">Username</li>
+<li class="">Fully Qualified folder name</li>
+<li class="">Short folder name</li>
+</ul>
+</li>
+<li class=""><strong>Notification rules:</strong>
+<ul>
+<li class="">Enabled - private and shared notification rules are enabled</li>
+<li class="">Private only - only private rules can be created, no shared rules can be configured</li>
+<li class="">Disabled - no rules can be configured</li>
+</ul>
+</li>
+<li class=""><strong>Minimal notification rule text token length [characters]</strong> - Number of characters that is accepted as a non-empty text by a notification rule.</li>
+<li class=""><strong>Allow creating empty notification rule to receive all. Use at yours risk</strong> - You can create rule with empty string which is the wildcard. This can have significant impact on the performance when it is not used in smart way. With this option you can create rule that the users can be notified about all messages received in some particular folder.</li>
+<li class=""><strong>Favourite wire age limit [days]</strong> - How long does the wire stays in the wire folder before it is deleted if it is marked as favourite.</li>
+<li class=""><strong>Favourite wire count limit [# messages]</strong> - How many wires can be marked as favourite before the oldest one marked as the favourite is deleted.</li>
+<li class=""><strong>Initial list length [items]</strong> - Initial list length of the wire folder.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="assignment">Assignment<a href="#assignment" class="hash-link" aria-label="Direct link to Assignment" title="Direct link to Assignment" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Repeating assignment items limit [count]</strong> - Maximum number of assignments that can be created as a result of a single repeating rule.</li>
+<li class=""><strong>Assignment trash days limit [d]</strong> - The number of days that assignments will remain before being automatically purged. By default 7.</li>
+<li class=""><strong>Show comments in the assignment detail</strong> - you can disable the comments tab in the assignment details which effectively disables the whole feature for the assignments.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cg">CG<a href="#cg" class="hash-link" aria-label="Direct link to CG" title="Direct link to CG" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>Width [px]</strong> - Default width of a CG template in pixels</p>
+</li>
+<li class="">
+<p><strong>Height [px]</strong> - Default height of a CG template in pixels</p>
+</li>
+<li class="">
+<p><strong>Default CG background</strong> - Default background colour of the CG in the CG preview.</p>
+</li>
+<li class="">
+<p><strong>CG duration mode</strong> - Whether to include IN and OUT or IN and DURATION time fields for CG&#x27;s.</p>
+</li>
+<li class="">
+<p><strong>CG timecode format</strong></p>
+<ul>
+<li class="">FULL - time code in frames (HH:MM:SS<!-- -->:FF<!-- -->=00:00:00:00)</li>
+<li class="">SMART - timecode in minutes and second (0:00).</li>
+</ul>
+</li>
+<li class="">
+<p><strong>CGControl response timeout [ms]</strong> - The connection with the CGControl is reseted after this amount of milliseconds.</p>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="notification">Notification<a href="#notification" class="hash-link" aria-label="Direct link to Notification" title="Direct link to Notification" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>General notification message limit [days]</strong> - You can define how many days the general notifications stay in the database.</li>
+<li class=""><strong>Wire notification message limit [days]</strong> - You can define how many days the wire notifications stay in the database.</li>
+<li class=""><strong>User to user message limit (zero means no limit) [days]</strong> - You can define how many days the user-to-user notifications stay in the database.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="system">System<a href="#system" class="hash-link" aria-label="Direct link to System" title="Direct link to System" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Initial list length [items]</strong> - Default length of all lists in the Octopus Client. Keep in mind that this can have serious impact on the performance if the value is unreasonably high. Default is 500.</li>
+<li class=""><strong>Additional list chunk size [items]</strong> - How many entries will be loaded additional when click on <strong><em>Load more ...</em></strong> in the bottom of the list.</li>
+<li class=""><strong>Max list length [items]</strong> - Total maximum number of entries in the list.</li>
+<li class=""><strong>Max fulltext results [items]</strong> - This value defines how many results you will see in the list when using Fulltext box in the particular section.</li>
+<li class=""><strong>Max spotlight results [items]</strong> - This value defines how many results will be visible in the list when using Global search in the right upper corner.</li>
+<li class=""><strong>Fulltext in lists gives priority to newer data</strong> - Newer data are preferred in the fulltext results when enabled. Otherwise most relative results are shown.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="debug">Debug<a href="#debug" class="hash-link" aria-label="Direct link to Debug" title="Direct link to Debug" translate="no">​</a></h3>
+<p>Debug tab is available only in Debug mode. You can find advanced system settings there, but keep in mind that it should not be modified unless advised by Octopus Support.</p>
+<ul>
+<li class="">
+<p><strong>Use TextLayout for list rendering</strong> - This was introduced as an improvement of the performance issues caused by wrapping certain languages/fonts (namely Hindi).</p>
+</li>
+<li class="">
+<p><strong>Refresh fulltext search lists</strong> -</p>
+</li>
+<li class="">
+<p><strong>Server event merging interval [ms]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Client event merging interval [ms]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Max AS decisions</strong> -</p>
+</li>
+<li class="">
+<p><strong>Main menu rundown reload interval [s]</strong> - How often is the rundown range in the menu reloaded when configured. Default is 06 seconds. Lower value would make sense only if the rundowns would be created every 30 seconds for example.</p>
+</li>
+<li class="">
+<p><strong>Max fulltext reader age [ms]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Fulltext indexing merge interval [ms]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Dead server remote timeout [ms]</strong> - How long does the server wait before it claims the server as DEAD, if the server is unreachable.</p>
+</li>
+<li class="">
+<p><strong>Max file transfer size [bytes]</strong> - Size of the chunks provided by the server to the users when trying to download something from the server. 5 MB is default value.</p>
+</li>
+<li class="">
+<p><strong>Message queue ACK timeout [ms]</strong> - This value defines how long does the server waits for the acknowledge before timeout. Should you ever need it you can reload this value without server restart, start the debug console in the client and run this command on the server <strong>s.getMessageQueue().readConfig();</strong>. You can check that the value changed by running the following command: <strong>get(s.getMessageQueue(), &quot;msgQueueAckTimeout&quot;)</strong>.</p>
+</li>
+<li class="">
+<p><strong>Message queue commit timeout [ms]</strong> - This value defines how long does the server waits before it terminates the commit message. Should you ever need it you can reload this value without server restart, start the debug console in the client and run this command on the server <strong>s.getMessageQueue().readConfig();</strong>. You can check that the value changed by running the following command: <strong>get(s.getMessageQueue(), &quot;msgQueueCommitTimeout&quot;)</strong>.</p>
+</li>
+<li class="">
+<p><strong>Max transaction retry count</strong> - How many times is transaction triggered when previous attempt has failed.</p>
+</li>
+<li class="">
+<p><strong>Basic transaction retry delay [ms]</strong> - Delay between retry of the failed transaction.</p>
+</li>
+<li class="">
+<p><strong>Max transaction message delivery wait [ms]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Unvacuumed data warning threshold [MB]</strong> - Threshold after the client shows the warning message about the problem with autovacuum.</p>
+</li>
+<li class="">
+<p><strong>Max transaction duration [s]</strong> - Maximum duration of the transaction.</p>
+</li>
+<li class="">
+<p><strong>Min transaction duration to log QL [ms]</strong> - Define what the minimal transaction duration must be, that it would be logged in the <strong><code>QL.log</code></strong>.</p>
+</li>
+<li class="">
+<p><strong>Rundown scheduling interval [s]</strong> - How often does the server check the schedule plans whether there are some rundowns to be created automatically.</p>
+</li>
+<li class="">
+<p><strong>Story update interval [s]</strong> - This value defines how often is the story updated. There is another setting in the story config where you can set the Script update period.</p>
+</li>
+<li class="">
+<p><strong>Orphan deletion interval [s]</strong> - How often does the server check whether there are some orphans to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Wire deletion interval [s]</strong> - How often does the server check whether there are some wires to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Wire deletion maximum batch size [items]</strong> - How many wires are deleted in one batch.</p>
+</li>
+<li class="">
+<p><strong>Trash deletion interval [s]</strong> - How often does the server check whether there are some stories in the story trash to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Assignment trash deletion interval [s]</strong> - How often does the server check whether there are some assignments in the assignment trash to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Notification deletion interval [s]</strong> - How often does the server check whether there are some notifications in to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Unfinished file deletion interval [s]</strong> - How often does the server check whether there are some unfinished files in the <code>/server/data/</code> folder to be deleted.</p>
+</li>
+<li class="">
+<p><strong>Max trash cleanup items in one run</strong> - How many items can be deleted in one run from story trash.</p>
+</li>
+<li class="">
+<p><strong>Max assignment trash cleanup items in one run</strong> - How many items can be deleted in one run from assignments trash.</p>
+</li>
+<li class="">
+<p><strong>Max expired stories in one run</strong> - How many expired stories can be handled in one run.</p>
+</li>
+<li class="">
+<p><strong>Max auto-action item in one run [items]</strong> - How many items can be processes at the same time in one run.</p>
+</li>
+<li class="">
+<p><strong>Max assignment folder auto-action item in one run [items]</strong> - How many items can be processes at the same time in one run in assignments folders.</p>
+</li>
+<li class="">
+<p><strong>Folder auto-action interval [s]</strong> - How often does the server check whether there are some stories in the story folders to be archived/exported and deleted/exported only/deleted.</p>
+</li>
+<li class="">
+<p><strong>Assignment folder auto-action interval [s]</strong> - How often does the server check whether there are some assignments in the assignment folders to be created/archived/deleted.</p>
+</li>
+<li class="">
+<p><strong>Social destination auto-action interval [s]</strong> - How often are the automatic action triggered.</p>
+</li>
+<li class="">
+<p><strong>Max rundowns in one run [items]</strong> - How many rundowns can be processes at the same time in one run.</p>
+</li>
+<li class="">
+<p><strong>Rundown auto-action interval [s]</strong> - How often does the server check whether there are some rundowns to be archived/exported and deleted/exported only/deleted.</p>
+</li>
+<li class="">
+<p><strong>Rundown auto-action retry interval after failure [s]</strong> - How long the server waits until the auto-action is triggered again when the previous one has failed.</p>
+</li>
+<li class="">
+<p><strong>Social media update interval [s]</strong> - This value defines how often are the social media updated. There are additional setting of refresh interval per social media destination (Select particular destination, click on <strong><code>Edit</code></strong>) and switch to the <strong><em>Advanced</em></strong> tab.</p>
+</li>
+<li class="">
+<p><strong>Social user profile synchronization interval [d]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Social destination synchronization interval [d]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Memory logging interval [s]</strong> - How often is the memory usage logged.</p>
+</li>
+<li class="">
+<p><strong>Thread logging interval [s]</strong> - How often are the threads logged.</p>
+</li>
+<li class="">
+<p><strong>OS process logging interval [s]</strong> - How often are the OS processes logged.</p>
+</li>
+<li class="">
+<p><strong>DB process logging interval [s]</strong> - How often are the database processes logged.</p>
+</li>
+<li class="">
+<p><strong>Client ping timeout [s]</strong> - If the client does not ping the server for the configured value of seconds it will try to connect to the <strong><em>BACKUP</em></strong> server if configured.</p>
+</li>
+<li class="">
+<p><strong>Agent ping timeout [s]</strong> - If the agent does not ping the server for the configured value of seconds it will try to connect to the <strong><em>BACKUP</em></strong> server if configured.</p>
+</li>
+<li class="">
+<p><strong>Fulltext indexing batch size [items]</strong> - How many items will be indexed in one batch. Size of this value can have significant impact on the server performance when it is set too big.</p>
+</li>
+<li class="">
+<p><strong>Fulltext indexing batch delay [ms]</strong> - You can configure delay between every fulltext batch. This is very useful to not make such a big load to the server performance.</p>
+</li>
+<li class="">
+<p><strong>Change in access rights reloads AS subscriptions</strong> - Changes in the group rights will trigger reload of the rights on all connected clients. Can be disabled in case you would like to turn this function off for some troubleshooting or in some edge case you would not want the rights to be reloaded automatically on all clients.</p>
+</li>
+<li class="">
+<p><strong>Max clauses of wildcard queries [clauses]</strong> -</p>
+</li>
+<li class="">
+<p><strong>Max allowed number of words in fulltext queries [words]</strong> - You can define how many words can user write into the search boxes. This affects Fulltext search as well as Global search. The user gets message &quot;Your query contains too many words&quot;.</p>
+</li>
+<li class="">
+<p><strong>Fulltext fuzzyness level</strong> - Based on the Damerau-Levensthein algorithm (<a href="https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance" target="_blank" rel="noopener noreferrer" class="">link</a>) Lucene does not have to return only the exact words you are looking for, but also slightly similar words so the search is a little bit fuzzy, for instance when you are looking for a word &quot;party?&quot; you will get as a result also words &quot;parts&quot;, &quot;panty&quot;, &quot;partly&quot; etc., or when you search for &quot;pint?&quot; you will get a word &quot;paint&quot; as well, or &quot;pocket?&quot; you will get &quot;packet&quot; and &quot;packer&quot; as well. The fuzzyness level controls how big the difference might be. In order to search with fuzzyness enabled you have to use a question mark (?) at the end of your query.</p>
+</li>
+<li class="">
+<p><strong>Rundown start and duration recalculation interval [s]</strong> - How often are the rundown start and rundown duration recalculated.</p>
+</li>
+<li class="">
+<p><strong>ActiveX thread stack size [bytes]</strong> (0 means system default)</p>
+</li>
+<li class="">
+<p><strong>Exclude server actions from SimpleLogger</strong> - Server action will be omitted in the <code>simpleLogger.log</code> and you will not see them in the <code>SimpleLogger.log</code>.</p>
+</li>
+<li class="">
+<p><strong>Send all visible fields as hidden [DEBUG]</strong> -</p>
+</li>
+<li class="">
+<p><strong>OWS download timeout</strong> - Timeout for OctopusWebStart (downloading the Octopus client), handy in case of unstable or unreliable connection to the server.</p>
+</li>
+<li class="">
+<p><strong>Used memory warning threshold [%]</strong> - When the percentage of memory that is in use (compared to the maximum allowed memory) is higher than this, server will start sending messages to widgets and e-mail, default is 80%.</p>
+</li>
+<li class="">
+<p><strong>Used memory warning period [m]</strong> - the period of these warnings, default is 5 minutes</p>
+</li>
+<li class="">
+<p><strong>Used memory heap dump threshold</strong> - when the percentage of memory that is in use (compared to the maximum allowed memory) is higher than this, server will dump memory to a <code>&lt;filename&gt;.hprof</code> file (every 20 minutes), so we can analyze it, default is 97%</p>
+<div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>warning</div><div class="admonitionContent_BuS1"><p>This freezes the server until the heap is fully generated! It can take few seconds only, but it depends on the performance of the server.</p></div></div>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mobile">Mobile<a href="#mobile" class="hash-link" aria-label="Direct link to Mobile" title="Direct link to Mobile" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Amount of shows before &quot;current&quot; [items]</strong> - How many past shows are visible in the Tablet Android/iOS app v1.</li>
+<li class=""><strong>Amount of shows after &quot;current&quot; [items]</strong> - How many future shows are visible in the Tablet Android/iOS app v1.</li>
+<li class=""><strong>Separate mobile password</strong> - When enabled the users that are using Mobile/Tablet application have to use Mobile password-can be configured in the user profile of each user. Users are using the same password as for the Desktop client when disabled.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mos">MOS<a href="#mos" class="hash-link" aria-label="Direct link to MOS" title="Direct link to MOS" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Using MOS ready to air</strong> - it allows the usage of NOT READY/READY TO AIR editorial status of the Rundown. This allows setting manually READY TO AIR Rundown status that is required by some playout MOS devices to allow its content via the option <strong><code>Toggle ready</code></strong> under the <strong><code>MOS</code></strong> button in the Rundown toolbar.</li>
+<li class=""><strong>Mark rundowns aired</strong> - It removes all received MOS statuses in the particular rundown automatically when MOS deactivated.<!-- -->
+<ul>
+<li class=""><strong>Never</strong> - rundown will never be marked as aired.</li>
+<li class=""><strong>When deactivated</strong> - rundown will be marked as aired when MOS deactivated.</li>
+<li class=""><strong>When off-air status</strong> - rundown will be marked as aired when Octopus receives MOS status with STOP - check the <strong><em>Status</em></strong> options in the MOSAgent guide for more information.</li>
+</ul>
+</li>
+<li class=""><strong>Remove manual activations after [minutes] (0 disables)</strong> - You can MOS deactivate the rundown automatically if the rundown was MOS activated manually after configured amount of minutes. The rundown will be automatically MOS deactivated configured number of minutes after the scheduled end of the rundown.</li>
+<li class=""><strong>OS Object identifier search mode:</strong>
+<ul>
+<li class="">from the beginning</li>
+<li class="">from the end</li>
+</ul>
+</li>
+<li class=""><strong>URL of directory with AVELRIDX lowres index files</strong> -</li>
+<li class=""><strong>Show disconnected MOS objects</strong> - If enabled you will see all disconnected (deleted clips or graphics from media asset management) MOS objects.</li>
+<li class=""><strong>MOS alternative channel pattern</strong> - This pattern is used generate roSlug value when you wish to send Alternative script versions through MOS protocol. Alternative scripts can be sent to MOS devices in the form of virtual rundowns located in virtual channels. It means that a rundown with multiple versions will appear as multiple independent rundowns to the MOS device. The pattern can contain following variables: <code>%CHANNEL</code>, <code>%SHORTNAME</code>, <code>%LONGNAME</code>, where <code>%CHANNEL</code> is the Show Channel name and <code>%SHORTNAME</code> + <code>%LONGNAME</code> are the Script Alternative short and long name properties. See &quot;Alternative script versions&quot; section of the MOS Agent guide for more details.</li>
+<li class=""><strong>Lowres aspect ratio width</strong> - Aspect ratio width of the lowres clips.</li>
+<li class=""><strong>Lowres aspect ratio height</strong> - Aspect ratio height of the lowres clips.</li>
+<li class=""><strong>Player refresh interval [ms]</strong> - Amount of milliseconds saying how often is the lowres player refreshed.</li>
+<li class=""><strong>Require confirmation for clip removal from MOS-active location</strong> - enables serious confirmation dialogue when removing MOS object from MOS active stories. This is a protection hen working with collaborative script.</li>
+<li class=""><strong>Javascript platform host page url override</strong> - FQDN that overrides the one that is used by the MOS HTML plugins, values in listenOn and port are used for the server part of the URL (<code>http:/octopus.somedomain.lan:$port</code> in <code>http:/octopus.somedomain.lan:$port/mos/plugin?pluginUrl=http://viz-gw.somedomain.lan/pilotedge</code>), it can be overridden/replaced with a different FQDN, for instance the cluster one. See the Implementation/HTML in the Plugin section in the MOSAgent guide for more details.</li>
+</ul>
+<p>See the MOSAgent guide for additional information - how to install and configure the MOS devices with complete description of all options.</p>
+<hr>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="web-forms">Web forms<a href="#web-forms" class="hash-link" aria-label="Direct link to Web forms" title="Direct link to Web forms" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Astra web form directory</strong> - URL to the ASTRA web form directory.</li>
+<li class=""><strong>Astra player script</strong> - URL to the ASTRA player.</li>
+<li class=""><strong>Astra browser script</strong> - URL to the ASTRA browser.</li>
+<li class=""><strong>Astra editor script</strong> - URL to the ASTRA editor.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="commercials">Commercials<a href="#commercials" class="hash-link" aria-label="Direct link to Commercials" title="Direct link to Commercials" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Commercial agent port</strong> - Port where the Commercial Agent will be listening. Default is 35000.</li>
+<li class=""><strong>Commercial agent inserts stories</strong></li>
+<li class=""><strong>Commercial agent sends description of errors</strong></li>
+<li class=""><strong>Send disconnected MOS objects to commercial server</strong> - Even the MOS objects with DISCONNECTED objAir status (those that we marked as deleted upon the received message from the particular MOS device) will be send to the commercial server.</li>
+<li class=""><strong>Show range back [items]</strong> - How many rundowns back will be sent by the Commercial Agent to the commercial software.</li>
+<li class=""><strong>Show range ahead [items]</strong> - How many rundowns ahead will be sent by the Commercial Agent to the commercial software.</li>
+<li class=""><strong>Story element label</strong> - You can configure the element label used to create the new stories (read new commercials with some elements of type &quot;INSERT&quot; and that custom label inside). It only applies when <strong><em>Commercial agent inserts stories</em></strong> is enabled.</li>
+<li class=""><strong>Insertion interval [ms]</strong></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="print">Print<a href="#print" class="hash-link" aria-label="Direct link to Print" title="Direct link to Print" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Font family</strong> - You can set default font for print. This is applied only when <strong><em>Print Mode</em></strong> is set to <strong><em>CUSTOM</em></strong>.</li>
+<li class=""><strong>Size [px]</strong> - You can set size of the font when <strong><em>Print Mode</em></strong> is set to <strong><em>FIXED SIZE</em></strong> or <strong><em>CUSTOM</em></strong>.</li>
+<li class=""><strong>Horizontal lines</strong> - You can define whether the horizontal lines will be printed out.</li>
+<li class=""><strong>Vertical lines</strong> - You can define whether the vertical lines will be printed out.</li>
+<li class=""><strong>Alternate odd/even rows</strong> - You can define whether the odd and even lines will have different background.</li>
+<li class=""><strong>HTML print</strong> - You can enable HTML printing engine. It usually solves the issues with the non-latin languages.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="api">API<a href="#api" class="hash-link" aria-label="Direct link to API" title="Direct link to API" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Default amount of results returned [items]</strong> - Amount of results returned when API query is made by default.</li>
+<li class=""><strong>Hard limit on total amount of results returned [items]</strong> - Maximum amount of results returned when API query is made using the <strong><code>{&quot;filter&quot;: { &quot;limit&quot;: $number } }</code></strong> as an addition to your POST API request. This is basically how you can get more results than the default amount. This limit parameter beats the default limit.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="multisite">Multisite<a href="#multisite" class="hash-link" aria-label="Direct link to Multisite" title="Direct link to Multisite" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Full multisite replication</strong> - This setting enables the full replication to all configured sites so you do not have to configure which parts should be replicated. Simply everything what can be replicated is replicated automatically.</li>
+<li class=""><strong>Shared multisite client authentication</strong> - By enabling this option the client connections does not consume the licenses on the remote sites. Remote server consider them as trustworthy and does not require the password authentication as well. Otherwise the users have to have exactly the same password on all remote sites they are trying to access.</li>
+<li class=""><strong>Warn users about invalid shared connection after [s]</strong> - The client receives notification in the left bottom corner when the shared authentication is not available and that his/her connection starts consuming the license on the remote server. This is fallback solution in case that the MultisiteAgents are not able exchange the information about the authenticated users for some reason (Multisite agent crash).</li>
+<li class=""><strong>Multisite search results wait [ms]</strong> - How long does the local server waits for the search results from the remote sites in case the user is using the global search and some remote site is selected in the <strong><em>Remote site</em></strong> box.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="import">Import<a href="#import" class="hash-link" aria-label="Direct link to Import" title="Direct link to Import" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>NSML default element</strong> -</li>
+<li class=""><strong>NSML reporter field</strong> -</li>
+<li class=""><strong>NSML object id field</strong> -</li>
+<li class=""><strong>MOS object id field</strong> - objId; objSlug; jobId; secondaryId</li>
+<li class=""><strong>NSML default mosID</strong> -</li>
+<li class=""><strong>Put text before first element to a NOTE</strong> -</li>
+<li class=""><strong>Ignore objects from mosID [xpath]</strong> -</li>
+<li class=""><strong>Object from mosID are bound [xpath]</strong> -</li>
+<li class=""><strong>Rundown import script</strong> - custom script used for the import of the rundowns</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="i18n">i18n<a href="#i18n" class="hash-link" aria-label="Direct link to i18n" title="Direct link to i18n" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>i18n</strong> - here you can override the translated keys that are part of the language file <code>.properties</code>. The example is: <strong>rnd.deleteSlugs=Do you really want to remove selected (<!-- -->0<!-- -->) slugs <!-- -->1<!-- -->?</strong>, once this is saved it will override the translation of the <strong><em>rnd.deleteSlugs</em></strong> in all languages.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="accounts">Accounts<a href="#accounts" class="hash-link" aria-label="Direct link to Accounts" title="Direct link to Accounts" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Google Maps Key</strong> - key used for the authentication of the requests against the Google Maps API. This API key must be provided by the customer as it is paid service based on the amount of API requests provided by Google. You can find more info about pricing and costs in <a href="https://mapsplatform.google.com/pricing/" target="_blank" rel="noopener noreferrer" class="">https://mapsplatform.google.com/pricing/</a>.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="integration">Integration<a href="#integration" class="hash-link" aria-label="Direct link to Integration" title="Direct link to Integration" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Integration endpoint [baseUrl]</strong> -</li>
+<li class=""><strong>Response timeout [ms]</strong> - timeout value in milisecond</li>
+<li class=""><strong>AI Assistant endpoint [baseUrl]</strong> - The URL for the contextual AI assistant, accessible via the Assistant button in the story script. The required format is <code>https://ai.somedomain.com/realm_name/context/</code> (e.g., <code>https://ai.octopusdemo.eu/octopusdemo/context/</code>).</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="maps">Maps<a href="#maps" class="hash-link" aria-label="Direct link to Maps" title="Direct link to Maps" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Default map location</strong> - latitude and longitude of the default location on the map</li>
+<li class=""><strong>Default map zoom</strong> - default zoom of the map</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="other">Other<a href="#other" class="hash-link" aria-label="Direct link to Other" title="Direct link to Other" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Max contact name difference</strong> -</li>
+<li class=""><strong>Max age of stored twitter trends [d]</strong> - Twitter trends are gathered every 15 minutes, so here you can configure how many days of the historical trends will be stored before they are deleted.</li>
+<li class=""><strong>Max number of items in a twitter trends ladder [items]</strong> - How many items will be visible in the Twitter trend location</li>
+<li class=""><strong>Chat is enabled</strong> - You can enable or disable the chat functionality. This hides all options related to chat when disabled.</li>
+<li class=""><strong>Max user upload files size [bytes]</strong> - Maximum size of uploaded file by &quot;human&quot; user. Default is 200 MB.</li>
+<li class=""><strong>Allow user executable file upload</strong> - Whether or not the users can upload executable files to the server through the client.</li>
+<li class=""><strong>Max attachment file size for outgoing e-mails [bytes]</strong> - maximum size of the attachment that will be sent over when sending e-mail notification.</li>
+<li class=""><strong>Max file analyze size [bytes]</strong> - number of the first bytes of the attached files that is analyzed by the server and sent to the fulltext indexer</li>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="../admin-guide-cg-control-configuration.xml"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">CG Control configuration</div></a><a class="pagination-nav__link pagination-nav__link--next" href="../admin-guide-forms/index.html"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Forms</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#general" class="table-of-contents__link toc-highlight">General</a></li><li><a href="#gui" class="table-of-contents__link toc-highlight">GUI</a></li><li><a href="#story" class="table-of-contents__link toc-highlight">Story</a></li><li><a href="#wires" class="table-of-contents__link toc-highlight">Wires</a></li><li><a href="#assignment" class="table-of-contents__link toc-highlight">Assignment</a></li><li><a href="#cg" class="table-of-contents__link toc-highlight">CG</a></li><li><a href="#notification" class="table-of-contents__link toc-highlight">Notification</a></li><li><a href="#system" class="table-of-contents__link toc-highlight">System</a></li><li><a href="#debug" class="table-of-contents__link toc-highlight">Debug</a></li><li><a href="#mobile" class="table-of-contents__link toc-highlight">Mobile</a></li><li><a href="#mos" class="table-of-contents__link toc-highlight">MOS</a></li><li><a href="#web-forms" class="table-of-contents__link toc-highlight">Web forms</a></li><li><a href="#commercials" class="table-of-contents__link toc-highlight">Commercials</a></li><li><a href="#print" class="table-of-contents__link toc-highlight">Print</a></li><li><a href="#api" class="table-of-contents__link toc-highlight">API</a></li><li><a href="#multisite" class="table-of-contents__link toc-highlight">Multisite</a></li><li><a href="#import" class="table-of-contents__link toc-highlight">Import</a></li><li><a href="#i18n" class="table-of-contents__link toc-highlight">i18n</a></li><li><a href="#accounts" class="table-of-contents__link toc-highlight">Accounts</a></li><li><a href="#integration" class="table-of-contents__link toc-highlight">Integration</a></li><li><a href="#maps" class="table-of-contents__link toc-highlight">Maps</a></li><li><a href="#other" class="table-of-contents__link toc-highlight">Other</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Octopus Newsroom.</div></div></div></footer></div>
+</body>
+</html>

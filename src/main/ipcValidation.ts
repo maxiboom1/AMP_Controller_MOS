@@ -18,6 +18,13 @@ function positiveNumberValue(value: unknown, fallback: number): number {
   return parsed > 0 ? parsed : fallback;
 }
 
+function protocolLoggingLevel(value: unknown, legacyValue: unknown): AppSettings["ampLoggingLevel"] {
+  if (value === "off" || value === "normal" || value === "debug") {
+    return value;
+  }
+  return legacyValue === "debug" ? "debug" : "normal";
+}
+
 function sanitizeMosSettings(value: unknown): MosSettings {
   const input = (value && typeof value === "object" ? value : {}) as Partial<MosSettings>;
 
@@ -56,7 +63,6 @@ export function sanitizeSettings(value: unknown): AppSettings {
     triaIp: stringValue(input.triaIp, defaultSettings.triaIp).trim() || defaultSettings.triaIp,
     port: numberValue(input.port, defaultSettings.port),
     workingFolder: stringValue(input.workingFolder, defaultSettings.workingFolder).trim(),
-    showEmptyStories: input.showEmptyStories === true,
     showSkippedStories: input.showSkippedStories === true,
     idChangePollMs: numberValue(input.idChangePollMs, defaultSettings.idChangePollMs),
     inventoryFullRefreshMs: numberValue(input.inventoryFullRefreshMs, defaultSettings.inventoryFullRefreshMs),
@@ -67,8 +73,9 @@ export function sanitizeSettings(value: unknown): AppSettings {
     tallyPort: tallyPort > 0 ? tallyPort : defaultSettings.tallyPort,
     tallyChannelIds,
     onAirGuardEnabled: input.onAirGuardEnabled !== false,
-    loggingLevel: input.loggingLevel === "debug" ? "debug" : "normal",
-    newsroomMappingMode: input.newsroomMappingMode === "mos-objects" ? "mos-objects" : "legacy-fields",
+    loggingLevel: input.loggingLevel === "off" || input.loggingLevel === "debug" ? input.loggingLevel : "normal",
+    ampLoggingLevel: protocolLoggingLevel(input.ampLoggingLevel, input.loggingLevel),
+    mosLoggingLevel: protocolLoggingLevel(input.mosLoggingLevel, input.loggingLevel),
     mos: sanitizeMosSettings(input.mos),
     shortcuts
   };

@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `3.0.0`
+Version: `3.0.5`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -14,13 +14,16 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
 - Octopus-managed Newsroom playlist with Tria inventory matching and manual-like operator controls.
 - Live Octopus `roReplace` renumber updates without manually reloading the rundown.
-- Per-rundown loop and operator channel assignments that survive lineup switches and app restarts.
+- Per-item loop and controller-owned channel assignments that survive lineup switches and app restarts.
 - Optional display of skipped Octopus stories as gray, fully operable rows.
 - Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
 - Single-instance startup protection that restores and focuses the running app when it is launched again.
 - Advanced MOS console for raw XML inspection.
-- Optional ABSMOS object workflow with placeholder creation, object catalog/content sync, item-level status, duration, and channel feedback.
-- Legacy story-field mapping remains available as a rollback mode.
+- ABSMOS object-only workflow with placeholder creation, object catalog/content sync, item-level status, duration, and channel feedback.
+- Independent runtime control for duplicated stories and reused MOS objects.
+- Immediate MOS-object readiness from the complete TRIA inventory, with prioritized duration lookup when needed.
+- Crash-safe Octopus object create/update/delete receipts and acknowledged deletion compaction.
+- Background status reconciliation for every MOS-active rundown while the UI displays one selected rundown.
 
 ## Default MOS Settings
 
@@ -36,13 +39,18 @@ MOS version: 2.8.5
 
 ## Octopus MOS Object Preconditions
 
-Before enabling `ABSMOS MOS objects` in Newsroom settings:
+Before using the ABSMOS device:
 
-- Set the Octopus `READY` status meaning to `None` and give it a green foreground or background.
+- Set every ABSMOS status meaning, especially `PLAY`, to `None`. This keeps feedback visible without advancing or graying the rundown.
+- Give `READY` a green foreground or background and configure the other colors as required.
 - Turn off `Default objAir is READY`.
 - Use object Name / `objSlug` as the script clip identifier and Story Clips display value.
 - Verify MOS channels `A`, `B`, `C`, and `D` exist in Octopus System Setup.
-- Keep custom story fields enabled during migration. Disable them only after object-mode acceptance.
+
+See [Object-only MOS message flow](docs/mos-object-message-flow.md) for the creation, rundown, feedback, duplication, persistence, and deferred Media-list behavior.
+See [Octopus 3.0.5 configuration](docs/octopus-configuration-3.0.5.md) for the required device settings and operator workflow.
+The authenticated portal is available offline at [docs/octopus-portal/INDEX.md](docs/octopus-portal/INDEX.md).
+Current protocol questions for the Octopus team are recorded in [Questions to Octopus](docs/questions-to-octopus.md).
 
 ## Default Tria Settings
 
@@ -81,7 +89,55 @@ Build a portable Windows EXE:
 npm run package
 ```
 
+Refresh and verify the local Octopus documentation mirror without storing credentials:
+
+```powershell
+$env:OCTOPUS_DOCS_URL='http://your-octopus-host/docs/'
+$env:OCTOPUS_DOCS_USER='your-user'
+$env:OCTOPUS_DOCS_PASSWORD='your-password'
+npm run docs:mirror
+npm run docs:check
+```
+
 ## Version Notes
+
+### 3.0.5
+
+- Sends an explicit empty `<itemChannel/>` when a Newsroom item is unassigned in the controller, allowing Octopus to clear its previously displayed A-D channel.
+- Reasserts both assigned and explicitly cleared channel state after full rundown refreshes and reconnect recovery.
+
+### 3.0.4
+
+- Supports Octopus `roStorySend` updates that place MOS items in `storyBody.storyItem`, including singleton and repeated item forms.
+- Merges partial story sends without erasing existing MOS-item runtime, channel, or loop state when item data is omitted.
+- Displays each Off/Normal/Debug logging selector as one horizontal row of three buttons.
+
+### 3.0.3
+
+- Accepts the real Octopus `mosReqObjAction` attribute form (`operation="UPDATE|DELETE"` and `objID="..."`) while retaining child-element parsing.
+- Keeps object validation NACKs separate from connection health so rejected edits do not turn the MOS connector red or require reconnecting.
+- Adds durable MOS ACK/NACK, object publication, and ITEM-status XML logging.
+- Adds independent Off/Normal/Debug levels for application, AMP, and MOS logging. Use Application Off and AMP Off with MOS Debug for MOS-only diagnostics.
+- Keeps the configured five-second inventory refresh behavior unchanged.
+
+### 3.0.2
+
+- Decoupled MOS object readiness from the selected rundown and made full TRIA inventory snapshots authoritative only after loading completes.
+- Creates objects as READY with converted duration when cached media data is complete; otherwise prioritizes duration lookup and publishes the later READY update.
+- Added atomic media-state persistence for active objects, pending deletion tombstones, and 30-day idempotency receipts.
+- Compacts deleted objects only after Octopus acknowledges `mosObj DELETED`, while Content Sync continues to return active Octopus-created objects only.
+- Reconciles ITEM feedback for every active rundown and warns when a story contains more than one ABSMOS object.
+- Removed the remaining Octopus/local channel comparison indicator; controller A-D assignment is the sole channel authority.
+- Added a reproducible authenticated mirror of the complete Octopus documentation portal with offline links, manifest hashes, integrity checking, and local serving.
+
+### 3.0.1
+
+- Removed the legacy `col17`/`col18` custom-field workflow and its mapping mode, empty-story option, channel-sync IPC, timers, and UI.
+- Made ABSMOS MOS objects the only Newsroom integration and kept each `(roID, storyID, itemID, objID)` runtime independent.
+- Made the controller authoritative for channels and fixed playback ownership for duplicated stories and reused objects.
+- Limited outbound rundown feedback to ITEM-level `roElementStat`; the app does not originate story, rundown, or on-air progression messages.
+- Migrated only 3.0.0 `mos-object:` preferences to the new item-state store while preserving the MOS object catalog.
+- Kept Content Sync limited to active persisted Octopus-created objects; publishing the complete TRIA inventory remains deferred.
 
 ### 3.0.0
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MosObjectCatalogService, normalizeClipID } from "../src/main/mos/mosObjectCatalog.js";
-import type { MosObjectCatalog } from "../src/shared/types.js";
+import type { MosMediaState, MosOperationReceipt } from "../src/shared/types.js";
 
 describe("MOS object catalog", () => {
   it("creates immutable ABSMOS IDs and persists revisions and tombstones", () => {
-    let stored: MosObjectCatalog = {};
+    let stored: MosMediaState = { schemaVersion: 2, objects: {}, receipts: {} };
     const catalog = new MosObjectCatalogService({
       load: () => stored,
       save: (next) => (stored = next)
@@ -24,9 +24,50 @@ describe("MOS object catalog", () => {
     const deleted = catalog.delete(created.objID, "editor");
     expect(deleted).toMatchObject({ status: "DELETED", deleted: true, objID: created.objID });
     expect(catalog.active()).toEqual([]);
-    expect(stored[created.objID].deleted).toBe(true);
+    expect(stored.objects[created.objID].deleted).toBe(true);
     const reloaded = new MosObjectCatalogService({ load: () => stored, save: (next) => next });
     expect(reloaded.get(created.objID)).toMatchObject({ objID: created.objID, deleted: true, objRev: 4 });
+  });
+
+  it("stores mutations with receipts, compacts acknowledged deletes, and expires old receipts", () => {
+    const now = new Date();
+    const receipt = (requestKey: string, expiresAt: string): MosOperationReceipt => ({
+      requestKey,
+      payloadHash: `${requestKey}-hash`,
+      action: "CREATE",
+      accepted: true,
+      description: "created",
+      objID: `ABSMOS-${requestKey}`,
+      createdAt: now.toISOString(),
+      expiresAt
+    });
+    let stored: MosMediaState = {
+      schemaVersion: 2,
+      objects: {},
+      receipts: {
+        expired: receipt("expired", new Date(now.getTime() - 1000).toISOString()),
+        active: receipt("active", new Date(now.getTime() + 86_400_000).toISOString())
+      }
+    };
+    const catalog = new MosObjectCatalogService({
+      load: () => stored,
+      save: (next) => (stored = next)
+    });
+
+    expect(catalog.getReceipt("expired")).toBeNull();
+    expect(catalog.getReceipt("active")).not.toBeNull();
+    const createReceipt = receipt("create", new Date(now.getTime() + 86_400_000).toISOString());
+    const created = catalog.create("CLIP", "octopus", 50, { objAir: "READY", objDur: 500 }, createReceipt);
+    expect(stored).toMatchObject({
+      objects: { [created.objID]: { objAir: "READY", objDur: 500 } },
+      receipts: { create: { objID: createReceipt.objID } }
+    });
+
+    const deleteReceipt = { ...receipt("delete", new Date(now.getTime() + 86_400_000).toISOString()), action: "DELETE" as const };
+    catalog.delete(created.objID, "octopus", deleteReceipt);
+    expect(catalog.compactDeleted(created.objID)).toBe(true);
+    expect(catalog.get(created.objID)).toBeNull();
+    expect(catalog.getReceipt("delete")).toMatchObject({ accepted: true, action: "DELETE" });
   });
 
   it("rejects duplicate normalized clip IDs but permits editing the same object", () => {

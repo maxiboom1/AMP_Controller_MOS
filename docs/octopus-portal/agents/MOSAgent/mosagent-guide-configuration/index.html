@@ -1,0 +1,1694 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-agents/MOSAgent/mosagent-guide-configuration" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.1">
+<title data-rh="true">Configuration | Documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" name="twitter:image" content="https://documentation-host/docs/img/favicon_75.png"><meta data-rh="true" property="og:url" content="https://documentation-host/docs/agents/MOSAgent/mosagent-guide-configuration"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Configuration | Documentation"><meta data-rh="true" name="description" content="General configuration"><meta data-rh="true" property="og:description" content="General configuration"><link data-rh="true" rel="icon" href="../../../img/favicon_75.png"><link data-rh="true" rel="canonical" href="https://documentation-host/docs/agents/MOSAgent/mosagent-guide-configuration"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/agents/MOSAgent/mosagent-guide-configuration" hreflang="en"><link data-rh="true" rel="alternate" href="https://documentation-host/docs/agents/MOSAgent/mosagent-guide-configuration" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Octopus Agent Guides","item":"https://documentation-host/docs/category/octopus-agent-guides"},{"@type":"ListItem","position":2,"name":"MOS agent","item":"https://documentation-host/docs/category/mos-agent"},{"@type":"ListItem","position":3,"name":"Configuration","item":"https://documentation-host/docs/agents/MOSAgent/mosagent-guide-configuration"}]}</script><link rel="stylesheet" href="../../../assets/css/styles.9740d58e.css">
+<script src="../../../assets/js/runtime~main.eacfaf09.js" defer="defer"></script>
+<script src="../../../assets/js/main.85163f99.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>document.documentElement.setAttribute("data-theme","light"),document.documentElement.setAttribute("data-theme-choice","light"),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="../../../index.html"><div class="navbar__logo"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="../../../img/logo.png" alt="Octopus NRCS documentation" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="../../../category/user-guides/index.html">All Guides</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="../../../category/user-guides/index.html"><span title="All guides" class="categoryLinkLabel_W154">All guides</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/user-guides/index.html"><span title="User Guides" class="categoryLinkLabel_W154">User Guides</span></a><button aria-label="Expand sidebar category &#x27;User Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/admin-guides/index.html"><span title="Admin Guides" class="categoryLinkLabel_W154">Admin Guides</span></a><button aria-label="Expand sidebar category &#x27;Admin Guides&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/octopus-agent-guides/index.html"><span title="Octopus Agent Guides" class="categoryLinkLabel_W154">Octopus Agent Guides</span></a><button aria-label="Collapse sidebar category &#x27;Octopus Agent Guides&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/commercial-agent/index.html"><span title="Commercial agent" class="categoryLinkLabel_W154">Commercial agent</span></a><button aria-label="Expand sidebar category &#x27;Commercial agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/inject-agent/index.html"><span title="Inject agent" class="categoryLinkLabel_W154">Inject agent</span></a><button aria-label="Expand sidebar category &#x27;Inject agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="../../../category/mos-agent/index.html"><span title="MOS agent" class="categoryLinkLabel_W154">MOS agent</span></a><button aria-label="Collapse sidebar category &#x27;MOS agent&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../mosagent-guide-introduction/index.html"><span title="Introduction" class="linkLabel_WmDU">Introduction</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../mosagent-guide-installation/index.html"><span title="Installation" class="linkLabel_WmDU">Installation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="./index.html"><span title="Configuration" class="linkLabel_WmDU">Configuration</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="../mosagent-guide-troubleshooting/index.html"><span title="Troubleshooting" class="linkLabel_WmDU">Troubleshooting</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/mos-server/index.html"><span title="MOS server" class="categoryLinkLabel_W154">MOS server</span></a><button aria-label="Expand sidebar category &#x27;MOS server&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/mail-agent/index.html"><span title="Mail agent" class="categoryLinkLabel_W154">Mail agent</span></a><button aria-label="Expand sidebar category &#x27;Mail agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/multisite-agent/index.html"><span title="Multisite agent" class="categoryLinkLabel_W154">Multisite agent</span></a><button aria-label="Expand sidebar category &#x27;Multisite agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/newmedia-agent/index.html"><span title="Newmedia agent" class="categoryLinkLabel_W154">Newmedia agent</span></a><button aria-label="Expand sidebar category &#x27;Newmedia agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/rss-agent/index.html"><span title="RSS agent" class="categoryLinkLabel_W154">RSS agent</span></a><button aria-label="Expand sidebar category &#x27;RSS agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/sms-agent/index.html"><span title="SMS agent" class="categoryLinkLabel_W154">SMS agent</span></a><button aria-label="Expand sidebar category &#x27;SMS agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/wires-agent/index.html"><span title="Wires Agent" class="categoryLinkLabel_W154">Wires Agent</span></a><button aria-label="Expand sidebar category &#x27;Wires Agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/fax-agent/index.html"><span title="Fax agent" class="categoryLinkLabel_W154">Fax agent</span></a><button aria-label="Expand sidebar category &#x27;Fax agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/gateway-agent/index.html"><span title="Gateway agent" class="categoryLinkLabel_W154">Gateway agent</span></a><button aria-label="Expand sidebar category &#x27;Gateway agent&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="../../../category/additional-services-guide/index.html"><span title="Additional services guide" class="categoryLinkLabel_W154">Additional services guide</span></a><button aria-label="Expand sidebar category &#x27;Additional services guide&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="../../../index.html"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">All guides</span></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/octopus-agent-guides/index.html"><span>Octopus Agent Guides</span></a></li><li class="breadcrumbs__item"><a class="breadcrumbs__link" href="../../../category/mos-agent/index.html"><span>MOS agent</span></a></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Configuration</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Configuration</h1></header><h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="general-configuration">General configuration<a href="#general-configuration" class="hash-link" aria-label="Direct link to General configuration" title="Direct link to General configuration" translate="no">​</a></h2>
+<ol>
+<li class="">Launch Octopus client as administrator. Go to <strong><em>Administration / Users</em></strong> and create a user called <strong><em>octopus.mos</em></strong> of <strong><em>MOS Agent</em></strong> type with some password (remember that password). This will be the username and password used for the &#x27;MOS Agent-OctopusServer&#x27; connection.</li>
+<li class="">Go to the <strong><em>Administration / Admin services</em></strong> and create new service with type <strong>_ MOS Agent_</strong> and set the name to something like MOS-%MOSID% (MOS-PROMPTER1 for example) (CASE SENSITIVE!). Leave <strong><em>IP address</em></strong> and <strong><em>Interface</em></strong> field blank - these fields are used only for the automatic failover of the Octopus MOS Agent - see the MOS Agent automatic failover section.</li>
+<li class="">Create <strong><em>Instance</em></strong> inside the service you have created in the previous step. Instances will be A, B, C, etc. depending on how many instances of the service you want to use (CASE SENSITIVE!).</li>
+<li class="">Set up <strong><em>MOS devices</em></strong> in the Octopus client under <strong><em>Administration / MOS / Devices</em></strong>. You have two options, if you want to duplicate existing MOS device, or if you need to create brand new MOS device:<!-- -->
+<ul>
+<li class="">
+<p>If you want to duplicate already existing MOS device just select it and click on <strong><code>Export/Import</code></strong> and then on <strong><code>Export</code></strong> in new dialogue. You will get the XML. Furthermore, you have to:</p>
+<ul>
+<li class="">change the MOSID to be able to import that XML back, otherwise the client will complain about it</li>
+<li class="">change the IPs and ports, you can do it after import in the <strong><em>General</em></strong> tab, the client will notify you about it if it detects conflicts</li>
+<li class="">change the keyboard shortcuts for the plugins if there are any in the <strong><em>Plugins</em></strong> tab, it must be unique, otherwise the client will complain about it.</li>
+<li class="">rename the plugins after import in the <strong><em>Plugins</em></strong> tab, so the users are not confused which plugin is which</li>
+<li class="">set different color in the <strong><em>Others</em></strong> tab, so the users can distinguish the MOS objects that belongs to the particular MOS device</li>
+</ul>
+<p>Keep in mind that some information is not part of the exported XML, typically settings in <strong><em>Activations</em></strong> and <strong><em>Prompting</em></strong> tabs. You have to set them manually.</p>
+</li>
+<li class="">
+<p>Configuration templates for new MOS devices can be found in <a href="https://confluence.octopus-news.com/display/SUP/Technology+Partners" target="_blank" rel="noopener noreferrer" class="">https://confluence.octopus-news.com/display/SUP/Technology+Partners</a> Technology Partners page (Confluence) or older configuration templates can be found in <a href="http://wiki.octopus-news.com/index.php/Inst:MOS_Device_-_konfigurace" target="_blank" rel="noopener noreferrer" class="">http://wiki.octopus-news.com/index.php/Inst<!-- -->:MOS_Device_-_konfigurace</a> MOS Device configurations (Wiki). If you do not have access ask Octopus Support.</p>
+</li>
+</ul>
+</li>
+<li class="">Once you have XML in your clipboard, click on <strong><code>Export</code></strong> and paste the XML inside the new window, then click on <strong><code>Import</code></strong>. A new device will be created</li>
+<li class="">Select the newly created mos device, click on <strong><code>Edit</code></strong> and check the configuration (IPs, MOSID, Activation etc.).</li>
+<li class="">Keep in mind that MOSID, MOSAgentUserName, MOSAgentPassword, ServiceName and InstanceName has to correspond with the setting in the <code>MOSAgent.xml</code> file for the particular service. So if you change something in the client configuration related to these values, you have to do the same changes in the <code>MOSAgent.xml</code> file.</li>
+<li class="">You can launch the particular MOSAgent service if the configuration is done.</li>
+</ol>
+<div class="theme-admonition theme-admonition-caution admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>caution</div><div class="admonitionContent_BuS1"><p>Any changes done in the configuration of the MOS Device in the client are applied by the restart of the particular service.</p></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="toolbar">Toolbar<a href="#toolbar" class="hash-link" aria-label="Direct link to Toolbar" title="Direct link to Toolbar" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong><code>New</code></strong> - you can create and configure new MOS device from scratch, but it is better to ask for the XML configuration or use already existing device configuration</p>
+</li>
+<li class="">
+<p><strong><code>Edit</code></strong> - you can edit the configuration of the selected MOS device</p>
+</li>
+<li class="">
+<p><strong><code>Delete</code></strong> - Only Octopus Support can delete the MOS device config as it might cause serious issues with the MOS objects that belong to the MOS device. MOS objects need the original MOSID as a reference. Deletion the MOSID should be possible only to fix a mistake, but you should never delete the MOSID that has been used for some time and already have existing MOS objects. Disabling the MOS device and creating a new one is the right way in that case. You can clone the config of the existing MOS device easily with the Export/Import button, just keep in mind that export/import does not cover the following MOS device config because they vary (different element labels and different channels) for all customers:</p>
+<ul>
+<li class=""><strong><em>Prompter</em></strong> tab - the selection of the story elements</li>
+<li class=""><strong><em>Activation</em></strong> tab - activation settings</li>
+</ul>
+</li>
+<li class="">
+<p><strong><code>Content sync</code></strong> - you can run synchronization of the MOS objects with selected MOS device, Octopus supports two ways:</p>
+<ul>
+<li class="">
+<p>mosListAll sync - <strong><code>Request mosListAll from the MOS device</code></strong> sends mosReqAll with pause=0 command and MOS device should reply with list of MOS objects (mosListAll). This also generates new <code>mosListAll.log</code> file in the log folder of the corresponding MOSAgent service. You can find detailed description in <a href="https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll" target="_blank" rel="noopener noreferrer" class="">https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll</a>.</p>
+</li>
+<li class="">
+<p>Serial (mosObj) sync - <strong><code>Request serial sync from the MOS device (this will send mosReqAll)</code></strong> sends mosReqAll with pause=1 and MOS device should reply with MOS objects one by one. This can be seen in <code>mos_%MOSID%.log</code> file in the log folder of the corresponding MOSAgent service.</p>
+<p><strong><em>pause</em></strong> indicates the number of seconds to pause between individual mosObj messages. More can be found in <a href="http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosReqAll" target="_blank" rel="noopener noreferrer" class="">http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosReqAll</a></p>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong><code>CG template sync</code></strong> - works together with Vizrt. There are certain conditions that have to be met. QuickCG has to be enabled, templates have to contain externalId and edit field of type PLAIN. You can distinguish them by <strong><em>External Info</em></strong> of the template. <strong><em>VizDataServer</em></strong> in the MOS device configuration under <strong><em>CG Preview</em></strong> tab has to be set. To be able to see CG preview in Octopus <strong><em>Viz PreviewServer</em></strong> has to be set.</p>
+</li>
+<li class="">
+<p><strong><code>Export</code></strong> - you can Export and Import configuration in XML format</p>
+</li>
+<li class="">
+<p><strong><code>MOS objects</code></strong> - you can see the number of Public (available) and Private (owned by certain story) MOS objects in the device. You can also delete MOS objects from Octopus database:</p>
+<ul>
+<li class=""><strong><code>Delete unused</code></strong> - you can delete MOS objects that are not used in story nor story template. Those that are used somewhere will be marked as <strong><em>Disconnected</em></strong>. Behaviour is the same as when we receive mosObj DELETED status.</li>
+<li class=""><strong><code>Delete all</code></strong> - you can delete all MOS objects that are in Octopus database despite the fact that they are used in some stories.</li>
+</ul>
+</li>
+<li class="">
+<p><strong><code>Resend active rundowns</code></strong> - all currently MOS active rundowns are sent again to the select MOS device.</p>
+</li>
+<li class="">
+<p><strong><code>Filter</code></strong> - you can filter the MOS devices by their state - Disabled = Yes/No</p>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="mos-agent-automatic-failover-optional">MOS Agent automatic failover (optional)<a href="#mos-agent-automatic-failover-optional" class="hash-link" aria-label="Direct link to MOS Agent automatic failover (optional)" title="Direct link to MOS Agent automatic failover (optional)" translate="no">​</a></h2>
+<p>You can have multiple instances of one service - A, B, C ... etc. it just depends on how many backup services you want to use. You need also one additional IP address per device, it will be called <strong><em>MOS Agent shared IP</em></strong>. This IP will be used for the communication between Octopus MOS Agent and remote MOS gateway.</p>
+<p>Octopus MOS Agent can control the assignment of the IP addresses. Once the particular instance becomes <strong><em>ACTIVE</em></strong> the MOS Agent assigns the configured <strong><em>MOS Agent shared IP</em></strong> to the configured network interface. The <strong>_MOS Agent shared IP _</strong> is released when the service goes down so DO NOT USE THE PHYSICAL SERVER IP. When the <strong><em>READY</em></strong> instance realizes that there is no <strong><em>ACTIVE</em></strong> instance it automatically assigns the configured <strong><em>MOS Agent shared IP</em></strong> to the specified network interface. Status of the service can show <strong><em>ERROR</em></strong> in case there is wrong name of the network interface or wrong IP without subnet - details can be found in the  failover.log`. Be aware that there might be the IP conflict when the server shuts down completely (power failure, etc.) and there was no time to release the  <strong><em>MOS Agent shared IP</em></strong> and the other instance running on the other server is already using the same  <strong><em>MOS Agent shared IP</em></strong>. The service is designed to release the IP during the start if there is some unreleased IP and then assign it again if the service becomes  <strong><em>ACTIVE</em></strong>, so the IP conflict should be there only for a very short time.</p>
+<p>Instance statuses</p>
+<ul>
+<li class=""><strong>ACTIVE</strong>
+<ul>
+<li class="">Instance that currently communicates with the remote MOS gateway and has the MOSAgent cluster IP assigned. Command  <code>netsh interface ipv4 add address %interface_name% %IP_address/subnet_mask%</code> is used to assign the IP.</li>
+</ul>
+</li>
+<li class=""><strong>READY</strong>
+<ul>
+<li class="">Instance that does not communicate to the remote MOS gateway and is waiting until no  <strong><em>ACTIVE</em></strong> instance is present.</li>
+</ul>
+</li>
+<li class=""><strong>ERROR</strong>
+<ul>
+<li class="">Instance that has wrong name of the network interface or wrong IP format (without subnet) - details can be found in the  <code>failover.log</code> or the IP is in use by other computer/service on the network.</li>
+</ul>
+</li>
+</ul>
+<div class="theme-admonition theme-admonition-info admonition_xJq3 alert alert--info"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg></span>info</div><div class="admonitionContent_BuS1"><p>On Linux, <code>ip</code> command is used to manipulate addresses. It had been present for quite some time and it is the preferred way for the future (ifconfig had been deprecated a long time ago). In order to be able to run this command, we need to add octopus user to sudo configuration and allow execution of <code>ip</code> command without password. It is quite simple to set this all up, just follow the steps:</p><ol>
+<li class="">
+<p>Create <code>10-octopus-ip-changes</code> file:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">sudo nano /etc/sudoers.d/10-octopus-ip-changes</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>put following lines into the file:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">octopus ALL = (root) NOPASSWD: /sbin/ip</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">octopus ALL = (root) NOPASSWD: /usr/lib/heartbeat/send_arp</span><br></div></code></pre></div></div>
+<p>In case of Ubuntu 24.04</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">octopus ALL = (root) NOPASSWD: /sbin/ip</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">octopus ALL = (root) NOPASSWD: /usr/libexec/heartbeat/send_arp</span><br></div></code></pre></div></div>
+</li>
+<li class="">
+<p>set permission to 0440 by running:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">sudo chmod 0440 /etc/sudoers.d/10-octopus-ip-changes</span><br></div></code></pre></div></div>
+</li>
+</ol></div></div>
+<p>Example of the configuration:</p>
+<p>MAIN MOS server - IP 192.168.1.10 and BACKUP MOS server IP 192.168.1.11 in 255.255.255.0 subnet which means netmask=24. We want three mos devices, all of them with two instances so if one service will be down the other one will act as the <strong><em>ACTIVE</em></strong> one. The priority is given by the order of the Instances under <strong><em>Administration / Admin services</em></strong>.</p>
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>note</div><div class="admonitionContent_BuS1"><p>Octopus services are using  <em><strong>netsh interface ipv4 add address &quot;%Name_of_the_network_interface%&quot; %MOS_Agent_shared_IP%/%Netmask%</strong></em> for IP assignment and  <em><strong>netsh interface ipv4 delete address &quot;%Name_of_the_network_interface%&quot; %MOS_Agent_shared_IP%</strong></em> for IP deletion.</p></div></div>
+<ol>
+<li class="">
+<p>MOS Device PROMPTER</p>
+<p>There will be  <em><strong>MOS Agent-PROMPTER</strong></em> service installed on both servers, the XML will differ only in one thing - the instance in the connection string. Instance  <em><strong>A</strong></em> on <em><strong>MAIN MOS</strong></em> server and Instance <em><strong>B</strong></em> on <em><strong>BACKUP MOS</strong></em> server.</p>
+<p>The configuration in  <strong><em>Administration / Admin services</em></strong> - fill in the  <strong><em>IP address</em></strong> and  <strong><em>Interface</em></strong> fields. The IP address is the %MOS_Agent_shared_IP_for_the_PROMPTER%/%SUBNETMASK% - it has to be unique IP. In our case 192.168.1.100/24 and Interface is the name of the network card where this IP will be added as the additional IP of the Interface - on Windows most typically Local Area Connection (2, 3, 4), on Linux eno1 (2, 3). The Interfaces have to have exactly same names on <strong><em>MAIN MOS</em></strong> server and on <strong><em>BACKUP MOS</em></strong> server. Remember that the remote MOS gateway of the PROMPTER has to be configured to communicate with the %MOS_Agent_shared_IP_for_the_PROMPTER%.</p>
+<p>You can start the Octopus  <strong><em>MOSAgent-PROMPTER</em></strong> service. Typically start the MOS Agent service with instance  <strong><em>A</em></strong> first and then the other services with other instances.</p>
+</li>
+<li class="">
+<p>MOS Device GFX</p>
+<p>There will be  <strong><em>MOS Agent-GFX</em></strong> service installed on both servers, the XML will differ only in one thing - the instance in the connection string. Instance  <strong><em>A</em></strong> on <strong><em>MAIN MOS</em></strong> server and Instance <strong><em>B</em></strong> on <strong><em>BACKUP MOS</em></strong> server.</p>
+<p>The configuration in  <strong><em>Administration / Admin services</em></strong> - fill in the <strong><em>IP address</em></strong> and <strong><em>Interface</em></strong> fields. The IP address is the %MOS_Agent_shared_IP_for_the_GFX%/%SUBNETMASK% - it has to be unique IP. In our case 192.168.1.101/24 and Interface is the name of the network card where this IP will be added as the additional IP of the Interface - on Windows most typically Local Area Connection (2, 3, 4), on Linux eno1 (2, 3). The Interface has to have exactly the same name on <strong><em>MAIN MOS</em></strong> server and on <strong><em>BACKUP MOS</em></strong> server. Remember that the remote MOS gateway of the GFX has to be configured to communicate with the %MOS_Agent_shared_IP_for_the_GFX%.</p>
+<p>You can start the Octopus  <strong><em>MOSAgent-GFX</em></strong> service. Typically start the MOS Agent service with instance <strong><em>A</em></strong> first and then the other services with other instances.</p>
+</li>
+<li class="">
+<p>MOS Device PLAYOUT</p>
+<p>There will be  <strong><em>MOS Agent-PLAYOUT</em></strong> service installed on both servers, the XML will differ only in one thing - the instance in the connection string. Instance  <strong><em>A</em></strong> on <strong><em>MAIN MOS</em></strong> server and Instance <strong><em>B</em></strong> on <strong><em>BACKUP MOS</em></strong> server.</p>
+<p>The configuration in  <strong><em>Administration / Admin services</em></strong> - fill in the  <strong><em>IP address</em></strong> and <strong><em>Interface</em></strong> fields. IP address is the %MOS_Agent_shared_IP_for_the_PLAYOUT%/%SUBNETMASK% - it has to be unique IP. In our case 192.168.1.102/24 and Interface is the name of the network card where this IP will be added as the additional IP of the Interface - on Windows most typically Local Area Connection (2, 3, 4), on Linux eno1 (2, 3). The Interface has to have exactly the same name on <strong><em>MAIN MOS</em></strong> server and on <strong><em>BACKUP MOS</em></strong> server. Remember that the remote MOS gateway of the PLAYOUT has to be configured to communicate with the %MOS_Agent_shared_IP_for_the_PLAYOUT%.</p>
+<p>You can start the Octopus  <strong><em>MOSAgent-PLAYOUT</em></strong> service. Typically start the MOS Agent service with instance <strong><em>A</em></strong> first and then the other services with other instances.</p>
+</li>
+</ol>
+<p>You can monitor the state of the services under  <strong><em>Administration / Admin services</em></strong> or under  <strong><em>Administration / Online Users</em></strong> with enabled  <strong><code>Show agents</code></strong> (you have to add additional columns like Service Name, Service Instance Name, and Status (<strong><em>ACTIVE</em></strong>/<strong><em>READY</em></strong>/<strong><em>ERROR</em></strong>).</p>
+<p><strong><em>Summary</em></strong></p>
+<p>We have two MOS Servers -  <strong>MAIN MOS_</strong> server (192.168.1.10) and  <strong>BACKUP MOS_</strong> server (192.168.1.11). We have three services  <strong>_ MOS Agent-PROMPTER _</strong> (shared IP 192.168.1.100), <strong><em>MOS Agent-GFX</em></strong> (shared IP 192.168.1.101) and <strong><em>MOS Agent-PLAYOUT</em></strong> (shared IP 192.168.1.102). All three services have two instances (<strong><em>A</em></strong> - <strong><em>ACTIVE</em></strong>, <strong><em>B</em></strong> - <strong><em>READY</em></strong>). That means that if the same network interface is used for the configuration of all Octopus services the Local Area Connection interface will have four IP addresses on <strong><em>MAIN</em></strong> 192.168.1.10, 192.168.1.100, 192.168.1.101, 192.168.1.102 (command <code>netsh interface ipv4 add address &quot;%Name_of_the_network_interface%&quot; %MOS_Agent_shared_IP%/%Netmask%</code> is used to assign the IP) and just one on <strong><em>BACKUP</em></strong> 192.168.1.11. If one MOS Agent service on the <strong><em>MAIN</em></strong> server goes down it will release it&#x27;s <strong><em>MOS Agent shared IP</em></strong> (command <code>netsh interface ipv4 delete address &quot;%Name_of_the_network_interface%&quot; %MOS_Agent_shared_IP%</code> is used to unassign the IP) and the instance <strong><em>B</em></strong> will set the <strong><em>MOS Agent shared IP</em></strong> on the network interface on the <strong><em>BACKUP</em></strong> server, so the communication between Octopus MOS Agent and remote MOS gateway is reestablished on the <strong><em>BACKUP MOS</em></strong> server. All active rundowns are re-send to the remote MOS gateway once the connection is established again.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="mos-device-configuration-options">MOS device configuration options<a href="#mos-device-configuration-options" class="hash-link" aria-label="Direct link to MOS device configuration options" title="Direct link to MOS device configuration options" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="basic">Basic<a href="#basic" class="hash-link" aria-label="Direct link to Basic" title="Direct link to Basic" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>mosID - case sensitive</strong></p>
+<ul>
+<li class="">The unique ID of the MOS device (each MOS device must have a different one). The same mosID must be configured somewhere at the MOS device itself so that it sends this mosID to MOSAgent in its messages. If you decide to change the MOSID later on all the MOS objects that belong to this MOSID will disappear from the script.<!-- -->
+<div class="theme-admonition theme-admonition-caution admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>caution</div><div class="admonitionContent_BuS1"><p>Only Octopus Support can change the MOSID as it might cause serious issues with the MOS objects that belong to the MOS device. MOS objects need the original MOSID as a reference. Changing the MOSID should be possible only to fix the typo, but you should never rename the MOSID that has been used for some time and already have existing MOS objects. Disabling the MOS device and creating a new one is the right way in that case. You can clone the config of the existing MOS device easily with the Export/Import button, just keep in mind that export/import does not cover the following MOS device config because they vary (different element labels and different channels) for all customers:</p></div></div>
+</li>
+<li class=""><strong><em>Prompter</em></strong> tab - the selection of the story elements</li>
+<li class=""><strong><em>Activation</em></strong> tab - activation settings
+:::</li>
+</ul>
+</li>
+<li class="">
+<p><strong>ncsID - case sensitive</strong></p>
+<ul>
+<li class="">Our own ID. It can be the same for every MOS device, for example, &quot;Octopus&quot;. The same ncsID must be configured somewhere at the MOS device itself so that it sends this ncsID to MOSAgent in its messages.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Version</strong></p>
+<ul>
+<li class="">Octopus support MOS version 2.6, 2.8, 2.8.1 and 2.8.4. The version of MOS protocol used to communicate with the remote MOS gateway. The differences reflect the differences between different versions of the MOS protocol specification.<!-- -->
+<ul>
+<li class=""><strong>2.6</strong>
+<ul>
+<li class="">differences in behaviour from 2.8.4:<!-- -->
+<ul>
+<li class="">different meaning of the <code>&lt;pause&gt;</code> tag in the <code>&lt;mosReqAll&gt;</code> message</li>
+<li class="">different format of the <code>&lt;mosListAll&gt;</code> and <code>&lt;roListAll&gt;</code> messages</li>
+<li class=""><code>&lt;messageID&gt;</code> is not sent</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>2.8</strong>
+<ul>
+<li class="">differences in behaviour from 2.8.4:<!-- -->
+<ul>
+<li class=""><code>&lt;messageID&gt;</code> is not sent</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>2.8.1</strong>
+<ul>
+<li class="">same as 2.8.4</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Disabled</strong></p>
+<ul>
+<li class="">Hides the MOS device from users, use it if you need to hide the MOS device temporarily instead of deleting it.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Addresses</strong></p>
+<ul>
+<li class="">MOSAgent can open one TCP connection for exchange of media data (Media host &amp; port) and one TCP connection for exchange of rundown data (Rundown host &amp; port). Rundown host and media host are almost always the same. You can omit configuration of a connection by leaving it empty, MOSAgent will not attempt to open the connection.</li>
+<li class="">You can specify multiple addresses (by clicking on  <strong><code>New</code></strong>) if you want failover. MOSAgent will try to connect to the first address and if no exchange of messages with the current address happens for more than 30 seconds then MOSAgent will switch to the next address and it will try to communicate with it. Heartbeats must be enabled if you specify multiple addresses for the MOS device !</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Octopus media port, Octopus rundown port</strong></p>
+<ul>
+<li class="">The two ports that MOSAgent listens for incoming TCP connections at. Different MOS devices can share the same listening ports as long as they are managed by the same instance of MOSAgent. Otherwise, one MOSAgent instance would prevent the other MOSAgent instances from using it if they run on the same machine. MOS device can connect to any port that a MOSAgent listens to as long as the MOSAgent was configured to communicate with this MOS device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Octopus IP address</strong></p>
+<ul>
+<li class="">If the server, where MOSAgent service is running, has multiple network interfaces, you can specify the IP and/or the network interface that you want to use to communicate with the MOS device. Some network interfaces may not be able to communicate with the MOS device (different subnet) or it may be insecure. Keep in mind that MOSAgent service always listens on all interfaces so keep in mind the ports conflict. This setting is affected by the IP and interface set for the particular service in the Admin services:<!-- -->
+<ul>
+<li class="">If no IP is set in Admin services and Octopus IP is not set then physical IP is used.</li>
+<li class="">If IP is set in Octopus IP in the MOS device config and no IP is set in the Admin services then IP in Octopus IP is used.</li>
+<li class="">If IP is set in the Admin services and Octopus IP is configured in MOS device config the IP in Admin services is used.</li>
+<li class="">If IP is set in the Admin services and Octopus IP is not configured then IP in Admin services is used.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Response timeout [s]</strong></p>
+<ul>
+<li class="">How much time should MOSAgent waits for a response after it sends a request to the MOS device. The connection on that particular socket (Rundown or Media port) is reset if the MOSAgent does not receive the answer in time.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Response timeout for mosListAll [s]</strong></p>
+<ul>
+<li class="">The response timeout to be used when MOSAgent is waiting for a <code>&lt;mosListAll&gt;</code> message to arrive. It takes much more time to get an answer to this request as it tends to be huge. You may need to increase it in case the MOS device needs more time to send <code>&lt;mosListAll&gt;</code>. You can find detailed description in <a href="https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll" target="_blank" rel="noopener noreferrer" class="">https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll</a>.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Final response timeout [s]</strong></p>
+<ul>
+<li class="">How much time MOSAgent waits for a response after it sends a request to the MOS device. The full connection is reset if the MOSAgent does not receive the answer in time.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>The interval between heartbeats [s]</strong></p>
+<ul>
+<li class=""><code>&lt;heartbeat&gt;</code> messages are used to identify dead connections. Their exchange confirms that a connection between MOSAgent and a MOS device is working. They are sent only if there are no other messages being exchanged through the connection. This config option says how often are the heartbeat messages sent. Entering of 0 disables heartbeats. They must be enabled if you specify multiple pairs of addresses for failover purposes.</li>
+</ul>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="stories">Stories<a href="#stories" class="hash-link" aria-label="Direct link to Stories" title="Direct link to Stories" translate="no">​</a></h3>
+<ul>
+<li class="">
+<p><strong>Send MOS objects that belong to other devices</strong></p>
+<ul>
+<li class="">It makes all MOS objects visible for the MOS device regardless of the mosID of the MOS object. Otherwise, the redirected mosID of the MOS object must be the same as the mosID of the MOS device in order for the MOS object to be visible to the MOS device. This is mostly enabled for MOS devices that are supposed to play MOS objects from other MOS devices e.g. Astra and Fork.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send empty story elements</strong></p>
+<ul>
+<li class="">If enabled then script elements will be visible for the MOS device even if they contain no visible MOS object or visible subelements. For example studio elements. Standard MOS protocol does not expect <code>&lt;item&gt;</code> tags without a MOS object inside. Enable this for Astra.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send empty stories</strong></p>
+<ul>
+<li class="">If enabled then stories will be visible for the MOS device even if they contain no visible script elements.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send skipped stories</strong></p>
+<ul>
+<li class="">For the purpose of this option &quot;skipped&quot; story means that it is marked as skipped in the rundown or it is located below its off-air line. If enabled then skipped stories will be visible for the MOS device - storySlug will contain a suffix <strong><em>[SKIP]</em></strong>. Enable this for Astra. If disabled then skipped stories will not be visible for the MOS device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Use octext_roStorySkip</strong></p>
+<ul>
+<li class="">Available only when  <strong><em>Send skipped stories</em></strong> is enabled. If enabled all stories will contain the nonstandard <code>&lt;octext_roStorySkip&gt;</code> tag saying if the story is skipped (<code>&lt;skip&gt;</code>=1) or not (<code>&lt;skip&gt;</code>=0) instead of the suffix <strong><em>[SKIP]</em></strong> in storySlug. Skipping or unskipping a story will cause sending of the nonstandard <code>&lt;octext_roStorySkip&gt;</code> message. Enable this for Astra.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send MANUAL itemTrigger</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will always send &quot;MANUAL&quot; in the <code>&lt;itemTrigger&gt;</code> tag, regardless of what kind the previous story element is. Enable this if &quot;CHAINED&quot; <code>&lt;itemTrigger&gt;</code> causes the MOS device to play clips automatically and this behaviour is undesired.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send subitems</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send script subelements as <code>&lt;subItem&gt;</code> tags located inside of the corresponding <code>&lt;item&gt;</code> tag which represents the script element that owns the subelement. If disabled then MOSAgent will send the subelements as independent <code>&lt;item&gt;</code> tags. The <code>&lt;subItem&gt;</code> tag in nonstandard and its point is to preserve the structure of stories - to show which subelements belong to which elements. It is supported by Astra.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send QuickCG</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send script subelements of type CG in the nonstandard QuickCG format instead of in the <code>&lt;item&gt;</code> or <code>&lt;subItem&gt;</code> tags (where the CG data are also stored in a non-standard way). This extension was invented by Vizrt.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Default for QuickCG</strong></p>
+<ul>
+<li class="">The enabled device will be preselected automatically when creating new QuickCG in the story script. Similar option is available in the CG device config.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Hide from CG device list</strong></p>
+<ul>
+<li class="">If enabled it hides the device from CG device list, this is useful for automation-type devices that do send QuickCG via MOS but those objects belong to another MOS device</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send inserts</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send script subelements of type Insert (a.k.a. Commercial).</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send inserts as MOS objects</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send script subelements of type Insert as <code>&lt;item&gt;</code> or <code>&lt;subItem&gt;</code> tags which contain standard <code>&lt;mosID&gt;</code> and <code>&lt;objID&gt;</code> tags instead of containing nonstandard <code>&lt;octext_insclipExtID&gt;</code> and <code>&lt;octext_insclipCrtNO&gt;</code> tags which are only supported by Astra.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send inserts with CHAINED trigger</strong></p>
+<ul>
+<li class="">If enabled the subelements of the elements of type INSERT are sent with itemTrigger=CHAINED, otherwise they are sent as itemTrigger=MANUAL. The commercials should be usually triggered automatically so this is likely to be often enabled in the MOS device config.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send production requirements</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send information saying if a story is committed and the committed MOS object in <code>&lt;mosExternalMetadata&gt;</code> in all messages containing the <code>&lt;story&gt;</code> tag. Confusingly on top of that, it will also send custom columns of the story and in the <code>&lt;mosObjCreate&gt;</code> message, again in <code>&lt;mosExternalMetadata&gt;</code>. Supported by Astra and Primestream.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Ignore production requirements</strong></p>
+<ul>
+<li class="">If enabled the committed clip will not completely zero the text in storyBody in roStorySend message. This is useful in case there is a story with committed clip but you still need to see the story script text on the Telemprompter or Subtitler kind of MOS device. It sends the story in the same way as there was no committed clip at all. If disabled the storyBody will be just blank and neither the script text nor the presenter instructions will be sent over.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send story custom fields</strong></p>
+<ul>
+<li class="">If enabled MOSAgent will send all created custom story/slug fields to the mos device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send alternative texts</strong></p>
+</li>
+<li class="">
+<p><strong>Send assets</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send list of story assets in <code>&lt;mosExternalMetadata&gt;</code> in all messages containing the <code>&lt;story&gt;</code> tag. This is a proprietary extension invented by Sienna.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Search fields</strong></p>
+<ul>
+<li class="">You can multi-select the fields that are used by the whisperer to search the mos objects in the story script.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>MOS command CUE IN/OUT mode</strong></p>
+<ul>
+<li class="">You can define options for CUE IN/OUT of MOS command in the story script per device. Options are: Editable - ; Read-only - ; Hidden - ;</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Element itemEdStart</strong></p>
+<ul>
+<li class="">Item/element Editorial Start in number of samples. Options are: Never - ; Override - ; Always</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Element itemEdDur</strong></p>
+<ul>
+<li class="">Item/element Editorial Duration in number of samples. Options are: Never - ; Override - ; Always</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Subelement itemEdStart</strong></p>
+<ul>
+<li class="">Command/subitem/subelement editorial start. Options are: Never - ; Override - ; Always</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Subelement itemEdDur</strong></p>
+<ul>
+<li class="">Command/subitem/subelement editorial duration. Options are: Never - ; Override - ; Always</li>
+</ul>
+</li>
+<li class="">
+<p><strong>itemEdStart means IN</strong></p>
+<ul>
+<li class="">If enabled itemEdStart should contain the value of &quot;IN&quot; (from story script editor) rather than containing when does the subelement start relative to the start of its parent element (&quot;CUE IN&quot;)</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="rundowns">Rundowns<a href="#rundowns" class="hash-link" aria-label="Direct link to Rundowns" title="Direct link to Rundowns" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong>Refresh method</strong></p>
+<ul>
+<li class="">It says what kind of message is MOSAgent supposed to send for each active RO when MOSAgent connects to the rundown port of the MOS device. The point of refreshing the ROs is to ensure that the ROs at the MOS device are up to date after a time of disconnection when updates of the ROs could not be sent to the MOS device. Most of the time the best choice is &quot;roCreate&quot;. Choose &quot;None&quot; if the MOS device asks for active ROs using the <code>&lt;roReqAll&gt;</code> and <code>&lt;roReq&gt;</code> messages after MOSAgent establishes a connection to it - we often do this with Astra.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Interval of automatic rundown refresh [s]</strong></p>
+<ul>
+<li class="">It tells MOSAgent how often should it send a <code>&lt;roReplace&gt;</code> message for each active RO. This is only meant for situations when the delivery of RO updates to the MOS device is unreliable for some reason and we want to periodically refresh all active ROs to ensure that they are up to date at the MOS device. Entering of zero disables this feature.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send roMetadataReplace</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send a <code>&lt;roMetadataReplace&gt;</code> message when a RO attribute (e.g. scheduled start, name) is modified.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send broadcast channel name in roChannel</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send the name of the rundown broadcast channel in the <code>&lt;roChannel&gt;</code> tag. This would violate the MOS protocol because the <code>&lt;roChannel&gt;</code> tag is supposed to have a different meaning. But for example, Astra interprets <code>&lt;roChannel&gt;</code> as the name of rundown broadcast channel. If disabled then the <code>&lt;roChannel&gt;</code> tag is not sent at all.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send rundown custom fields</strong></p>
+<ul>
+<li class="">If enabled MOSAgent will send all created custom rundown fields to the mos device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Avoid roReplace</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent use the <code>&lt;roCreate&gt;</code> method instead.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Resend only replaces stories</strong></p>
+<ul>
+<li class="">If enabled then only the modified story data is sent to the MOS device, not the entire rundown again.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Detect all story modifications when rundown changes</strong></p>
+</li>
+<li class="">
+<p><strong>roSlug pattern</strong></p>
+<ul>
+<li class="">Pattern saying what is MOSAgent supposed to send in the <code>&lt;roSlug&gt;</code> tag (Running Order Slug: Textual Running Order description aka rundown name) in case of timed rundowns. The pattern can contain references to these variables:<!-- -->
+<ul>
+<li class="">
+<p><strong>%TYPE%</strong>: type of the rundown</p>
+</li>
+<li class="">
+<p><strong>%START%</strong>: scheduled start of rundown - date format is based on the MOSAgent service locale setting (locale is based on the OS or it can be set by adding <strong><em>-Duser.language=cs -Duser.region=CZ</em></strong> into the javaArguments of the particular MOSAgent service) while time format is fixed (hh<!-- -->:mm<!-- -->)</p>
+</li>
+<li class="">
+<p><strong>%CHANNEL%</strong>: broadcast channel of the rundown</p>
+<p>For example, the pattern  <strong><em>%TYPE% at %START%</em></strong> could generate this in <code>&lt;roSlug&gt;</code>:  <strong><em>Sport at 11:00</em></strong></p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Script alternatives</strong></p>
+<ul>
+<li class="">It says which script alternatives are supposed to be sent to the MOS device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send script alternatives selected on rundown or slug level</strong></p>
+</li>
+</ul>
+<h1>Prompting</h1>
+<ul>
+<li class="">
+<p><strong>Send story text</strong></p>
+<ul>
+<li class="">The story text will be sent to the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send story element labels</strong></p>
+<ul>
+<li class="">The labels of the element will be sent to the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Keep sending roStoryReplace or roElementAction</strong></p>
+</li>
+<li class="">
+<p><strong>Send colours</strong></p>
+<ul>
+<li class="">Colours applied in the script will be sent to the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send First/Last words</strong></p>
+<ul>
+<li class="">First and Last words will be visible on the prompter MOS gateway. First/Last words are sent only if the script element text is NOT sent i.e. the script element type is not selected in Administration / Mos device / Devices / Edit / Prompting tab.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send script tags</strong></p>
+<ul>
+<li class="">Story tags like Duration tag or MAR tag will be sent to the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send video durations</strong></p>
+<ul>
+<li class="">The duration of the clips will be visible on the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send presenters</strong></p>
+<ul>
+<li class="">The content of the presenter tags are sent in the <code>&lt;pi&gt;</code> (presenter instruction) tags and have usually inverted colours on the prompter software.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send ignored MOS objects</strong></p>
+<ul>
+<li class="">If enabled even the ignored MOS objects (MOS objects that are in between double round brackets in the script) will be sent over as part of the roStorySend message. You have to enable it on the device that owns the object, not on the device that sends it.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send ignored text</strong></p>
+<ul>
+<li class="">If enabled even the ignored text (text that are in between double round brackets in the script) will be sent in the <code>&lt;pi&gt;</code> (presenter instruction) tags.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send all story text elements</strong></p>
+<ul>
+<li class="">You can enable to send whatever element exists to the remote MOS gateway, so when you create a new one it will be automatically involved. This is useful in case of the automation devices.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Multiselect of the elements</strong></p>
+<ul>
+<li class="">The content of the selected elements will be sent to the prompter MOS gateway</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Maximum empty lines</strong></p>
+<ul>
+<li class="">You can configure maximum empty lines between the text. Other empty lines will be reduced.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="status">Status<a href="#status" class="hash-link" aria-label="Direct link to Status" title="Direct link to Status" translate="no">​</a></h2>
+<p>Definition of the roItemStat <a href="http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#roItemStat" target="_blank" rel="noopener noreferrer" class="">http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#roItemStat</a> or <a href="http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#roElementStat" target="_blank" rel="noopener noreferrer" class="">roElementStatus http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#roElementStat</a> messages. Depends on the version of the MOS protocol and on the implementation of the vendor of the MOS device.</p>
+<ul>
+<li class="">
+<p><strong>Accepts on-air status for</strong></p>
+<ul>
+<li class="">
+<p>If enabled then MOSAgent will save status coming from this MOS device. Otherwise, the <code>&lt;roItemStat&gt;</code> (or roElementStat) message will be ignored. Only one MOS device should have this option enabled so that multiple MOS devices do not overwrite statuses of each other in our rundown. But if you have multiple MOS devices receiving statuses for different rundowns then all of them may have this option enabled because their statuses won&#x27;t collide.</p>
+</li>
+<li class="">
+<p>MOS device can accept statuses on different levels. The statuses can be accepted for the following or the combination of the following:</p>
+<ul>
+<li class="">Rundown - MOS status for the rundowns/shows are accepted. It can look like this in case of <code>&lt;roElementStat&gt;</code> message:</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2020-10-27 15:26:18.382    87 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">element</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">RO</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">188894909</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">PLAY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2020-10-27T15:26:19,978Z</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.101.30:54289} {mosId=mosart.mos} .</span><br></div></code></pre></div></div>
+<ul>
+<li class="">Story - MOS statuses for the slugs are accepted. It can look like this in case of <code>&lt;roElementStat&gt;</code> message:</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2020-10-27 15:26:18.385    87 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">element</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">STORY</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">188894909</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">189267938</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">PLAY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2020-10-27T15:26:19,978Z</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.101.30:54289} {mosId=mosart.mos} .</span><br></div></code></pre></div></div>
+<ul>
+<li class="">Element - MOS statuses for the elements/items are accepted. It can look like this in case of <code>&lt;roElementStat&gt;</code> message:</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2020-10-27 15:26:18.388    87 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">element</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">ITEM</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">188894909</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">189267938</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1--1</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">PLAY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2020-10-27T15:26:19,978Z</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.101.30:54289} {mosId=mosart.mos} .</span><br></div></code></pre></div></div>
+<ul>
+<li class="">Subelement - MOS statuses for the commands/subitems/subelements are accepted. It can look like this in case of <code>&lt;roItemStat message&gt;</code>:</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2020-10-27 15:52:39.665   243 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">188894909</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">189267939</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1-2</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1675</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">_PROGRAM_</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">READY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2020-10-27T16:52:41</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.101.31:56633} {mosId=PILOT} .</span><br></div></code></pre></div></div>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Sets hit time to time of the first status in the story</strong></p>
+<ul>
+<li class="">If enabled then statuses of type &quot;On air&quot; delivered for the first element in a story will set hit time of the story to the time specified in the <code>&lt;time&gt;</code> tag of the <code>&lt;roItemStat&gt;</code> (roElementStat) message. This way Octopus can display the time when each story really started to be played out and it can recalculate the estimated starts of the upcoming stories. Again, if you enable this option for multiple MOS devices then they may collide with each other. This is only intended to work with a full studio automation workflow, or with a single element per slug workflow in case of manual A/B playout.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Calculates real slug duration from statuses</strong></p>
+<ul>
+<li class="">Available only together with the  <strong><em>Sets hit time to the time of the first status in the story</em></strong>. We set slug realdur (value in the Duration field with &quot;v&quot; suffix) to the time that elapsed since the manual start of the slug when following conditions are met:<!-- -->
+<ol>
+<li class="">
+<p>If we receive one of the messages:</p>
+<ul>
+<li class="">octext_storyAired</li>
+<li class="">octext_storyOnAir with <code>&lt;airState&gt;0&lt;/airState&gt;</code></li>
+<li class="">roElementStat with element=STORY</li>
+<li class="">roElementStat with element=ITEM where <code>&lt;itemID&gt;</code> is empty, zero or not a valid number:</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2023-04-05 10:56:16.503 18991 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">element</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">ITEM</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">36386410</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">39539332</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">165</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">A</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">PLAY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2023-04-05T10:56:16</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"> {addr=/172.27.8.227:62384} {mosId=EXPLORER}</span><br></div></code></pre></div></div>
+<ul>
+<li class="">and following with STOP, which simply means that when the itemID is empty the status is for the whole story and not just for one item in this case.</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2023-04-05 10:56:40.876 18991 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">element</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">ITEM</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">36386410</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">39539332</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">165</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">A</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">STOP</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2023-04-05T10:56:40</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roElementStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"> {addr=/172.27.8.227:62384} {mosId=EXPLORER}</span><br></div></code></pre></div></div>
+<ul>
+<li class="">roItemStat where <code>&lt;itemID&gt;</code> is empty, zero or not a valid number</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2018-09-06 09:46:06.983    62 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">49960345</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">55676807</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">PLAY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2018-09-06T11:46:06,160</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.1.100:3795} {mosId=astra}</span><br></div></code></pre></div></div>
+<ul>
+<li class="">and following with STOP, which simply means that when the itemID is empty the status is for the whole story and not just for one item in this case.<!-- -->
+<ol>
+<li class="">status type in MOS device config = STOP</li>
+<li class="">manual start (a.k.a. hit time) of the slug is not empty</li>
+</ol>
+</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">2018-09-06 09:46:11.165    62 LogTopic.Agent.MOS.MSG INFO    Received message</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">49960345</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">55676807</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">storyID</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">objID</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">itemChannel</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">STOP</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">status</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">2018-09-06T11:46:10,800</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">time</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">roItemStat</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">. {addr=/192.168.1.100:3795} {mosId=astra}</span><br></div></code></pre></div></div>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Accept status for slugs in not-ready rundowns</strong></p>
+<ul>
+<li class="">If enabled then status coming from the MOS device will be saved even in case of rundowns that are not marked as ready to air. If disabled then status will be saved only in the case of ready to air rundowns.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Rundown Stop status deletes statuses from all devices</strong></p>
+<ul>
+<li class="">If disabled only MOS statuses of the MOS objects that belong to this MOS device are removed when rundown STOP status is received, otherwise MOS statuses of all MOS objects are removed.</li>
+</ul>
+</li>
+</ul>
+<p>This is where you define the list of statuses delivered in the <code>&lt;status&gt;</code> tag of the <code>&lt;roItemStat&gt;</code> (roElementStat) message. They must be ordered by priority - from the most important status to the least important status. When a story contains multiple MOS objects with different statuses then only the most important status will be shown in the rundown. Each status has</p>
+<ul>
+<li class=""><strong>Name</strong>
+<ul>
+<li class="">that we expect in the <code>&lt;status&gt;</code> tag and that we display in the rundown</li>
+</ul>
+</li>
+<li class=""><strong>FG (foreground colour)</strong>
+<ul>
+<li class="">used when the status is displayed in the rundown</li>
+</ul>
+</li>
+<li class=""><strong>BG (background colour)</strong>
+<ul>
+<li class="">used when the status is displayed in the rundown</li>
+</ul>
+</li>
+<li class=""><strong>Meaning (of items in drop-down list)</strong>
+<ul>
+<li class=""><strong><em>None</em></strong> (0) - status has no special meaning</li>
+<li class=""><strong><em>On air</em></strong> (1) - the story is on-air and it is locked by MOSAgent so the users can not do changes in such stories. In cooperation with automation we can calculate and show the real duration (the duration will have suffix &quot;v&quot; in the Duration column) of the whole story as it was broadcasted - check also <strong><em>Calculates real slug duration from statuses</em></strong>.</li>
+<li class=""><strong><em>On air unlocked</em></strong> (4) - the story is on-air and it is not locked by MOSAgent so the users can do changes in such stories. In cooperation with automation we can calculate and show the real duration (the duration will have suffix &quot;v&quot; in the Duration column) of the whole story as it was broadcasted - check also <strong><em>Calculates real slug duration from statuses</em></strong>.</li>
+<li class=""><strong><em>Cue</em></strong> (2) - the story is being cued and it is locked by MOSAgent so the users can not do changes in such stories.</li>
+<li class=""><strong><em>Stop</em></strong> (3) - story has been played. In cooperation with automation we can calculate and show the real duration (the duration will have suffix &quot;v&quot; in the Duration column) of the whole story as it was broadcasted - check also <strong><em>Calculates real slug duration from statuses</em></strong>. This status is used to mark the rundown as aired - check <strong><em>Mark rundows aired</em></strong> in the <strong><em>MOS</em></strong> options in the <strong><em>System Setup</em></strong>. Check the Admin Guide for more information about that option.</li>
+</ul>
+</li>
+<li class=""><strong>Checkbox</strong>
+<ul>
+<li class="">MOS Status is enabled or disabled.</li>
+</ul>
+</li>
+</ul>
+<p>You have to find out which statuses the MOS device may send and then enter them here. As it is case sensitive they have to match exactly. You could ask the vendor of the MOS device about this. Standard statuses ordered by priority are: NOT READY (set colour to red on yellow background), PLAY (set meaning to <strong><em>On air</em></strong>), CUE (set meaning to <strong><em>Cue</em></strong>), STOP (set meaning to <strong><em>Stop</em></strong>), READY.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="channels">Channels<a href="#channels" class="hash-link" aria-label="Direct link to Channels" title="Direct link to Channels" translate="no">​</a></h2>
+<p>You have to first enable the MOS channels under Administration / System Setup / Story tab / Using MOS channels to be able to use the MOS channels.</p>
+<ul>
+<li class=""><strong>Accept channels incoming from MOS device</strong>
+<ul>
+<li class="">Octopus will show the received channel information in the Channel column in the rundown.</li>
+</ul>
+</li>
+<li class=""><strong>RO channels</strong>
+<ul>
+<li class="">Running Order Channel: default channel requested by the NCS for MOS to playback a running order. 128 chars max.</li>
+<li class="">If you want to add an RO channel click on  <strong><code>Add</code></strong> then select newly created white line and press  F2, write the name of the RO channel (News, Sport ...) and press Enter. It has to be exactly the same (it is case sensitive) as on playout.</li>
+</ul>
+</li>
+<li class=""><strong>Item channels</strong>
+<ul>
+<li class="">Item Channel: Channel requested by the NCS for MOS to playback a running order item. 128 chars max.</li>
+<li class="">If you want to add an Item channel click on  <strong><code>Add</code></strong> then select newly created white line and press  F2, write the name of the Item channel (A, B, C, ... 1, 2, 3 ...) and press Enter. It has to be exactly the same (it is case sensitive) as on playout.</li>
+</ul>
+</li>
+<li class=""><strong>Item channels rules</strong>
+<ul>
+<li class="">Rules specify the order how the Item channels will be assigned to the clips in the rundown.</li>
+<li class="">If you want to add an Item channel rule click on  <strong><code>Add</code></strong>, then select the newly created white line, then select the Item channels (A, B ...) which you want to add into the rule (you can use multi-select with Ctrl or Shift) and click on <strong><code>Add channels to rule</code></strong>. You can have multiple rules. <strong><code>Clear rule</code></strong> will erase the selected rules, <strong><code>Delete</code></strong> will delete the selected rule.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="lowres">Lowres<a href="#lowres" class="hash-link" aria-label="Direct link to Lowres" title="Direct link to Lowres" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Expiration</strong>
+<ul>
+<li class="">You can specify when are the thumbnails of the lowres files refreshed, because they are cashed on the client side and might happen that when they were not created when the MOS object arrived they were not shown later on at all.<!-- -->
+<ul>
+<li class="">(none) - they are never refreshed</li>
+<li class="">Maximum age - you can set the refresh period is seconds</li>
+<li class="">Using &quot;changed&quot; - client watches the &quot;changed&quot; field/tag of the MOS object XML and acts if it has changed.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>Path to keyframes</strong>
+<ul>
+<li class="">If paths to keyframe files are relative paths instead of absolute paths then this field must contain the beginning of the absolute path to be inserted before the relative paths.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic keyframe pattern</strong>
+<ul>
+<li class="">If the MOS device does not send keyframes in the <code>&lt;mosObj&gt;</code> messages but the keyframes exist on a path that can be deduced from the MOS object according to a pattern then you can enter the pattern here. The pattern is the path which contains references to these (case-sensitive!) properties of the MOS object: objId, objSlug, jobId.</li>
+<li class="">For example the pattern <code>\\lowres-server\keyframes\%objId%.jpg</code> will generate folowing path to keyframe <code>\\lowres-server\keyframes\CLIP123.jpg</code> for the MOS object with <code>&lt;objID&gt;CLIP123&lt;/objID&gt;</code>.</li>
+<li class="">There is no way to deduce multiple keyframes for one MOS object.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic keyframe width [px]</strong>
+<ul>
+<li class="">Width of the pattern-deduced keyframe in pixels.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic keyframe height [px]</strong>
+<ul>
+<li class="">Height of the pattern-deduced keyframe in pixels.</li>
+</ul>
+</li>
+<li class=""><strong>Path to lowres video</strong>
+<ul>
+<li class="">Similar to &quot;Path to keyframes&quot;.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic lowres pattern</strong>
+<ul>
+<li class="">Similar to &quot;Automatic keyframe pattern&quot;.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic lowres type</strong>
+<ul>
+<li class="">Type of the pattern-deduced lowres. WMV; QT; MPEG1; MPEG-DASH; RM, BROWSER (allows to launch an external browser with custom URL specified in <strong><em>Automatic lowres pattern</em></strong>). This pattern is used in case MAM does not provide <strong><em>objProxyPath</em></strong> with <strong><em>techDescription</em></strong>.</li>
+</ul>
+</li>
+<li class=""><strong>Path to mobile lowres video</strong>
+<ul>
+<li class="">Similar to &quot;Path to keyframes&quot;.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic mobile lowres pattern</strong>
+<ul>
+<li class="">Similar to &quot;Automatic keyframe pattern&quot;.</li>
+</ul>
+</li>
+<li class=""><strong>Path to hires video</strong>
+<ul>
+<li class="">Similar to &quot;Path to keyframes&quot; but it points to the original full quality video of the MOS object.</li>
+</ul>
+</li>
+<li class=""><strong>Automatic hires pattern</strong>
+<ul>
+<li class="">Similar to &quot;Automatic lowres pattern&quot;.</li>
+</ul>
+</li>
+<li class=""><strong>Path to image of missing thumbnail</strong>
+<ul>
+<li class="">Path to the image to be displayed as the thumbnail image in case the MOS object lacks a thumbnail.</li>
+</ul>
+</li>
+<li class=""><strong>Lowres signing</strong>
+<ul>
+<li class=""><strong><em>Public key ID</em></strong> and <strong><em>Private key</em></strong> needs to be specified in case of secured access to the lowres paths.</li>
+</ul>
+</li>
+<li class=""><strong>Type patterns</strong>
+<ul>
+<li class="">they are case sensitive, comma separated (no space after comma!) and are used to match the value in techDescription. Client searches for techDescription and its value in objProxyPath and matches the exact string. If techDescription is not part of the objProxyPath the <strong><em>Automatic lowres type</em></strong> is used instead. Sometimes you need to check the MOS object&#x27;s XML for the exact string in the techDescription (relevant part of the XML can be found in Clips tab in the XML section, or the whole xml of the MOS object can be found in the database, or in the logs or if you drag and drop the MOS object into a WordPad for example). You can find examples and details about objPath, objProxyPath and techDescritpion in <a href="https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#objPaths" target="_blank" rel="noopener noreferrer" class="">https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#objPaths</a></li>
+<li class=""><strong>MPEG-DASH lowres patterns</strong>
+<ul>
+<li class="">MPD,DASH,MPEG-DASH</li>
+</ul>
+</li>
+<li class=""><strong>WMV lowres patterns</strong>
+<ul>
+<li class="">WM,wm,WMV,wmv,MP4,mp4,MP3,mp3,MXF,mxf,video/mp4</li>
+</ul>
+</li>
+<li class=""><strong>QT lowres patterns</strong>
+<ul>
+<li class="">QT,qt,MOV,mov</li>
+</ul>
+</li>
+<li class=""><strong>H264 lowres patterns</strong>
+<ul>
+<li class="">264</li>
+</ul>
+</li>
+<li class=""><strong>MPEG1 lowres patterns</strong>
+<ul>
+<li class="">MPG,mpg,MPEG,mpeg</li>
+</ul>
+</li>
+<li class=""><strong>RM lowres patterns</strong>
+<ul>
+<li class="">RM,rm,REM,rem</li>
+</ul>
+</li>
+<li class=""><strong>JPG lowres patterns</strong>
+<ul>
+<li class="">JPG,jpg,JPEG,jpeg,PNG,png</li>
+</ul>
+</li>
+<li class=""><strong>BMP lowres patterns</strong>
+<ul>
+<li class="">BMP,bmp</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cg-support">CG Support<a href="#cg-support" class="hash-link" aria-label="Direct link to CG Support" title="Direct link to CG Support" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>All MOS objects are CGs</strong>
+<ul>
+<li class="">
+<p>When enabled all MOS objects that belong to this MOS device will be considered as CGs and they will be visible in the CG tab in the story script assets, when CG filter enabled in the rundown Buddy. If disabled you can configure more sophisticated rules under the <strong><em>Rules exist</em></strong> <strong><code>...</code></strong> to detect which MOS object should be considered as CG, for example:</p>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">script</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">equals</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">getVar</span><span class="token tag" style="color:#00009f"> </span><span class="token tag attr-name" style="color:#00a4db">name</span><span class="token tag attr-value punctuation attr-equals" style="color:#393A34">=</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag attr-value" style="color:#e3116c">objDur</span><span class="token tag attr-value punctuation" style="color:#393A34">&quot;</span><span class="token tag punctuation" style="color:#393A34">/&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">1</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">string</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"> </span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">equals</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">script</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+<p>will mark as CGs only the MOS objects with objDur=1.</p>
+</li>
+</ul>
+</li>
+<li class=""><strong>CG Type</strong>
+<ul>
+<li class=""><strong>(none)</strong> - CG Preview is disabled</li>
+<li class=""><strong>Vizrt</strong>
+<ul>
+<li class=""><strong>Viz DataServer</strong>
+<ul>
+<li class="">IP, hostname or FQDN of the viz database server (always lowercase as it is case sensitive, this value is used to adjust the external info value of the CG templates by removing this prefix out of it, case matters, it has to match to whatever we receive from Pilot Data Server). Default port is 8177.</li>
+</ul>
+</li>
+<li class=""><strong>Viz DataServer user</strong>
+<ul>
+<li class="">username to connect to the Viz DataServer should it require authentication</li>
+</ul>
+</li>
+<li class=""><strong>Viz DataServer password</strong>
+<ul>
+<li class="">password of the user to connect to the Viz DataServer should it require authentication</li>
+</ul>
+</li>
+<li class=""><strong>Viz DataServer timeout [s]</strong>
+<ul>
+<li class="">number of seconds Octopus waits for the response from the Viz DataServer, default is 4 seconds</li>
+</ul>
+</li>
+<li class=""><strong>Viz PreviewServer</strong>
+<ul>
+<li class="">IP, hostname or FQDN of the viz preview server (always lowercase as it is case sensitive, this value is used to adjust the external info value of the CG templates by removing this prefix out of it). Default port is 21098.</li>
+</ul>
+</li>
+<li class=""><strong>Save CGs as objects on Vizrt side</strong>
+<ul>
+<li class="">QuickCGs added to the story script created by the CG templates received over API trigger a MOS object creation in Octopus and on Vizrt side as well, so from the user perspective it looks there is just a CG, but on the background there are MOS objects created on both sides.</li>
+</ul>
+</li>
+<li class=""><strong>Create object copy on Vizrt when command/story is copied</strong>
+<ul>
+<li class="">Copy CG command/story will create a new object on Vizrt side, which means original CG and copied CG are not the same object. If this option is disabled, copied CG is the same object as the original CG.</li>
+</ul>
+</li>
+<li class=""><strong>Update CGs when saving on Vizrt side (if not, make sure we receive them over MOS)</strong>
+<ul>
+<li class="">QuickCGs are originally created via the API call to Pilot Data Server and in case of changes Vizrt triggers update of that MOS object over TCP/IP socket which results in another API request from Octopus to Vizrt which is not necessary and might be slow. If you enable this option we will request the info about the MOS object again over API which returns the same thing as we have already received over API previously which is not needed, so this option is usually not needed.</li>
+</ul>
+</li>
+<li class=""><strong>Synchronize all templates (not only those having an external_id)</strong>
+<ul>
+<li class="">never mix templates synchronized in  <strong><em>external_ids</em></strong> mode and  <strong><em>all</em></strong> mode. In case this is option is changed you have to delete the existing CG templates and sync them again, because the CG templates with external_id contains additional information about the variant in their URI (Uniformed Resource Identifier), which is URL. Combination of syncing only the CG templates with external_id and mode with QuickCG does not make sense as the CG templates received over API are stored as MOS objects on the background in the database and not as a simple CG template as in case of a simple CG device config integrated via CII.</li>
+</ul>
+</li>
+<li class=""><strong>Import image fields in templates</strong></li>
+<li class=""><strong>Import rich text fields in templates</strong>
+<ul>
+<li class="">allows to import the graphic templates that contain rich text fields (this is default format of the fields in VIZ tempalte designer, but it does not mean the content is really rich text)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>MOS proxy</strong> - used with the graphic devices that can send the objProxyPath to the rendered image as part of the MOS object&#x27;s XML, so you can see the preview in the CG tab in the story script&#x27;s assets, as part of the subelement w(when enabled) and in the Buddy with CG toggle enabled.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="mos-objects">MOS objects<a href="#mos-objects" class="hash-link" aria-label="Direct link to MOS objects" title="Direct link to MOS objects" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong>Update private objects</strong></p>
+<ul>
+<li class="">If enabled then incoming <code>&lt;mosObj&gt;</code> messages received over the TCP/IP socket will overwrite not only existing public MOS objects that have the same <code>&lt;objID&gt;</code> and <code>&lt;mosID&gt;</code> but also existing private MOS objects located in stories that are not archived (usually the ones received over the plugin if the plugin is set that the MOS objects received over the plugin are private).</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Allow mosItemReplace</strong></p>
+<ul>
+<li class="">If enabled then incoming <code>&lt;mosItemReplace&gt;</code> messages will be processed, otherwise, they will be ignored. mosItemReplace has affect on the following information: mosAbstract, objPaths, itemSlug, mosExternalMetadata, itemEdStart, itemEdDur, itemChannel.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Allow mosItemReplace start change</strong></p>
+<ul>
+<li class="">Enables translation of itemEdStart from the mosItemReplace to the manual MOS IN point.<!-- -->
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>note</div><div class="admonitionContent_BuS1"><p>You must have  <strong><em>Update private objects</em></strong> enabled, as the mosItemReplace will make the item in the story PRIVATE. If you don&#x27;t enable it, you won&#x27;t receive the duration and objAir status update to the object in the story.</p></div></div>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Allow mosItemReplace dur change</strong></p>
+<ul>
+<li class="">Enables translation of itemEdDur from mosItemReplace to the manual MOS OUT/DUR point.<!-- -->
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>note</div><div class="admonitionContent_BuS1"><p>You must have  <strong><em>Update private objects</em></strong> enabled, as the mosItemReplace will make the item in the story PRIVATE. If you don&#x27;t enable it, you won&#x27;t receive the duration and objAir status update to the object in the story.</p></div></div>
+</li>
+<li class=""><strong>Allow bound MOS objects</strong>
+<ul>
+<li class="">MOS objects that belongs to this MOS device will be available for the bound MOS object actions (a story element can have bounded automation template preassigned). This is most typical for the automation MOS devices (Astra, Mosart, etc.).</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Bound MOS objects fill script</strong></p>
+</li>
+<li class="">
+<p><strong>Merge mosItemReplace EMD tags</strong></p>
+<ul>
+<li class="">Merges mosExternalMetadata received in mosItemReplace message over the socket connection. Usually applicable on devices that send mosItemReplace messages (one MOS object can have multiple items/versions with different values for duration for example), for example Sonaps.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Merge plugin EMD</strong></p>
+<ul>
+<li class="">Merges mosExternalMetadata received over the plugin. This makes sure that Octopus updates the metadata of the item when changed.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Device is target of redirection</strong></p>
+<ul>
+<li class="">When enabled the MOSAgent sends the MOS objects that belong to the MOS devices selected in the field below. Change requires restart of the particular MOSAgent service.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Translate redirected IDs</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send all mosIDs as if they were redirected. If disabled then redirection still influences visibility of MOS objects but their mosIDs are sent unaltered. It depends on if the MOS device expects original mosIDs or its own mosID.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Supports mosListAll</strong></p>
+<ul>
+<li class="">Listing of All Object Data from MOS, send MOS object descriptions in a format similar to mosObj messages from the MOS to the NRCS. mosListAll is initiated by a properly ack&#x27;d mosReqAll message from the NRCS. You can find detailed description in <a href="https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll" target="_blank" rel="noopener noreferrer" class="">https://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosListAll</a>.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Delete lowres files when MOS object is deleted</strong></p>
+<ul>
+<li class="">If enabled then when a MOS object is being deleted from the Octopus DB then all of its lowres files stored on disk (or network) drives will be deleted also. But only if they are not being referenced by another still existing MOS objects. This is mostly needed when Octopus is responsible for the creation of the lowres files and so it is also responsible for the deletion of the files.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Out-point is inclusive in timecodes</strong></p>
+<ul>
+<li class="">If enabled then the lengths of time intervals defined by IN and OUT points will be calculated as OUT - IN + 1. If disabled then they will be calculated as OUT - IN. This is an Astra oddity, enable it for Astra if they need it.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>objDur is in frames</strong></p>
+<ul>
+<li class="">If enabled then the <code>&lt;objDur&gt;</code> tag in the <code>&lt;mosObj&gt;</code> message is assumed to contain frames instead of fields (one frame consists of two fields). Sending of <code>&lt;objDur&gt;</code> in frames is a bug. This was a fix for Quantel device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Default objAir is READY</strong></p>
+<ul>
+<li class="">If enabled then <code>&lt;mosObj&gt;</code> messages which lack the <code>&lt;objAir&gt;</code> tag are assumed to be READY, otherwise NOT READY. Sending of <code>&lt;mosObj&gt;</code> without an <code>&lt;objAir&gt;</code> is a bug.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Use in story Ready field</strong></p>
+<ul>
+<li class="">objAir status of the MOS objects that belong to this MOS device will be considered in overall objAir status in Ready column.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Count dur even if NOT READY</strong></p>
+<ul>
+<li class="">The duration of the clip (can be manually adjusted with Manual clip IN/OUT) will be considered in the overall duration of the whole story even when the MOS object has objAir <strong><em>NOT READY</em></strong>.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Count dur even if zero</strong></p>
+<ul>
+<li class="">The duration will be considered in the overall duration of the whole story even when the MOS object has duration equal to zero.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Story unarchive replaces private objects with public</strong></p>
+<ul>
+<li class="">When restoring a story from archive, Octopus will check for the presence of the public MOS object copies of the private objects inside the story and if they exist, Octopus will replace them with public MOS object.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Allowed types</strong></p>
+<ul>
+<li class="">List of allowed types that will be available in the placeholder creation dialogue. Options are  <strong><em>AUDIO</em></strong>, <strong><em>STILL</em></strong> and <strong><em>VIDEO</em></strong>. Type field is available in the dialogue only if more than one type is allowed, otherwise, the drop down field is hidden.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Saving merge interval (0=disabled)</strong></p>
+</li>
+<li class="">
+<p><strong>MOS object deletion delay [s]</strong></p>
+</li>
+<li class="">
+<p><strong>Field used as clip identifier in script</strong></p>
+<ul>
+<li class="">objID</li>
+<li class="">Name</li>
+<li class="">jobID</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Story content MOS object display</strong></p>
+<ul>
+<li class="">The look of the MOS object in the story content column can be specified:<!-- -->
+<ul>
+<li class="">Standard -</li>
+<li class="">Mosart - Used in case of plugin-less integration with Mosart. Based on this setting we know that we should group all the MOS objects together based on the objGroup (template set in mosart)</li>
+<li class="">Astra - Used in case of plugin-less integration with Astra.<!-- -->
+<ul>
+<li class="">There are two types of Astra MOS objects - templates and instances:<!-- -->
+<ul>
+<li class="">Templates are supplied by Astra and they describe what kind of editable fields is a MOS object supposed to have.</li>
+<li class="">Templates have a <code>&lt;mosExternalMetadata&gt;</code> tag with <code>&lt;mosSchema&gt;astra://OBJECT/ASD_VARIANT&lt;/mosSchema&gt;</code> where the fields are defined.</li>
+<li class="">Instances are created by Octopus, they are based on a template and they contains the values entered by users to the fields defined by the template.</li>
+<li class="">Instances have a <code>&lt;mosExternalMetadata&gt;</code> tag with <code>&lt;mosSchema&gt;astra://OBJECT/ASD&lt;/mosSchema&gt;</code> where the values of the fields are stored.</li>
+</ul>
+</li>
+<li class="">When you try to insert a template MOS object into script editor as a bound MOS object, it is automatically replaced with a new instance MOS object based on this template. Modifications made to the instance by the user in the script editor are saved to the instance, not to the template.</li>
+<li class="">The new instance has objID equal to the objID of the template and its mosID is taken from attribute &quot;mosId&quot; of the <code>&lt;model&gt;</code> tag in the template XML.</li>
+<li class="">MosID and objID of the template, that an instance is based on, is saved in the <code>&lt;mosPayload&gt;</code> tag in the XML of the instance.</li>
+<li class="">If the template that an instance is based on no longer exists, the instance cannot be edited by the user and an error will be shown.</li>
+<li class="">If a form exists that has name which is equal to &quot;AstraTemplate&quot; followed by the objID of the Astra template that we are editing, then the layout of the editor will be created according to this form. Otherwise it will be created according to the layout specified in the Astra template XML under the <code>&lt;view&gt;</code> tag.</li>
+<li class="">To create such a form, you first have to bind some MOS object custom fields to fields (tags <code>&lt;inputElement&gt;</code>) in Astra template XML: in AS fields/MOS object, set type of the custom field to <strong><em>Astra</em></strong> and enter ID of the Astra field that the field is supposed to represent. The Astra field could e.g. look like this <code>&lt;inputElement id=&quot;duration&quot;&gt;</code> in the template XML. So the value in the MOS object custom field should be <strong><em>duration</em></strong>.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Device type (used for description extraction)</strong></p>
+<ul>
+<li class="">It extracts and display the text from the MOS objects that is send in mosExternalMetadata/mosPayload/objects/object/name<!-- -->
+<ul>
+<li class="">(none) - nothing is used as predefined structure of the description and the value in <strong><em>XPath to extract description</em></strong> is used instead.</li>
+<li class="">ROSS Xpression - we use the known structure of the XPression MOS objects instead of the value in <strong><em>XPath to extract description</em></strong>.</li>
+<li class="">Harris Inscriber - we use the known structure of the Inscriber MOS objects instead of the value in <strong><em>XPath to extract description</em></strong>.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>XPath to extract description - case sensitive</strong></p>
+<ul>
+<li class="">You can use any <strong>XPath 1.0</strong> expression to extract additional metadata from the MOS object XML. The extracted metadata will be shown in the script editor for each sub/element containing the MOS object.</li>
+<li class="">More information about XPath can be found in <a href="https://www.w3.org/TR/xpath-10/" target="_blank" rel="noopener noreferrer" class="">https://www.w3.org/TR/xpath-10/</a>. XPath funcitons can be used.</li>
+<li class="">You can use any of the available online xpath testers to verify your expression. Make sure you are using xpath 1.0 compatible syntax as Octopus does not support 2.0 or 3.0. <a href="https://extendsclass.com/xpath-tester.html" target="_blank" rel="noopener noreferrer" class="">https://extendsclass.com/xpath-tester.html</a></li>
+<li class="">Common examples:<!-- -->
+<ul>
+<li class="">//mosAbstract - option for some Vizrt Pilot implementations</li>
+<li class="">//name | //data - option for Harris Inscriber where &quot;|&quot; means logical AND operator</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p><strong>XPath to extract secondary ID - case sensitive</strong></p>
+<ul>
+<li class="">You can link together the MOS object and the wire as far as the wire and the MOS object contains some shared identifier GUID (can be found in the InjectAgent <strong><em>serverConnection.log</em></strong>, in the InjectAgent Test parser dialogue and in the guid table in the database). For example, if the wire has video attachment called &quot;Octopus_wire_link.mp4&quot; and then you received the MOS object called exactly the same &quot;Octopus_wire_link&quot; then when you open the wire you will see the link to the MOS object in it when this field is set to <strong><em>//objSlug</em></strong> (eventually <strong><em>//objID</em></strong> or other unique field that is part of the XML). Keep in mind that this field has to be set before you receive MOS object from MAM as it is parsing the secondary ID during the reception of the object.</li>
+<li class="">More information about XPath can be found in <a href="https://developer.mozilla.org/en-US/docs/Web/XPath" target="_blank" rel="noopener noreferrer" class="">https://developer.mozilla.org/en-US/docs/Web/XPath</a>. More complex XPath expressions can be used, you can use <a href="https://extendsclass.com/xpath-tester.html" target="_blank" rel="noopener noreferrer" class="">https://extendsclass.com/xpath-tester.html</a> and the MOS object&#x27;s XML in order to test/validate or generate the xpath expression.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>MOS object save script</strong></p>
+<ul>
+<li class="">There might be a completely configurable MOS object save script.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send mosExternalMetadata of MOS objects</strong></p>
+<ul>
+<li class="">The <code>&lt;mosExternalMetadata&gt;</code> block (aka MOS MEM or EMD (External MetaData) is intended to be the mechanisms through which full and verbose descriptions of objects can be carried, which include the use of non-MOS schemas and tags for fielded data. The mosExternalMetadata block can appear in several messages as a mechanism for transporting additional metadata, independent of schema or DTD.</li>
+<li class="">The MEM is the mechanism by which MOS supports Metadata Schema Standards such as NewsML, SMEF, SMPTE, MPEG7 and user specific schemas.  MEM data blocks are not directly manipulated by the MOS Protocol and can be considered an information Payload which is carried between systems by the MOS Protocol.</li>
+<li class="">Because MEM blocks can potentially carry large volumes of information, and because this information may not be relevant to all aspects of MOS applications, it makes sense to specifically state the scope of processes to which this information may be relevant. Thus, MEM blocks need only be carried as far into the process as is needed, and not unnecessarily consume network bandwidth, CPU or storage.</li>
+<li class="">The <code>&lt;mosScope&gt;</code> tag describes to what extent within an NCS type workflow the MEM block will be carried. The value of the <code>&lt;mosScope&gt;</code> tag implies through what production processes the mosExternalMetadata information will travel.</li>
+<li class="">MOSAgent only sends those <code>&lt;mosExternalMetadata&gt;</code> blocks which have their <code>&lt;mosScope&gt;</code> selected here:<!-- -->
+<ul>
+<li class="">OBJECT - implies that the MEM payload will be used for list and search purposes, but will not necessarily be carried into Stories or Play Lists/Content Lists. A scope of &quot;OBJECT&quot; implies this information is generally descriptive of the object and appropriate for queries.</li>
+<li class="">STORY - implies the MEM payload will be used like the &quot;OBJECT&quot; case, but will be further carried into MOS Item References embedded in Stories. However, MEM Payloads with a <code>&lt;mosScope&gt;</code> of &quot;STORY&quot; are not carried into Play Lists/Content Lists. A scope of &quot;STORY&quot; suggests this information may determine how the Object is used in a Story.  For instance, Intellectual Property Management.  This information will be stored and used with the Story.</li>
+<li class="">PLAYLIST - implies the MEM payload will be used and included in all aspects of the production workflow, including embedding this information in the Item Reference in the Story and in Item References contained in the PlayList. A scope of &quot;PLAYLIST&quot; suggests this information is specific to describing how the Object is to be published, rendered, or played to air and thus, will be included in the Playlist in addition to the Story.
+This mechanism allows devices to roughly filter external metadata and selectively apply it to different production processes and outputs.  Specifically, it is neither advisable nor appropriate to send large amounts of inappropriate metadata to the Playlist in roCreate messages. In addition to these blocks of data being potentially very large, the Media Object Server is, presumably, already aware of this data.</li>
+</ul>
+</li>
+<li class="">The value of the <code>&lt;mosSchema&gt;</code> tag will be descriptive of the schema used within the <code>&lt;mosPayload&gt;</code>.  The value of <code>&lt;mosSchema&gt;</code> is implied to be a pointer or URL to the actual schema document.</li>
+<li class="">The contents of <code>&lt;mosPayload&gt;</code> must be well formed XML, regardless of the schema used.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Nonindexed XPaths</strong></p>
+</li>
+<li class="">
+<p><strong>Story clips</strong></p>
+<ul>
+<li class="">
+<p>You can configure the look of the Clips column, you can define what information, related to the particular MOS object, are shown.</p>
+<ul>
+<li class=""><strong>MOS object</strong>
+<ul>
+<li class="">Here you can define what will represent MOS object n the clips column:<!-- -->
+<ul>
+<li class="">objID - unique object ID received from MAM (Media Asset Management)</li>
+<li class="">Name - name of the MOS object - name can be anything and also can have predefined patterns. See next section related to the Placeholders and Naming patterns</li>
+<li class="">jobID - only Astra related, it has been introduced as proprietary identifier way before MOS protocol</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>Status</strong>
+<ul>
+<li class="">Here you can define what will be part of the MOS status shown in the clips column:<!-- -->
+<ul>
+<li class="">None - MOS status (roItemStat or roElementStat) will not be shown at all</li>
+<li class="">Without device - only MOS status (roItemStat or roElementStat) will be shown</li>
+<li class="">mosID - MOSID of the device that has sent the MOS status (roItemStat or roElementStat) will be shown together with the MOS status</li>
+<li class="">shortName - Short name defined in the Other tab of the device that has sent the MOS status (roItemStat or roElementStat) will be shown together with the MOS status</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>Channel</strong>
+<ul>
+<li class="">Here you can define what will be part of the MOS status shown in the clips column:<!-- -->
+<ul>
+<li class="">None - channel (mosItemChannel) will not be shown at all</li>
+<li class="">Without device - only channel (mosItemChannel) will be shown</li>
+<li class="">mosID - MOSID of the device that has set the channel (mosItemChannel) will be shown together with the channel</li>
+<li class="">shortName - Short name defined in the Other tab of the device that has set the channel (mosItemChannel) will be shown together with the channel</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class=""><strong>Show MOS object status</strong></li>
+</ul>
+</li>
+<li class="">
+<p>Keep in mind that there are another two configuration options that are not MOS related. You can set  <strong><em>Story clip ids element format</em></strong> and <strong><em>Story clip ids tape element format</em></strong> in <strong><em>System Setup</em></strong> under <strong><em>Story</em></strong> tab.</p>
+</li>
+<li class="">
+<p>To be able to use the mosItemChannel you have to enable  <strong><em>Using MOS channels</em></strong> in <strong><em>System Setup</em></strong> under  <strong><em>Story</em></strong> tab and configure the channels in the particular MOS device config under <strong><em>Channels</em></strong> tab.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="placeholders">Placeholders<a href="#placeholders" class="hash-link" aria-label="Direct link to Placeholders" title="Direct link to Placeholders" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Allow MOS object creation</strong>
+<ul>
+<li class="">If enabled then users will be allowed to create new MOS objects on this device using <code>&lt;mosObjCreate&gt;</code> messages.</li>
+</ul>
+</li>
+<li class=""><strong>Default MOS object creation device</strong>
+<ul>
+<li class="">If enabled then this MOS device will be offered to users as the default MOS device to create new MOS objects at.</li>
+</ul>
+</li>
+<li class=""><strong>Allow automatic MOS object creation</strong>
+<ul>
+<li class="">If enabled then users will be allowed to create new MOS objects on this device without specifying the attributes of the new MOS object. The attributes will have default values according to the settings below and the user will not be able to change them. It saves the users one mouse click and prevents them from entering incorrect attributes.</li>
+</ul>
+</li>
+<li class=""><strong>Use the <code>&lt;mosObjCreate&gt;</code> message</strong>
+<ul>
+<li class="">Whether mosObjCreate message or mosReqObjAction operation=&quot;NEW&quot; is used to request the remote MOS device to create a placeholder. More can be found in <a href="http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosObjCreate" target="_blank" rel="noopener noreferrer" class="">http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#mosObjCreate</a> and <a href="http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#_3.3.3_mosReqObjAction_%E2%80%93_NCS_request" target="_blank" rel="noopener noreferrer" class="">http://mosprotocol.com/wp-content/MOS-Protocol-Documents/MOS_Protocol_Version_2.8.5_Final.htm#<em>3.3.3_mosReqObjAction</em>%E2%80%93_NCS_request</a>. mosReqObjAction has been implemented since version 2.8.2.</li>
+</ul>
+</li>
+<li class=""><strong>Allow Video Trimmer</strong>
+<ul>
+<li class="">Easy Video Trimmer allows simple cutting directly from the Octopus Client. This works with Tools On Air currently.</li>
+</ul>
+</li>
+<li class=""><strong>Object (auto) create shortcut number</strong>
+<ul>
+<li class="">Here you specify which number will be associated with the Create placeholder and Auto-create placeholder action.</li>
+</ul>
+</li>
+<li class=""><strong>Default duration of created MOS objects</strong>
+<ul>
+<li class="">This applies to both automatic and non-automatic creation.</li>
+</ul>
+</li>
+<li class=""><strong>Number of digits of the autoincrement fields</strong>
+<ul>
+<li class="">How many digits will be in the number when %INC is used in the MOS object naming pattern.</li>
+</ul>
+</li>
+<li class=""><strong>Starting value of the autoincrement field</strong>
+<ul>
+<li class="">Starting value of the autoincrement parameter when %INC is used in the MOS object naming pattern.</li>
+</ul>
+</li>
+<li class=""><strong>Naming pattern of created MOS objects</strong>
+<ul>
+<li class="">
+<p>The pattern is a line of text which can contain references to variables. Preferably it should attempt to generate unique names. This applies to both automatic and non-automatic creation. You can use the following variables:</p>
+<ul>
+<li class=""><strong>%END</strong>
+<ul>
+<li class="">is the  <strong><em>END</em></strong> mark in case the variable ends with a number. Typically STORYCOL*, SHOWCOL* and NAME*</li>
+</ul>
+</li>
+<li class=""><strong>%NAME</strong>
+<ul>
+<li class="">name of the parrent entity (Story, Assignment, etc.), it can be immediately followed by the maximum length of the substituted text e.g. %NAME5</li>
+</ul>
+</li>
+<li class=""><strong>%INC</strong>
+<ul>
+<li class="">auto-incremented MOS object number, for this MOS device. The number of digits of the autoincrement field and the starting value of the autoincrement field can be set. If autoincrement field overpasses it&#x27;s number of digits, it&#x27;s current value returns to 1.</li>
+</ul>
+</li>
+<li class=""><strong>%OBJGROUP</strong>
+<ul>
+<li class="">you can choose the objGroup of the MOS device</li>
+</ul>
+</li>
+<li class=""><strong>%SYEAR %SYEAR2 %SMONTH %SDAY %SDOWD %SDOWS %SHOUR %SMIN %SSEC</strong>
+<ul>
+<li class="">components of the scheduled start of rundown timestamp. SDOWD - rundown timestamp day of the week as a digit, SDOWS - the same in the common short string form, in accordance to server settings.</li>
+</ul>
+</li>
+<li class=""><strong>%CYEAR %CYEAR2 %CMONTH %CDAY %CDOWD %CDOWS %CHOUR %CMIN %CSEC</strong>
+<ul>
+<li class="">components of the current timestamp (according to server clock). CDOWD - current day of the week as a digit, CDOWS - the same in the common short string form, in accordance to server settings.</li>
+</ul>
+</li>
+<li class=""><strong>%CHANNEL</strong>
+<ul>
+<li class="">name of the channel the placeholder is created in, if there is no channel then the pattern is not used</li>
+</ul>
+</li>
+<li class=""><strong>%SHOWTYPE</strong>
+<ul>
+<li class="">show/rundown type (name of the show/rundown)</li>
+</ul>
+</li>
+<li class=""><strong>%SHOWCOL</strong>*<!-- -->
+<ul>
+<li class="">content of the custom show field can be part of the pattern, just replace the * by number of the custom field (1-10)</li>
+</ul>
+</li>
+<li class=""><strong>%SEGMENT</strong>
+<ul>
+<li class="">name of the segment the placeholder is created in, if there is no segment then the pattern is not used</li>
+</ul>
+</li>
+<li class=""><strong>%STORYCOL</strong>*<!-- -->
+<ul>
+<li class="">content of the custom story field can be part of the pattern, just replace the * by number of the custom field (1-64)</li>
+</ul>
+</li>
+<li class=""><strong>%ELABEL</strong>
+<ul>
+<li class="">label of the story element e.g. PKG</li>
+</ul>
+</li>
+<li class=""><strong>%EID</strong>
+<ul>
+<li class="">ID of script element (it is unique within the story)</li>
+</ul>
+</li>
+<li class=""><strong>%UNAME, %SNAME, %LNAME</strong>
+<ul>
+<li class="">component of the names of the users, username, shortname or longname of the user creating the new MOS object</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">
+<p>For example the pattern %NAME %SYEAR-%SMONTH-%SDAY %SHOUR:%SMIN:%SSEC %ELABEL could generate this MOS object name Elvis lives 2016-02-22 12:34:08 PKG</p>
+</li>
+<li class="">
+<p>Pattern is only applied to newly generated MOS objects.</p>
+</li>
+</ul>
+</li>
+<li class=""><strong>Naming pattern filters</strong>
+<ul>
+<li class="">Some MAMs can not handle certain Unicode letters so as a workaround you can configure filters in Octopus. Filters can be combined and are applied in the order as they are in the list.<!-- -->
+<ol>
+<li class="">Cyrillic to Latin - transforms cyrillic letters to latin letters</li>
+<li class="">Alphanumeric, hyphen and comma only - allows only latin alphabet, arabic numbers, hyphens and periods, and replaces everything else with underscore</li>
+<li class="">All letters UPPERCASE - transforms all letters to uppercase</li>
+<li class="">All letters lowercase - transforms all letters to lowercase</li>
+<li class="">Remove diacritics - removes diacritic marks</li>
+<li class="">Remove whitespace - removes all whitespaces</li>
+<li class="">Whitespace to underscore - replaces white spaces with underscores</li>
+<li class="">Translation table - you can define the translation table. You have to define the  <strong><em>Unicode hexadecimal</em></strong> interpretation of the letter you want to be replaced and <strong><em>Ascii decimal</em></strong> interpretation of the letter you want to replace it with.</li>
+</ol>
+</li>
+</ul>
+</li>
+<li class=""><strong>Form</strong>
+<ul>
+<li class="">You can configure the form that will be used in the new placeholder dialog.</li>
+</ul>
+</li>
+<li class=""><strong>Send <code>&lt;createdBy&gt;</code></strong>
+<ul>
+<li class="">You can configure the format of the username that is sent to the remote MOS device when requesting creation of the placeholder<!-- -->
+<ul>
+<li class="">(none)</li>
+<li class="">User name</li>
+<li class="">Short name</li>
+<li class="">Long name</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="mos-object-groups">MOS object groups<a href="#mos-object-groups" class="hash-link" aria-label="Direct link to MOS object groups" title="Direct link to MOS object groups" translate="no">​</a></h2>
+<p>objGroups are used to distinguish the clips by the object group. You can have different groups based on the channel, language or topic. The groups have to be supported by the Media Asset management software as it is setting this value. The value has to be exactly the same on both sides.</p>
+<p>objGroups:</p>
+<ul>
+<li class="">Add - create a new object group</li>
+<li class="">Use by default - set the selected object group as the default one</li>
+<li class="">Delete - delete selected object group</li>
+</ul>
+<p>Rule-based groups:</p>
+<ul>
+<li class="">Add - create a new object group</li>
+<li class="">Edit - you have to define an algorithm in the XML minilanguage</li>
+<li class="">Delete - delete selected object group</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="activations">Activations<a href="#activations" class="hash-link" aria-label="Direct link to Activations" title="Direct link to Activations" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong>Activate folders</strong></p>
+<ul>
+<li class="">If enabled then users will be allowed to manually activate story folders for this MOS device.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Mark rundowns ready on activation</strong>
+Activation of rundowns is configurable for each channel separately:</p>
+</li>
+<li class="">
+<p><strong>Enabled</strong></p>
+<ul>
+<li class="">It enables the possibility to activate rundowns from this channel (both manually and automatically).</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Activate range</strong></p>
+<ul>
+<li class="">It enables automatic activation of rundowns from this channel based on the  <strong><em>Rundown range</em></strong> (1 <strong><em>Back</em></strong> and 1 <strong><em>Ahead</em></strong> means that 3 rundowns will be MOS active - 1 past rundown, 1 future rundown, and 1 current rundown) or <strong><em>Time-based range</em></strong> (keep in mind that the duration of the rundown is considered as well so in case it is set 60 minutes <strong><em>Back</em></strong> and rundown has 60 minutes, it will be mos deactivated in 120 minutes, this is precaution in case that the <strong><em>Back</em></strong> value is too small as the rundown could be MOS deactivated during broadcasting). You have to specify how many rundowns/minutes preceding the current rundown in <strong><em>Back</em></strong> field and how many rundowns/minutes succeeding the current rundown in <strong><em>Ahead</em></strong> field will be considered active in this channel. Entering unnecessarily high numbers could cause performance problems. The current rundown is the rundown which is supposed to be on-air right now according to it&#x27;s scheduled start and duration. If there is no such rundown then the current rundown is the first rundown in the future. If there are no rundowns in the future then the current rundown is the last rundown in channel. Only non-archived rundowns can be current rundowns.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="plugins">Plugins<a href="#plugins" class="hash-link" aria-label="Direct link to Plugins" title="Direct link to Plugins" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>MOS objects from plugin are private</strong>
+<ul>
+<li class="">MOS objects inserted from the ActiveX plugins will be considered as private. Most typical for the graphic MOS devices.</li>
+</ul>
+</li>
+<li class=""><strong>Send user domain to plugin</strong>
+<ul>
+<li class="">Some plugins require authentication and client can pass the domain of the currently logged in user to the plugins.</li>
+</ul>
+</li>
+<li class=""><strong>Accept itemEdStart/Dur from plugin</strong>
+<ul>
+<li class="">We receive and accept the itemEdStart/Dur values from the plugin and it is visible in the GUI.</li>
+</ul>
+</li>
+<li class=""><strong>Send itemEdStart/Dur to plugin</strong>
+<ul>
+<li class="">We send the itemEdStart/Dur values to the plugins when enabled.</li>
+</ul>
+</li>
+<li class=""><strong>Accept itemChannel from plugin</strong>
+<ul>
+<li class="">We send the itemChannel values to the plugin - keep in mind that the  <strong><em>Using MOS channels</em></strong> have to be enabled in the  <strong><em>System Setup/Story</em></strong> tab and that the MOS channels have to be set in the <strong><em>Channels</em></strong> tab of the MOS device.</li>
+</ul>
+</li>
+<li class=""><strong>Send itemChannel to plugin</strong>
+<ul>
+<li class="">We receive and accept itemChannel values from the plugin - keep in mind that the  <strong><em>Using MOS channels</em></strong> have to be enabled in the  <strong><em>System Setup/Story</em></strong> tab and that the MOS channels have to be set in the <strong><em>Channels</em></strong> tab of the MOS device.</li>
+</ul>
+</li>
+<li class=""><strong>Plugins</strong>
+<ul>
+<li class="">Add - create a new plugin config<!-- -->
+<ul>
+<li class="">Short name - a short name of the plugin</li>
+<li class="">Long name - a long name of the plugin; you can use special parameters in parenthesis such as: (OOPC) = out of process, (AS) = autosave and (AC) = auto close</li>
+<li class="">Width - width of the window of the plugin</li>
+<li class="">Height - height of the window of the plugin</li>
+<li class="">Type<!-- -->
+<ul>
+<li class="">Player (ActiveX)</li>
+<li class="">Browser (Active X)</li>
+<li class="">Editor</li>
+</ul>
+</li>
+<li class="">Version<!-- -->
+<ul>
+<li class="">1.0 ENPS</li>
+<li class="">1.0 iNews</li>
+<li class="">2.8</li>
+<li class="">2.8_Web - this is the recommended version when using CEF platform. Should you experience some issues you might try version 2.8</li>
+<li class="">WebForm</li>
+<li class="">2.8_IE</li>
+</ul>
+</li>
+<li class="">Platform<!-- -->
+<ul>
+<li class="">ActiveX</li>
+<li class="">Javascript</li>
+<li class="">Chrome (CEF - Chromium Embedded Framework) -</li>
+</ul>
+</li>
+<li class="">Placement<!-- -->
+<ul>
+<li class="">Modal - plugin will run in a modal window/dialogue</li>
+<li class="">Modeless - plugin will run in a modeless window/dialogue</li>
+<li class="">Modeless reused</li>
+<li class="">Vertical split - plugin will run in a vertical split</li>
+<li class="">Horizontal split - plugin will run in a horizontal split</li>
+<li class="">None - there is no particularly defined placement, this is used together with the <strong><em>OOPC (Out Of Process)</em></strong> mode.</li>
+</ul>
+</li>
+<li class="">Shortcut number - you can override the automatically assigned shortcut number</li>
+<li class="">Stretch when inline</li>
+<li class="">Allow creation in media - you can enable the plugin availability in the Media section</li>
+<li class="">Run in separate thread</li>
+<li class="">Run in separate process</li>
+<li class="">Run in native window</li>
+<li class="">Reuse running plugin - if the client should not open the already opened and running plugin again and again. This is helpful also when the plugin is set to run in the split.</li>
+<li class="">Use <code>&lt;ncsAppInfo&gt;</code> - when launching the plugin following information are passed to the plugin - userId, runContext (CREATE, EDIT, BROWSE), and software info (manufacturer, product and version)</li>
+<li class=""><code>&lt;ncsAppInfo&gt;</code> sends <code>&lt;item&gt;</code> - ncsAppInfo message has two forms.  The first uses the mosObj structure and the second uses the roID/storyID/item structure. These tags are listed as optional; the message can be used without context of mosObj/roID/StoryID/Item information if the purpose is to represent an &quot;empty&quot; control. If enabled we send the item when the plugin is launched from within a story. If the plugin is launched from the Media Library we send mosObj.</li>
+<li class="">Show use</li>
+<li class="">Show close</li>
+<li class="">Close when object arrives</li>
+<li class="">Primary editor -  Option to configure the mos plugin to define which plugin (in case two or more plugins are available) should be opened if they Ctrl+double-click on the MOS Command anchor or launch the plugin when you click on cogwheel.</li>
+<li class="">Allow in read-only script</li>
+<li class="">Implementation<!-- -->
+<ul>
+<li class="">ActiveX plugin - enter GUID (starts and ends with curly brackets, it is the key/location in the Windows registry)</li>
+<li class="">HTML plugin - enter the URL of the plugin.<!-- -->
+<ul>
+<li class="">When using plain URL the whole host page is pulled from our server (<code>http:/octopus.somedomain.lan:$port/mos/plugin?pluginUrl=http://viz-gw.somedomain.lan/pilotedge</code> - this URL can be found in the client&#x27;s browser.log) as the iframe is used to host the plugin&#x27;s URL and our Web Server hosts it. Values in listenOn and port are used for the server part of the URL (http:/octopus.somedomain.lan:$port), it can be overridden/replaced with a different FQDN, for instance the cluster one, by configuring <strong><em>Javascript platform hostpage url override</em></strong> in the <strong><em>Administration/System Setup/MOS</em></strong>) tab, this is necessary to solve cross-origin-domain issues with clipboard. The protocols must match as well, you can not host URL with http on https and vice versa.</li>
+<li class="">When you start the URL with &quot;|&quot; (a pipe sign) at the beginning it means the whole host page is stored on the provided URL (<a href="http://viz-gw.somedomain.lan/pilotedge" target="_blank" rel="noopener noreferrer" class="">http://viz-gw.somedomain.lan/pilotedge</a>), in such case the plugin must be really fully hosted on that Web Server. This is typical for the cloud-based plugins, for instance Mimir.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="">Separate process directory</li>
+</ul>
+</li>
+<li class="">Edit - edit the existing selected plugin config</li>
+<li class="">Delete - delete the existing selected plugin config</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="vizrt">Vizrt<a href="#vizrt" class="hash-link" aria-label="Direct link to Vizrt" title="Direct link to Vizrt" translate="no">​</a></h2>
+<p>See the GatewayAgent guide for more information.</p>
+<ul>
+<li class="">
+<p><strong>Vizrt API URL</strong></p>
+</li>
+<li class="">
+<p><strong>Viz DataServer user</strong></p>
+</li>
+<li class="">
+<p><strong>Viz DataServer password</strong></p>
+</li>
+<li class="">
+<p><strong>Vizrt search</strong></p>
+</li>
+<li class="">
+<p><strong>Field mapping</strong></p>
+<ul>
+<li class="">Field set</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="evs">EVS<a href="#evs" class="hash-link" aria-label="Direct link to EVS" title="Direct link to EVS" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong>API URL</strong></p>
+</li>
+<li class="">
+<p><strong>API key</strong></p>
+</li>
+</ul>
+<p>RabbitMQ parameters:</p>
+<ul>
+<li class="">
+<p><strong>Host</strong></p>
+</li>
+<li class="">
+<p><strong>Port</strong></p>
+</li>
+<li class="">
+<p><strong>Virtual host</strong></p>
+</li>
+<li class="">
+<p><strong>Username</strong></p>
+</li>
+<li class="">
+<p><strong>Password</strong></p>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="other">Other<a href="#other" class="hash-link" aria-label="Direct link to Other" title="Direct link to Other" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Short name</strong>
+<ul>
+<li class="">This name will be label visible in the story script instead of generic  <strong><em>MOS</em></strong>.</li>
+</ul>
+</li>
+<li class=""><strong>Foreground</strong>
+<ul>
+<li class="">This colour will be used in the story script  <strong><em>MOS</em></strong> tag instead of default white colour.</li>
+</ul>
+</li>
+<li class=""><strong>Background</strong>
+<ul>
+<li class="">This colour will be used in the story script  <strong><em>MOS</em></strong> tag instead of default green colour.</li>
+</ul>
+</li>
+<li class=""><strong>Rundown logging interval [s]</strong>
+<ul>
+<li class="">How often the MOS Agent logs the changes/updates related to the slugs and story attributes  in the MOS active rundowns, 0 means instantly.</li>
+</ul>
+</li>
+<li class=""><strong>Send octext_tags</strong>
+<ul>
+<li class="">If enabled then MOSAgent will send the &quot;octopus extension&quot; proprietary metadata, containing some additional fields that can be utilized for extended MOS integration. Their names begin with <code>&lt;octext_...&gt;</code>. Enable this for Astra, Mosart or other devices which support and need these extensions.<!-- -->
+<ul>
+<li class=""><code>octext_storyEdDur</code> = The best available duration in the following order of priority:<!-- -->
+<ol>
+<li class="">Planned duration</li>
+<li class="">Estimated Duration</li>
+<li class="">Estimated duration from the script content, including the presenter&#x27;s reading speed calculation</li>
+<li class="">Real slug duration, calculated from the MOS status (if enabled)</li>
+</ol>
+</li>
+<li class=""><code>octext_storyTotalDur</code> = Estimated duration from the script content</li>
+<li class=""><code>octext_slugTotalDur</code> = Estimated duration from the script content, including the presenter&#x27;s reading speed calculation</li>
+<li class=""><code>octext_storyPlanDur</code> = Planned story duration</li>
+<li class=""><code>octext_storyType</code> = Octopus internal type of the story<!-- -->
+<ul>
+<li class=""><code>0</code> = STORY</li>
+<li class=""><code>1</code> = JINGLE</li>
+<li class=""><code>2</code> = BREAK</li>
+<li class=""><code>3</code> = INSERT</li>
+<li class=""><code>4</code> = SEGMENT</li>
+<li class=""><code>5</code> = TEXT</li>
+<li class=""><code>6</code> = OFFAIR</li>
+<li class=""><code>7</code> = SEGMENT_END</li>
+</ul>
+</li>
+<li class=""><code>octext_storyRepname</code> = Reporters assigned to the story</li>
+<li class=""><code>octext_storyPresname</code> = Presenters assigned to the slug</li>
+</ul>
+</li>
+<li class="">Sample of the mosPayload with the &quot;octext&quot; metadata</li>
+</ul>
+</li>
+</ul>
+<div class="language-xml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-xml codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">mosExternalMetadata</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">     </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">mosScope</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">STORY</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">mosScope</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">     </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">mosSchema</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">octopus://STORY/OCTEXT</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">mosSchema</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">     </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">mosPayload</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyEdDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">3404</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyEdDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyTotalDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">3888</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyTotalDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_slugTotalDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">3334</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_slugTotalDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyPlanDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">3600</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyPlanDur</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyType</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">0</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyType</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyRepname</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">Palmatier, Thomas</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyRepname</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">      </span><span class="token tag punctuation" style="color:#393A34">&lt;</span><span class="token tag" style="color:#00009f">octext_storyPresname</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain">Felix</span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">octext_storyPresname</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">     </span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">mosPayload</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token tag punctuation" style="color:#393A34">&lt;/</span><span class="token tag" style="color:#00009f">mosExternalMetadata</span><span class="token tag punctuation" style="color:#393A34">&gt;</span><br></div></code></pre></div></div>
+<ul>
+<li class="">
+<p><strong>Send octext_tags in EMD</strong></p>
+<ul>
+<li class="">If enabled, the block of <code>&lt;octext_&gt;</code> metadata fields is sent on the <code>&lt;&gt;</code> level.</li>
+<li class="">If disabled, the block of <code>&lt;octext_&gt;</code> metadata fields is sent on the <code>&lt;story&gt;</code> level.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send and receive messages in UTF8</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send and receives XML in the UTF8 encoding instead of the Unicode encoding required by the MOS protocol. UTF8 is much more efficient for Latin scripts and less efficient for exotic scripts. Enable only if the MOS device is not only capable but also configured to use UTF8 otherwise the whole MOS communication will fail completely without clear error messages. Astra supports UTF8.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Omit milliseconds when sending time</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send date and time data without the millisecond part. This affects format of the roSlug as well.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Omit timezone when sending time</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send date and time data without the timezone part. This affects format of the roSlug as well.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Log heartbeats</strong></p>
+</li>
+<li class="">
+<p><strong>Send heartbeats on incoming sockets</strong></p>
+</li>
+<li class="">
+<p><strong>Use roElementAction</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send the <code>&lt;roElementAction&gt;</code> messages instead of the equivalent but older <code>&lt;roStoryInsert/Append/Replace/Move/Delete&gt;</code> messages. Enable it only if the MOS device does not support these old messages.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Send and receive times in UTC</strong></p>
+<ul>
+<li class="">If enabled then MOSAgent will send date and time data in the UTC timezone. Also, it will assume that any received date and time data that lacks timezone will be UTC. If disabled then the local time zone will be used.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Receive nested messages</strong></p>
+</li>
+<li class="">
+<p><strong>Message transmit script</strong></p>
+</li>
+<li class="">
+<p><strong>GUI script</strong></p>
+</li>
+<li class="">
+<p><strong>Server script</strong></p>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="protocol">Protocol<a href="#protocol" class="hash-link" aria-label="Direct link to Protocol" title="Direct link to Protocol" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="supported-messages">Supported messages<a href="#supported-messages" class="hash-link" aria-label="Direct link to Supported messages" title="Direct link to Supported messages" translate="no">​</a></h3>
+<p>MOSAgent is able to receive:</p>
+<ul>
+<li class=""><code>&lt;mosObj&gt;</code> <code>&lt;mosListAll&gt;</code> <code>&lt;mosItemReplace&gt;</code> <code>&lt;roAck&gt;</code> <code>&lt;roReq&gt;</code> <code>&lt;roReqAll&gt;</code> <code>&lt;roItemStat&gt;</code> <code>&lt;roElementStat&gt;</code> <code>&lt;heartbeat&gt;</code> <code>&lt;reqMachInfo&gt;</code></li>
+</ul>
+<p>MOSAgent is not able to receive:</p>
+<ul>
+<li class=""><code>&lt;mosReqObj&gt;</code> <code>&lt;mosListSearchableSchema&gt;</code> <code>&lt;mosObjList&gt;</code> <code>&lt;roStat&gt;</code> <code>&lt;roReqStoryAction&gt;</code> <code>&lt;listMachInfo&gt;</code></li>
+</ul>
+<p>MOSAgent sends:</p>
+<ul>
+<li class=""><code>&lt;mosReqAll&gt;</code> <code>&lt;mosObjCreate&gt;</code> <code>&lt;mosReqObjAction&gt;</code> <code>&lt;mosAck&gt;</code></li>
+<li class=""><code>&lt;roCreate&gt;</code> <code>&lt;roReplace&gt;</code> <code>&lt;roMetadataReplace&gt;</code> <code>&lt;roDelete&gt;</code> <code>&lt;roList&gt;</code> <code>&lt;roListAll&gt;</code> <code>&lt;roReadyToAir&gt;</code></li>
+<li class=""><code>&lt;roStoryAppend&gt;</code> <code>&lt;roStoryInsert&gt;</code> <code>&lt;roStoryReplace&gt;</code> <code>&lt;roStoryMove&gt;</code> <code>&lt;roStoryDelete&gt;</code> <code>&lt;roElementAction&gt;</code> <code>&lt;roStorySend&gt;</code></li>
+<li class=""><code>&lt;heartbeat&gt;</code> <code>&lt;listMachInfo&gt;</code></li>
+</ul>
+<p>MOSAgent does not send:</p>
+<ul>
+<li class=""><code>&lt;mosReqSearchableSchema&gt;</code> <code>&lt;mosReqObjList&gt;</code> <code>&lt;roStorySwap&gt;</code> <code>&lt;roStoryMoveMultiple&gt;</code></li>
+<li class=""><code>&lt;roItemInsert&gt;</code> <code>&lt;roItemReplace&gt;</code> <code>&lt;roItemMoveMultiple&gt;</code> <code>&lt;roItemDelete&gt;</code></li>
+<li class=""><code>&lt;roItemCue&gt;</code> <code>&lt;roCtrl&gt;</code></li>
+<li class=""><code>&lt;reqMachInfo&gt;</code></li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="custom-story-columns">Custom story columns<a href="#custom-story-columns" class="hash-link" aria-label="Direct link to Custom story columns" title="Direct link to Custom story columns" translate="no">​</a></h3>
+<p>MOSAgent sends custom story columns in <code>&lt;mosExternalMetadata&gt;</code> in all messages containing the <code>&lt;story&gt;</code> tag and in the <code>&lt;roStorySend&gt;</code> and <code>&lt;mosObjCreate&gt;</code>. Each custom column XML tag has a &quot;name&quot; attribute which contains the label of the column i.e. the name of the column visible in the Octopus client.</p></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="../mosagent-guide-installation/index.html"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Installation</div></a><a class="pagination-nav__link pagination-nav__link--next" href="../mosagent-guide-troubleshooting/index.html"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Troubleshooting</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#general-configuration" class="table-of-contents__link toc-highlight">General configuration</a></li><li><a href="#toolbar" class="table-of-contents__link toc-highlight">Toolbar</a></li><li><a href="#mos-agent-automatic-failover-optional" class="table-of-contents__link toc-highlight">MOS Agent automatic failover (optional)</a></li><li><a href="#mos-device-configuration-options" class="table-of-contents__link toc-highlight">MOS device configuration options</a><ul><li><a href="#basic" class="table-of-contents__link toc-highlight">Basic</a></li><li><a href="#stories" class="table-of-contents__link toc-highlight">Stories</a></li></ul></li><li><a href="#rundowns" class="table-of-contents__link toc-highlight">Rundowns</a></li><li><a href="#status" class="table-of-contents__link toc-highlight">Status</a></li><li><a href="#channels" class="table-of-contents__link toc-highlight">Channels</a></li><li><a href="#lowres" class="table-of-contents__link toc-highlight">Lowres</a></li><li><a href="#cg-support" class="table-of-contents__link toc-highlight">CG Support</a></li><li><a href="#mos-objects" class="table-of-contents__link toc-highlight">MOS objects</a></li><li><a href="#placeholders" class="table-of-contents__link toc-highlight">Placeholders</a></li><li><a href="#mos-object-groups" class="table-of-contents__link toc-highlight">MOS object groups</a></li><li><a href="#activations" class="table-of-contents__link toc-highlight">Activations</a></li><li><a href="#plugins" class="table-of-contents__link toc-highlight">Plugins</a></li><li><a href="#vizrt" class="table-of-contents__link toc-highlight">Vizrt</a></li><li><a href="#evs" class="table-of-contents__link toc-highlight">EVS</a></li><li><a href="#other" class="table-of-contents__link toc-highlight">Other</a></li><li><a href="#protocol" class="table-of-contents__link toc-highlight">Protocol</a><ul><li><a href="#supported-messages" class="table-of-contents__link toc-highlight">Supported messages</a></li><li><a href="#custom-story-columns" class="table-of-contents__link toc-highlight">Custom story columns</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Octopus Newsroom.</div></div></div></footer></div>
+</body>
+</html>

@@ -884,37 +884,10 @@ button {
   color: #d37d7d;
 }
 
-.channel-chip.unsynced {
-  color: #fff2b4;
-  animation: newsroomUnsyncedChannel 1100ms ease-in-out infinite;
-}
-
-.channel-sync-button {
-  border: 1px solid #333333;
-  font: inherit;
-  cursor: pointer;
-}
-
-.channel-sync-button:disabled {
-  cursor: default;
-  opacity: 0.9;
-}
-
-.channel-sync-button.error {
-  color: #ffd7d7;
-}
-
-@keyframes newsroomUnsyncedChannel {
-  0%,
-  100% {
-    background: #302b18;
-    border-color: #6f7130;
-  }
-
-  50% {
-    background: #4a421e;
-    border-color: #d0bf4e;
-  }
+.newsroom-validation-warning {
+  margin-left: 6px;
+  color: #e4b84e;
+  vertical-align: -2px;
 }
 
 .newsroom-table-empty td {
@@ -1206,7 +1179,7 @@ button {
 
 .segmented-control {
   display: inline-grid;
-  grid-template-columns: repeat(2, 92px);
+  grid-template-columns: repeat(3, 92px);
   overflow: hidden;
   border: 1px solid #3a3a3a;
   border-radius: 4px;

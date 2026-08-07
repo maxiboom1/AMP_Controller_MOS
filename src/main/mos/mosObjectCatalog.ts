@@ -1,31 +1,55 @@
 import { randomUUID } from "node:crypto";
-import type { MosObjectCatalog, MosObjectRecord } from "../../shared/types.js";
+import type { MosMediaState, MosObjectAirStatus, MosObjectRecord, MosOperationReceipt } from "../../shared/types.js";
 
-export interface MosObjectCatalogPersistence {
-  load: () => MosObjectCatalog;
-  save: (catalog: MosObjectCatalog) => MosObjectCatalog;
+export interface MosMediaStatePersistence {
+  load: () => MosMediaState;
+  save: (state: MosMediaState) => MosMediaState;
+}
+
+export interface InitialMediaState {
+  objAir: MosObjectAirStatus;
+  objDur: number;
 }
 
 export class MosObjectCatalogService {
-  private catalog: MosObjectCatalog;
+  private state: MosMediaState;
 
-  constructor(private persistence?: MosObjectCatalogPersistence) {
-    this.catalog = persistence?.load() ?? {};
+  constructor(private persistence?: MosMediaStatePersistence) {
+    const loaded = persistence?.load();
+    this.state =
+      loaded && "objects" in loaded
+        ? {
+            schemaVersion: 2,
+            objects: loaded.objects ?? {},
+            receipts: loaded.receipts ?? {}
+          }
+        : { schemaVersion: 2, objects: {}, receipts: {} };
+    this.pruneExpiredReceipts();
   }
 
   active(): MosObjectRecord[] {
-    return Object.values(this.catalog).filter((object) => !object.deleted);
+    return Object.values(this.state.objects).filter((object) => !object.deleted);
   }
 
   all(): MosObjectRecord[] {
-    return Object.values(this.catalog);
+    return Object.values(this.state.objects);
   }
 
   get(objID: string): MosObjectRecord | null {
-    return this.catalog[objID] ?? null;
+    return this.state.objects[objID] ?? null;
   }
 
-  create(objSlug: string, createdBy: string, objTB = 50): MosObjectRecord {
+  getReceipt(requestKey: string): MosOperationReceipt | null {
+    return this.state.receipts[requestKey] ?? null;
+  }
+
+  create(
+    objSlug: string,
+    createdBy: string,
+    objTB = 50,
+    media: InitialMediaState = { objAir: "NOTREADY", objDur: 0 },
+    receipt?: MosOperationReceipt
+  ): MosObjectRecord {
     const slug = objSlug.trim();
     if (!slug) {
       throw new Error("Clip ID is required");
@@ -33,13 +57,13 @@ export class MosObjectCatalogService {
     this.assertUniqueSlug(slug);
     const now = new Date().toISOString();
     const object: MosObjectRecord = {
-      objID: `ABSMOS-${randomUUID()}`,
+      objID: receipt?.objID || `ABSMOS-${randomUUID()}`,
       objSlug: slug,
       objType: "VIDEO",
       objTB,
       objRev: 1,
-      objDur: 0,
-      objAir: "NOTREADY",
+      objDur: Math.max(0, Math.round(media.objDur)),
+      objAir: media.objAir,
       status: "NEW",
       createdBy,
       created: now,
@@ -47,34 +71,35 @@ export class MosObjectCatalogService {
       changed: now,
       deleted: false
     };
-    this.catalog[object.objID] = object;
-    this.persist();
+    this.state.objects[object.objID] = object;
+    this.commit(receipt);
     return object;
   }
 
-  update(objID: string, objSlug: string, changedBy: string): MosObjectRecord {
+  update(objID: string, objSlug: string, changedBy: string, media?: InitialMediaState, receipt?: MosOperationReceipt): MosObjectRecord {
     const current = this.requireActive(objID);
     const slug = objSlug.trim();
     if (!slug) {
       throw new Error("Clip ID is required");
     }
     this.assertUniqueSlug(slug, objID);
+    const slugChanged = normalizeClipID(current.objSlug) !== normalizeClipID(slug);
     const next: MosObjectRecord = {
       ...current,
       objSlug: slug,
       objRev: current.objRev + 1,
-      objDur: normalizeClipID(current.objSlug) === normalizeClipID(slug) ? current.objDur : 0,
-      objAir: normalizeClipID(current.objSlug) === normalizeClipID(slug) ? current.objAir : "NOTREADY",
+      objDur: slugChanged ? Math.max(0, Math.round(media?.objDur ?? 0)) : current.objDur,
+      objAir: slugChanged ? (media?.objAir ?? "NOTREADY") : current.objAir,
       status: "UPDATED",
       changedBy,
       changed: new Date().toISOString()
     };
-    this.catalog[objID] = next;
-    this.persist();
+    this.state.objects[objID] = next;
+    this.commit(receipt);
     return next;
   }
 
-  setMediaState(objID: string, objAir: "READY" | "NOTREADY", objDur: number): MosObjectRecord | null {
+  setMediaState(objID: string, objAir: MosObjectAirStatus, objDur: number): MosObjectRecord | null {
     const current = this.get(objID);
     if (!current || current.deleted) {
       return null;
@@ -91,29 +116,44 @@ export class MosObjectCatalogService {
       status: "UPDATED",
       changed: new Date().toISOString()
     };
-    this.catalog[objID] = next;
-    this.persist();
+    this.state.objects[objID] = next;
+    this.commit();
     return next;
   }
 
-  delete(objID: string, changedBy: string): MosObjectRecord {
+  delete(objID: string, changedBy: string, receipt?: MosOperationReceipt): MosObjectRecord {
     const current = this.requireActive(objID);
     const next: MosObjectRecord = {
       ...current,
       objRev: current.objRev + 1,
       objAir: "NOTREADY",
+      objDur: 0,
       status: "DELETED",
       changedBy,
       changed: new Date().toISOString(),
       deleted: true
     };
-    this.catalog[objID] = next;
-    this.persist();
+    this.state.objects[objID] = next;
+    this.commit(receipt);
     return next;
   }
 
+  recordReceipt(receipt: MosOperationReceipt): void {
+    this.commit(receipt);
+  }
+
+  compactDeleted(objID: string): boolean {
+    const object = this.state.objects[objID];
+    if (!object?.deleted) {
+      return false;
+    }
+    delete this.state.objects[objID];
+    this.commit();
+    return true;
+  }
+
   private requireActive(objID: string): MosObjectRecord {
-    const object = this.catalog[objID];
+    const object = this.state.objects[objID];
     if (!object || object.deleted) {
       throw new Error(`MOS object not found: ${objID}`);
     }
@@ -128,8 +168,29 @@ export class MosObjectCatalogService {
     }
   }
 
-  private persist(): void {
-    this.catalog = this.persistence?.save({ ...this.catalog }) ?? this.catalog;
+  private pruneExpiredReceipts(now = Date.now()): void {
+    const receipts = Object.fromEntries(
+      Object.entries(this.state.receipts).filter(([, receipt]) => {
+        const expires = Date.parse(receipt.expiresAt);
+        return Number.isFinite(expires) && expires > now;
+      })
+    );
+    if (Object.keys(receipts).length !== Object.keys(this.state.receipts).length) {
+      this.state.receipts = receipts;
+      this.commit();
+    }
+  }
+
+  private commit(receipt?: MosOperationReceipt): void {
+    if (receipt) {
+      this.state.receipts[receipt.requestKey] = receipt;
+    }
+    this.state =
+      this.persistence?.save({
+        schemaVersion: 2,
+        objects: { ...this.state.objects },
+        receipts: { ...this.state.receipts }
+      }) ?? this.state;
   }
 }
 

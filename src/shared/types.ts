@@ -4,8 +4,8 @@ export type ConnectionState = "disconnected" | "connecting" | "connected" | "err
 
 export type CuePlayState = "idle" | "cued" | "playing";
 
-export type LoggingLevel = "normal" | "debug";
-export type NewsroomMappingMode = "legacy-fields" | "mos-objects";
+export type LoggingLevel = "off" | "normal" | "debug";
+export type ProtocolLoggingLevel = LoggingLevel;
 
 export interface ShortcutSettings {
   play: string;
@@ -34,7 +34,6 @@ export interface AppSettings {
   port: number;
   shortcuts: ShortcutSettings;
   workingFolder: string;
-  showEmptyStories: boolean;
   showSkippedStories: boolean;
   idChangePollMs: number;
   inventoryFullRefreshMs: number;
@@ -46,7 +45,8 @@ export interface AppSettings {
   tallyChannelIds: Record<ChannelId, number>;
   onAirGuardEnabled: boolean;
   loggingLevel: LoggingLevel;
-  newsroomMappingMode: NewsroomMappingMode;
+  ampLoggingLevel: ProtocolLoggingLevel;
+  mosLoggingLevel: ProtocolLoggingLevel;
   mos: MosSettings;
 }
 
@@ -102,12 +102,12 @@ export interface PersistedState {
   selectedFolder: string;
 }
 
-export interface NewsroomOperatorPreference {
+export interface MosItemPreference {
   loop: boolean;
-  operatorChannel: ChannelId | null;
+  assignedChannel: ChannelId | null;
 }
 
-export type NewsroomOperatorState = Record<string, Record<string, NewsroomOperatorPreference>>;
+export type MosItemState = Record<string, Record<string, MosItemPreference>>;
 
 export interface StatusMessage {
   level: "info" | "warn" | "error";
@@ -161,10 +161,7 @@ export interface MosRundownStory {
   storySlug: string;
   storyNum: string;
   skipped: boolean;
-  mosVtrChannel?: string;
-  mosClipName?: string;
-  metadataColumns?: Record<string, string>;
-  items?: MosRundownItem[];
+  items: MosRundownItem[];
   raw: unknown;
 }
 
@@ -174,7 +171,6 @@ export interface MosRundownItem {
   objID: string;
   objSlug: string;
   mosID: string;
-  itemChannel?: string;
   raw: unknown;
 }
 
@@ -199,6 +195,38 @@ export interface MosObjectRecord {
 
 export type MosObjectCatalog = Record<string, MosObjectRecord>;
 
+export type MosObjectAction = "CREATE" | "UPDATE" | "DELETE";
+
+export interface MosOperationReceipt {
+  requestKey: string;
+  payloadHash: string;
+  action: MosObjectAction;
+  accepted: boolean;
+  description: string;
+  objID: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface MosMediaState {
+  schemaVersion: 2;
+  objects: MosObjectCatalog;
+  receipts: Record<string, MosOperationReceipt>;
+}
+
+export interface MosInventorySnapshot {
+  loading: boolean;
+  complete: boolean;
+  clips: InventoryClip[];
+  frameRate: number;
+}
+
+export interface MosActiveRundown {
+  roID: string;
+  roSlug: string;
+  stories: MosRundownStory[];
+}
+
 export interface NewsroomRundownItem {
   runtimeID: string;
   storyID: string;
@@ -212,12 +240,8 @@ export interface NewsroomRundownItem {
   online: boolean;
   loop: boolean;
   assignedChannel: ChannelId | null;
-  newsroomChannel: ChannelId | null;
-  operatorChannel: ChannelId | null;
-  pendingNewsroomChannel?: ChannelId;
-  channelSynced: boolean;
-  channelSyncState: "idle" | "syncing" | "error";
   state: CuePlayState;
+  validationWarning?: string;
 }
 
 export interface NewsroomItemTarget {
@@ -299,7 +323,6 @@ export interface AppApi {
   playNewsroomStory: (target: NewsroomItemTarget) => Promise<AppSnapshot>;
   setNewsroomStoryLoop: (target: NewsroomItemTarget, enabled: boolean) => Promise<AppSnapshot>;
   assignNewsroomStoryChannel: (target: NewsroomItemTarget, channel: ChannelId) => Promise<AppSnapshot>;
-  syncNewsroomStoryChannel: (target: NewsroomItemTarget) => Promise<AppSnapshot>;
   refreshInventory: () => Promise<AppSnapshot>;
   setInventoryFolder: (folder: string) => Promise<AppSnapshot>;
   saveState: (state: PersistedState) => Promise<AppSnapshot>;
