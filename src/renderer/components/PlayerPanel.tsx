@@ -1,7 +1,9 @@
-import { Pause, Play, RotateCw } from "lucide-react";
+import { LoopButton } from "./LoopButton.js";
+import { Pause, Play } from "lucide-react";
+import { memo } from "react";
 import type { ReactElement } from "react";
-import type { AppSnapshot, ChannelId } from "../../shared/types.js";
-import type { SmoothedTimecode } from "../hooks/useSmoothedTimecodes.js";
+import type { PlayerState, ChannelId } from "../../shared/types.js";
+import { useSmoothedTimecode } from "../hooks/useSmoothedTimecodes.js";
 import { classNames, timeText } from "../utils.js";
 
 function EjectIcon({ size = 17 }: { size?: number }): ReactElement {
@@ -13,16 +15,16 @@ function EjectIcon({ size = 17 }: { size?: number }): ReactElement {
   );
 }
 
-export function PlayerPanel({
-  snapshot,
+export const PlayerPanel = memo(function PlayerPanel({
+  player,
   channel,
-  timecodes
+  frameRate
 }: {
-  snapshot: AppSnapshot;
+  player: PlayerState;
   channel: ChannelId;
-  timecodes: SmoothedTimecode;
+  frameRate: number;
 }): ReactElement {
-  const player = snapshot.players[channel];
+  const timecodes = useSmoothedTimecode(player, frameRate);
   const online = player.connection === "connected";
   const hasClip = Boolean(player.currentClip);
 
@@ -61,17 +63,17 @@ export function PlayerPanel({
         <button className="icon-button" title="Pause" onClick={() => void window.tria.pauseChannel(channel)}>
           <Pause size={17} />
         </button>
-        <button
-          className={classNames("icon-button", player.loop && "active")}
-          title={`Loop (${player.loopSource})`}
-          onClick={() => void window.tria.setChannelLoop(channel, !player.loop)}
-        >
-          <RotateCw size={17} />
-        </button>
+        <LoopButton
+          player
+          preference={player.loop}
+          feedback={player}
+          label={`channel ${channel}`}
+          onChange={(enabled) => void window.tria.setChannelLoop(channel, enabled)}
+        />
         <button className="icon-button danger" title="Eject" onClick={() => void window.tria.ejectChannel(channel)}>
           <EjectIcon size={17} />
         </button>
       </div>
     </article>
   );
-}
+});

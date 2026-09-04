@@ -1,4 +1,5 @@
-import { useCallback, useEffect } from "react";
+import { nextLoop } from "../../shared/loop.js";
+import { useCallback, useEffect, useRef } from "react";
 import { CHANNELS } from "../../shared/channels.js";
 import { assignItemToChannel } from "../../shared/listState.js";
 import type { AppSnapshot, ChannelId, PersistedState, PlaylistItem } from "../../shared/types.js";
@@ -34,11 +35,7 @@ export function usePlaylistShortcuts(
             : code === "ArrowUp"
               ? Math.max(0, currentIndex - 1)
               : Math.min(snapshot.state.playlist.length - 1, currentIndex + 1);
-        const nextItem = snapshot.state.playlist[nextIndex];
-        void saveState({
-          ...snapshot.state,
-          selectedItemId: nextItem.id
-        });
+        void window.tria.selectPlaylistItem(snapshot.state.playlist[nextIndex].id);
         return;
       }
 
@@ -54,7 +51,7 @@ export function usePlaylistShortcuts(
         event.preventDefault();
         const item = snapshot.state.playlist.find((entry) => entry.id === selectedId);
         if (item) {
-          void window.tria.setLoop(selectedId, !item.loop);
+          void window.tria.setLoop(selectedId, nextLoop(item.loop, item.loopFeedback));
         }
       }
 
@@ -70,10 +67,13 @@ export function usePlaylistShortcuts(
     [enabled, saveState, snapshot, updatePlaylist]
   );
 
+  const shortcutRef = useRef(handleShortcut);
+  shortcutRef.current = handleShortcut;
   useEffect(() => {
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [handleShortcut]);
+    const listener = (event: KeyboardEvent) => shortcutRef.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 }
 
 export function useSelectedItemAutoScroll(selectedItemId: string | null | undefined): void {
@@ -128,7 +128,7 @@ export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = tru
         event.preventDefault();
         const item = snapshot.newsroom.items.find((entry) => entry.storyID === selectedId);
         if (item) {
-          void window.tria.setNewsroomStoryLoop(selectedId, !item.loop);
+          void window.tria.setNewsroomStoryLoop(selectedId, nextLoop(item.loop, item.loopFeedback));
         }
       }
 
@@ -144,8 +144,11 @@ export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = tru
     [enabled, snapshot]
   );
 
+  const shortcutRef = useRef(handleShortcut);
+  shortcutRef.current = handleShortcut;
   useEffect(() => {
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [handleShortcut]);
+    const listener = (event: KeyboardEvent) => shortcutRef.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 }

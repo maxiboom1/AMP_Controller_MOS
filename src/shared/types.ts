@@ -4,6 +4,14 @@ export type ConnectionState = "disconnected" | "connecting" | "connected" | "err
 
 export type CuePlayState = "idle" | "cued" | "playing";
 
+export type RepeatMode = 0 | 1 | 2 | 3 | 4;
+export interface LoopFeedback {
+  repeatMode: RepeatMode | null;
+  loopSource: "opengear" | "amp" | "unknown";
+  loopPending: boolean;
+  loopTarget: boolean | null;
+}
+
 export type LoggingLevel = "normal" | "debug";
 
 export interface ShortcutSettings {
@@ -35,8 +43,6 @@ export interface AppSettings {
   workingFolder: string;
   showEmptyStories: boolean;
   showSkippedStories: boolean;
-  idChangePollMs: number;
-  inventoryFullRefreshMs: number;
   transportPollMs: number;
   frameRate: number;
   shortClipThresholdSeconds: number;
@@ -75,9 +81,11 @@ export interface PlaylistItem {
   loop: boolean;
   assignedChannel: ChannelId | null;
   state: CuePlayState;
+  /** Runtime display only; never persisted as an operator preference. */
+  loopFeedback?: LoopFeedback;
 }
 
-export interface PlayerState {
+export interface PlayerState extends LoopFeedback {
   channel: ChannelId;
   ampChannel: string;
   connection: ConnectionState;
@@ -86,7 +94,6 @@ export interface PlayerState {
   loop: boolean;
   commandedLoop: boolean;
   reportedLoop: boolean | null;
-  loopSource: "commanded" | "reported" | "unknown";
   state: CuePlayState;
   timecode: string;
   remaining: string;
@@ -111,6 +118,7 @@ export interface StatusMessage {
   level: "info" | "warn" | "error";
   text: string;
   at: string;
+  details?: string;
 }
 
 export interface TslIncomingMessage {
@@ -181,6 +189,7 @@ export interface NewsroomRundownItem {
   channelSynced: boolean;
   channelSyncState: "idle" | "syncing" | "error";
   state: CuePlayState;
+  loopFeedback?: LoopFeedback;
 }
 
 export interface NewsroomRuntimeSnapshot {
@@ -208,6 +217,9 @@ export interface MosStatus {
 }
 
 export interface AppSnapshot {
+  revision: number;
+  connectionRequested: boolean;
+  openGear: OpenGearStatus;
   appVersion: string;
   settings: AppSettings;
   state: PersistedState;
@@ -216,12 +228,41 @@ export interface AppSnapshot {
     clips: InventoryClip[];
     selectedFolder: string;
     loading: boolean;
+    source: "opengear" | "amp" | "none";
+    stale: boolean;
   };
   players: Record<ChannelId, PlayerState>;
   tally: TallyRuntimeState;
   mos: MosStatus;
   newsroom: NewsroomRuntimeSnapshot;
   status: StatusMessage;
+}
+
+export interface OpenGearStatus {
+  state: ConnectionState;
+  ready: boolean;
+  endpoint: string;
+  lastInventoryAt: string | null;
+}
+
+export interface CollectionUpdate<T> {
+  upsert: T[];
+  remove: string[];
+  order?: string[];
+}
+
+export interface AppUpdate {
+  revision: number;
+  sections: Partial<Omit<AppSnapshot, "revision" | "inventory" | "state" | "newsroom" | "players" | "mos">>;
+  mos?: Partial<Omit<MosStatus, "debugLog" | "availableRundowns" | "rundownStories">> & {
+    debugLog?: CollectionUpdate<MosDebugEntry>;
+    availableRundowns?: CollectionUpdate<MosRundownSummary>;
+    rundownStories?: CollectionUpdate<MosRundownStory>;
+  };
+  players?: Partial<Record<ChannelId, PlayerState>>;
+  inventory?: Partial<Omit<AppSnapshot["inventory"], "clips">> & { clips?: CollectionUpdate<InventoryClip> };
+  state?: Partial<Omit<PersistedState, "playlist">> & { playlist?: CollectionUpdate<PlaylistItem> };
+  newsroom?: { selectedStoryId?: string | null; items?: CollectionUpdate<NewsroomRundownItem> };
 }
 
 export interface AmpConnectionSummary {
@@ -241,33 +282,34 @@ export interface AmpParsedMessage {
 
 export interface AppApi {
   getSnapshot: () => Promise<AppSnapshot>;
-  saveSettings: (settings: AppSettings) => Promise<AppSnapshot>;
-  connect: () => Promise<AppSnapshot>;
-  disconnect: () => Promise<AppSnapshot>;
-  connectMos: () => Promise<AppSnapshot>;
-  disconnectMos: () => Promise<AppSnapshot>;
-  requestMosRundowns: () => Promise<AppSnapshot>;
-  loadMosRundown: (roID: string) => Promise<AppSnapshot>;
-  removeOfflineMosRundown: (roID: string) => Promise<AppSnapshot>;
-  selectNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
-  cueNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
-  playNewsroomStory: (storyID: string) => Promise<AppSnapshot>;
-  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => Promise<AppSnapshot>;
-  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) => Promise<AppSnapshot>;
-  syncNewsroomStoryChannel: (storyID: string) => Promise<AppSnapshot>;
-  refreshInventory: () => Promise<AppSnapshot>;
-  setInventoryFolder: (folder: string) => Promise<AppSnapshot>;
-  saveState: (state: PersistedState) => Promise<AppSnapshot>;
-  cueItem: (itemId: string) => Promise<AppSnapshot>;
-  playItem: (itemId: string) => Promise<AppSnapshot>;
-  playChannel: (channel: ChannelId) => Promise<AppSnapshot>;
-  pauseChannel: (channel: ChannelId) => Promise<AppSnapshot>;
-  ejectChannel: (channel: ChannelId) => Promise<AppSnapshot>;
-  setLoop: (itemId: string, enabled: boolean) => Promise<AppSnapshot>;
-  setChannelLoop: (channel: ChannelId, enabled: boolean) => Promise<AppSnapshot>;
-  notify: (text: string) => Promise<AppSnapshot>;
-  clearTallyMessages: () => Promise<AppSnapshot>;
+  saveSettings: (settings: AppSettings) => Promise<void>;
+  connect: () => Promise<void>;
+  disconnect: () => Promise<void>;
+  connectMos: () => Promise<void>;
+  disconnectMos: () => Promise<void>;
+  requestMosRundowns: () => Promise<void>;
+  loadMosRundown: (roID: string) => Promise<void>;
+  removeOfflineMosRundown: (roID: string) => Promise<void>;
+  selectNewsroomStory: (storyID: string) => Promise<void>;
+  cueNewsroomStory: (storyID: string) => Promise<void>;
+  playNewsroomStory: (storyID: string) => Promise<void>;
+  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => Promise<void>;
+  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) => Promise<void>;
+  syncNewsroomStoryChannel: (storyID: string) => Promise<void>;
+  refreshInventory: () => Promise<void>;
+  setInventoryFolder: (folder: string) => Promise<void>;
+  selectPlaylistItem: (itemId: string) => Promise<void>;
+  saveState: (state: PersistedState) => Promise<void>;
+  cueItem: (itemId: string) => Promise<void>;
+  playItem: (itemId: string) => Promise<void>;
+  playChannel: (channel: ChannelId) => Promise<void>;
+  pauseChannel: (channel: ChannelId) => Promise<void>;
+  ejectChannel: (channel: ChannelId) => Promise<void>;
+  setLoop: (itemId: string, enabled: boolean) => Promise<void>;
+  setChannelLoop: (channel: ChannelId, enabled: boolean) => Promise<void>;
+  notify: (text: string) => Promise<void>;
+  clearTallyMessages: () => Promise<void>;
   openLogsFolder: () => Promise<string>;
-  onSnapshot: (callback: (snapshot: AppSnapshot) => void) => () => void;
+  onUpdate: (callback: (update: AppUpdate) => void) => () => void;
   onMenuAction: (callback: (action: "settings") => void) => () => void;
 }

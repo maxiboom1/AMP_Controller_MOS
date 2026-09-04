@@ -3,14 +3,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
-import type { AppSettings, ChannelId, MosStatus, NewsroomOperatorState, PersistedState } from "../src/shared/types.js";
+import type {
+  AppSettings,
+  AppUpdate,
+  ChannelId,
+  MosStatus,
+  NewsroomOperatorState,
+  OpenGearStatus,
+  PersistedState
+} from "../src/shared/types.js";
+import type { AmpCommandContext } from "../src/main/amp/ampClient.js";
+
+const updates = vi.hoisted(() => [] as AppUpdate[]);
 
 vi.mock("electron", () => ({
   app: {
     getVersion: () => "test"
   },
   BrowserWindow: {
-    getAllWindows: () => []
+    getAllWindows: () => [{ webContents: { send: (_name: string, update: AppUpdate) => updates.push(update) } }]
   },
   ipcMain: {
     handle: vi.fn()
@@ -23,8 +34,6 @@ const settings: AppSettings = {
   workingFolder: "IMPORTS",
   showEmptyStories: false,
   showSkippedStories: false,
-  idChangePollMs: 6000,
-  inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
   frameRate: 25,
   shortClipThresholdSeconds: 10,
@@ -50,11 +59,14 @@ const settings: AppSettings = {
 };
 
 class FakeAmp extends EventEmitter {
-  sent: Array<{ channel: ChannelId; command: string; label: string }> = [];
+  sent: Array<{ channel: ChannelId; command: string; label: string; context: AmpCommandContext }> = [];
+  cancelInventory = vi.fn();
+  cancelDurations = vi.fn();
+  cancelLoop = vi.fn();
   connected = new Set<ChannelId>(["A", "B", "C", "D"]);
 
-  send(channel: ChannelId, command: string, label = command.trim()): boolean {
-    this.sent.push({ channel, command, label });
+  send(channel: ChannelId, command: string, label = command.trim(), context: AmpCommandContext = {}): boolean {
+    this.sent.push({ channel, command, label, context });
     return true;
   }
 
@@ -78,6 +90,20 @@ class FakeAmp extends EventEmitter {
 class FakeTally extends EventEmitter {
   start = vi.fn();
   stop = vi.fn();
+}
+
+class FakeOpenGear extends EventEmitter {
+  connect = vi.fn();
+  disconnect = vi.fn(() => this.status(false, "disconnected"));
+  requestInventory = vi.fn();
+  requestRepeat = vi.fn();
+  status(ready: boolean, state: OpenGearStatus["state"] = ready ? "connected" : "error"): void {
+    this.emit("status", { ready, state, endpoint: "192.168.10.42:5254", lastInventoryAt: ready ? new Date().toISOString() : null });
+  }
+  inventory(paths: string[]): void {
+    this.emit("inventory", paths);
+    this.status(true);
+  }
 }
 
 function emptyMosStatus(): MosStatus {
@@ -171,6 +197,7 @@ function createController(
     settings?: Partial<AppSettings>;
     tally?: FakeTally;
     mos?: FakeMos;
+    openGear?: FakeOpenGear;
     stored?: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState };
   } = {}
 ): {
@@ -216,7 +243,14 @@ function createController(
   };
 
   return {
-    controller: new AppController(storage as never, amp as never, logger as never, options.tally as never, options.mos as never),
+    controller: new AppController(
+      storage as never,
+      amp as never,
+      logger as never,
+      options.tally as never,
+      options.mos as never,
+      options.openGear as never
+    ),
     amp,
     logger,
     tally: options.tally,
@@ -224,6 +258,265 @@ function createController(
     stored
   };
 }
+
+describe("openGear inventory integration", () => {
+  const state: PersistedState = { playlist: [], selectedItemId: null, selectedFolder: "IMPORTS" };
+  beforeEach(() => {
+    vi.useFakeTimers();
+    updates.length = 0;
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+  const reply = (
+    amp: FakeAmp,
+    code: string,
+    payloadHex?: string,
+    context = amp.sent.filter((item) => item.context.scope === "inventory").at(-1)?.context
+  ) => amp.emit("message", "A", { code, payloadHex, raw: code }, context);
+
+  it("announces inventory deltas without mistaking baselines, unchanged lists or renames", () => {
+    const openGear = new FakeOpenGear();
+    const { controller } = createController(state, { openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS/one"]);
+    expect(controller.snapshot().status.text).toBe("Inventory loaded: 1 clips");
+    openGear.inventory(["IMPORTS/one", "IMPORTS/two"]);
+    expect(controller.snapshot().status.text).toBe("Added new clip: IMPORTS/two");
+    const previous = controller.snapshot().status;
+    openGear.inventory(["IMPORTS/two", "IMPORTS/one"]);
+    expect(controller.snapshot().status).toBe(previous);
+    openGear.inventory(["IMPORTS/one", "IMPORTS/renamed"]);
+    expect(controller.snapshot().status).toMatchObject({
+      text: "Inventory updated: 1 added, 1 removed",
+      details: "Added: IMPORTS/renamed\nRemoved: IMPORTS/two"
+    });
+    openGear.inventory(["IMPORTS/one"]);
+    expect(controller.snapshot().status.text).toBe("Removed clip: IMPORTS/renamed");
+    ampWarning(controller);
+    openGear.inventory([]);
+    expect(controller.snapshot().status.level).toBe("warn");
+  });
+
+  function ampWarning(controller: AppController): void {
+    controller.cueItem("missing");
+  }
+
+  it("synchronizes active Manual/Newsroom loop displays without overwriting preferences or unrelated rows", () => {
+    const openGear = new FakeOpenGear(),
+      mos = new FakeMos();
+    mos.status.rundownStories = [
+      { storyID: "s1", storySlug: "Test", storyNum: "1", skipped: false, mosClipName: "TEST", mosVtrChannel: "A", raw: {} }
+    ];
+    const item = (id: string) => ({
+      id,
+      clipName: id,
+      commandId: id,
+      folder: "IMPORTS",
+      fullPath: `V:/IMPORTS/${id}`,
+      online: true,
+      loop: false,
+      assignedChannel: "A" as const,
+      state: "idle" as const
+    });
+    const { controller, amp, stored } = createController({ ...state, playlist: [item("TEST"), item("OTHER")] }, { openGear, mos });
+    controller.connect();
+    openGear.inventory(["IMPORTS/TEST", "IMPORTS/OTHER"]);
+    controller.cueItem("TEST");
+    const cue = amp.sent.findLast((entry) => entry.context.scope === "loop-cue")!.context;
+    reply(amp, AMP.ID_LOADED_RETURN, "000454455354", cue);
+    reply(amp, "7f20", "008181810000000000000000000000", cue);
+    const loop = amp.sent.findLast((entry) => entry.command === AMP.LOOP_OFF)!;
+    reply(amp, AMP.ACK, undefined, loop.context);
+    openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS/TEST", repeat: 0 });
+    const before = amp.sent.filter((entry) => entry.command === AMP.LOOP_ON).length;
+    controller.setLoop("OTHER", true);
+    expect(amp.sent.filter((entry) => entry.command === AMP.LOOP_ON)).toHaveLength(before);
+    controller.setLoop("TEST", true);
+    expect(amp.sent.at(-1)?.command).toBe(AMP.LOOP_ON);
+    reply(amp, AMP.ACK, undefined, amp.sent.at(-1)!.context);
+    openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS/TEST", repeat: 1 });
+    expect(controller.snapshot().state.playlist[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 1, loopPending: false } });
+    controller.setNewsroomStoryLoop("s1", true);
+    reply(amp, AMP.ACK, undefined, amp.sent.at(-1)!.context);
+    openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS/TEST", repeat: 0 });
+    expect(controller.snapshot().state.playlist[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 0 } });
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 0 } });
+    expect(stored.state.playlist[0].loop).toBe(true);
+    expect(stored.state.playlist[0].loopFeedback).toBeUndefined();
+    expect(stored.newsroomOperatorState["12"].s1.loop).toBe(true);
+    vi.advanceTimersByTime(16);
+    updates.length = 0;
+    reply(amp, "7404", "01000000", {});
+    vi.advanceTimersByTime(16);
+    expect(updates.every((update) => !update.state?.playlist && !update.newsroom?.items)).toBe(true);
+  });
+
+  it("keeps duration caches separate for exact IDs with different boundary spaces", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\ test", "IMPORTS\\test"]);
+    expect(amp.sent.at(-1)?.command).toBe(buildAmpStringCommand(" test", AMP.ID_DURATION_REQUEST));
+    reply(amp, AMP.ID_DURATION_RETURN, "05000000", amp.sent.at(-1)!.context);
+    expect(amp.sent.at(-1)?.command).toBe(buildAmpStringCommand("test", AMP.ID_DURATION_REQUEST));
+    reply(amp, AMP.ID_DURATION_RETURN, "10000000", amp.sent.at(-1)!.context);
+    expect(controller.snapshot().inventory.clips.map((clip) => clip.duration)).toEqual(["00:00:00:05", "00:00:00:10"]);
+    controller.refreshInventory();
+    expect(controller.snapshot().inventory.clips.map((clip) => clip.duration)).toEqual(["00:00:00:05", "00:00:00:10"]);
+    expect(amp.sent.at(-1)?.label).toBe("duration  test");
+  });
+
+  it("keeps healthy openGear free of AMP enumeration and emits no data patches for identical or reordered lists", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\one", "IMPORTS\\two"]);
+    vi.advanceTimersByTime(16);
+    updates.length = 0;
+    openGear.inventory(["IMPORTS\\two", "IMPORTS\\one"]);
+    vi.advanceTimersByTime(60000);
+    expect(amp.sent.filter((entry) => entry.context.scope === "inventory")).toEqual([]);
+    expect(updates.every((update) => !update.inventory?.clips && !update.newsroom?.items && !update.state?.playlist)).toBe(true);
+    expect(amp.sent.some((entry) => /a012/i.test(entry.command))).toBe(false);
+  });
+
+  it("falls back immediately on failure, does not overlap, and repeats 30 seconds after fallback begins", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    vi.advanceTimersByTime(5000);
+    expect(controller.snapshot().inventory).toMatchObject({ source: "amp", loading: true, stale: true });
+    const initial = amp.sent.filter((entry) => entry.context.scope === "inventory");
+    expect(initial).toHaveLength(1);
+    expect(initial[0].channel).toBe("A");
+    vi.advanceTimersByTime(30000);
+    expect(amp.sent.filter((entry) => entry.context.scope === "inventory")).toHaveLength(1);
+    reply(amp, AMP.ACK);
+    reply(amp, AMP.NO_MORE_ID);
+    vi.advanceTimersByTime(29999);
+    expect(controller.snapshot().inventory.loading).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(controller.snapshot().inventory.loading).toBe(true);
+  });
+
+  it("validates recovery, cancels queued enumeration, rejects late results and preserves duration/transport requests", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    openGear.status(false);
+    const old = amp.sent.at(-1)!.context;
+    openGear.status(false, "connected");
+    expect(controller.snapshot().inventory.source).toBe("amp");
+    openGear.inventory(["IMPORTS\\test"]);
+    reply(amp, AMP.NO_MORE_ID, undefined, old);
+    expect(controller.snapshot().inventory).toMatchObject({ source: "opengear", stale: false, clips: [{ name: "test" }] });
+    expect(amp.cancelInventory).toHaveBeenCalled();
+    expect(amp.cancelDurations).not.toHaveBeenCalled();
+    expect(amp.sent.some((entry) => entry.label === "duration test")).toBe(true);
+    const scans = amp.sent.filter((entry) => entry.context.scope === "inventory").length;
+    vi.advanceTimersByTime(60000);
+    expect(amp.sent.filter((entry) => entry.context.scope === "inventory")).toHaveLength(scans);
+    expect(amp.sent.some((entry) => entry.label === "timecode D")).toBe(true);
+  });
+
+  it("retains stale inventory after failures and intentional disconnect, including reconnecting to the same target", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\test"]);
+    openGear.status(false);
+    reply(amp, AMP.NAK);
+    expect(controller.snapshot().inventory).toMatchObject({ stale: true, clips: [{ name: "test" }] });
+    controller.disconnect();
+    const count = amp.sent.length;
+    vi.advanceTimersByTime(60000);
+    expect(amp.sent).toHaveLength(count);
+    expect(controller.snapshot().inventory).toMatchObject({ source: "none", stale: true, clips: [{ name: "test" }] });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\test"]);
+    expect(controller.snapshot().inventory.stale).toBe(false);
+  });
+
+  it("scopes duration caches to folders, discards late durations and resumes after a duration timeout", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController(state, { openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\same", "OTHER\\same", "OTHER\\second"]);
+    const old = amp.sent.find((item) => item.context.scope === "duration")!.context;
+    controller.saveSettings({ ...controller.snapshot().settings, workingFolder: "OTHER" });
+    reply(amp, AMP.ID_DURATION_RETURN, "05000000", old);
+    expect(controller.snapshot().inventory.clips[0].duration).toBeUndefined();
+    const current = amp.sent.filter((item) => item.context.scope === "duration").at(-1)!.context;
+    amp.emit("timeout", "A", current);
+    expect(amp.sent.at(-1)!.label).toBe("duration second");
+    reply(amp, AMP.ID_DURATION_RETURN, "10000000", amp.sent.at(-1)!.context);
+    expect(controller.snapshot().inventory.clips[1].duration).toBe("00:00:00:10");
+    controller.refreshInventory();
+    expect(openGear.requestInventory).toHaveBeenCalledOnce();
+    expect(amp.sent.at(-1)!.label).toBe("duration same");
+  });
+
+  it("preserves stories, preferences and selection through rename/import/delete and only patches affected stories", () => {
+    const openGear = new FakeOpenGear();
+    const mos = new FakeMos();
+    mos.status.rundownStories = ["one", "two"].map((name) => ({ storyID: name, storySlug: name, mosClipName: name, raw: {} }));
+    const { controller } = createController(state, { openGear, mos });
+    controller.connect();
+    openGear.inventory(["IMPORTS\\one", "IMPORTS\\two"]);
+    controller.selectNewsroomStory("one");
+    controller.setNewsroomStoryLoop("one", true);
+    vi.advanceTimersByTime(16);
+    updates.length = 0;
+    openGear.inventory(["IMPORTS\\renamed", "IMPORTS\\two", "IMPORTS\\new"]);
+    vi.advanceTimersByTime(16);
+    expect(updates.flatMap((update) => update.newsroom?.items?.upsert ?? []).map((item) => item.storyID)).toEqual(["one"]);
+    expect(controller.snapshot().newsroom).toMatchObject({
+      selectedStoryId: "one",
+      items: [
+        { storyID: "one", clipName: "one", loop: true, online: false },
+        { storyID: "two", online: true }
+      ]
+    });
+    openGear.inventory([]);
+    vi.advanceTimersByTime(16);
+    expect(controller.snapshot().inventory).toMatchObject({ clips: [], stale: false });
+  });
+
+  it("publishes timecode-only patches without inventory/rundown data and selection without replacing rows", () => {
+    const { controller, amp } = createController({
+      ...state,
+      playlist: [
+        {
+          id: "one",
+          clipName: "one",
+          commandId: "one",
+          fullPath: "V:/IMPORTS/one",
+          folder: "IMPORTS",
+          online: true,
+          loop: false,
+          assignedChannel: "A",
+          state: "idle"
+        }
+      ]
+    });
+    controller.getSnapshot();
+    updates.length = 0;
+    controller.selectPlaylistItem("one");
+    expect(updates.at(-1)?.state).toEqual({ selectedItemId: "one" });
+    reply(amp, AMP.ID_LOADED_RETURN, "00036f6e65", {});
+    vi.advanceTimersByTime(16);
+    updates.length = 0;
+    reply(amp, "7404", "01000000", {});
+    vi.advanceTimersByTime(16);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].players?.A.timecode).toBe("00:00:00:01");
+    expect(updates[0].inventory).toBeUndefined();
+    expect(updates[0].newsroom).toBeUndefined();
+    expect(updates[0].state).toBeUndefined();
+  });
+});
 
 describe("AppController transport state", () => {
   beforeEach(() => {
@@ -255,7 +548,12 @@ describe("AppController transport state", () => {
     });
 
     controller.playItem("1");
-    expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue TEST", "play TEST"]);
+    expect(
+      amp.sent
+        .filter((entry) => entry.context.scope !== "loop-cue")
+        .map((entry) => entry.label)
+        .slice(0, 2)
+    ).toEqual(["cue TEST", "play TEST"]);
     expect(amp.sent.map((entry) => entry.label)).toContain("duration TEST");
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ state: "playing" });
   });
@@ -289,7 +587,7 @@ describe("AppController transport state", () => {
       label: `cue ${exactCommandId}`,
       command: buildAmpStringCommand(exactCommandId, AMP.LOAD_CLIP)
     });
-    expect(amp.sent[2]).toMatchObject({
+    expect(amp.sent.find((entry) => entry.label === `duration ${exactCommandId}`)).toMatchObject({
       label: `duration ${exactCommandId}`,
       command: buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST)
     });
@@ -425,7 +723,12 @@ describe("AppController transport state", () => {
     expect(shown.snapshot().newsroom.items).toMatchObject([{ storyID: "skip", storySlug: "Opening Jingle", skipped: true }]);
 
     shown.playNewsroomStory("skip");
-    expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
+    expect(
+      amp.sent
+        .filter((entry) => entry.context.scope !== "loop-cue")
+        .map((entry) => entry.label)
+        .slice(0, 2)
+    ).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
   });
 
   it("keeps the skipped and empty story filters independent", () => {
@@ -609,7 +912,12 @@ describe("AppController transport state", () => {
 
     controller.playNewsroomStory("s1");
 
-    expect(amp.sent.map((entry) => entry.label).slice(0, 2)).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
+    expect(
+      amp.sent
+        .filter((entry) => entry.context.scope !== "loop-cue")
+        .map((entry) => entry.label)
+        .slice(0, 2)
+    ).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({ state: "playing" });
   });
 
@@ -653,7 +961,7 @@ describe("AppController transport state", () => {
         label: `cue ${exactCommandId}`,
         command: buildAmpStringCommand(exactCommandId, AMP.LOAD_CLIP)
       });
-      expect(amp.sent[2]).toMatchObject({
+      expect(amp.sent.find((entry) => entry.label === `duration ${exactCommandId}`)).toMatchObject({
         channel: "A",
         label: `duration ${exactCommandId}`,
         command: buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST)
@@ -1020,6 +1328,13 @@ describe("AppController transport state", () => {
       handleAmpMessage: (channel: ChannelId, code: string, payloadHex?: string) => void;
     };
 
+    (controller as unknown as { folderLoad: unknown }).folderLoad = {
+      candidates: ["IMPORTS"],
+      index: 0,
+      requestedFolder: "IMPORTS",
+      currentClipCount: 0,
+      clips: []
+    };
     controllerInternals.handleAmpMessage("A", AMP.ID_RETURN, "00034F4E45000354574F");
     controllerInternals.handleAmpMessage("A", AMP.NO_MORE_ID);
 
@@ -1117,7 +1432,11 @@ describe("AppController transport state", () => {
 
     controller.playItem("1");
 
-    expect(amp.sent.map((entry) => entry.label)).toEqual(["cue ONE", "play ONE", "duration ONE"]);
+    expect(amp.sent.filter((entry) => entry.context.scope !== "loop-cue").map((entry) => entry.label)).toEqual([
+      "cue ONE",
+      "play ONE",
+      "duration ONE"
+    ]);
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ state: "playing" });
   });
 
@@ -1153,7 +1472,11 @@ describe("AppController transport state", () => {
 
     controller.playItem("2");
 
-    expect(amp.sent.map((entry) => entry.label)).toEqual(["cue TWO", "play TWO", "duration TWO"]);
+    expect(amp.sent.filter((entry) => entry.context.scope !== "loop-cue").map((entry) => entry.label)).toEqual([
+      "cue TWO",
+      "play TWO",
+      "duration TWO"
+    ]);
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ state: "playing" });
   });
 
@@ -1206,7 +1529,7 @@ describe("AppController transport state", () => {
     controller.setChannelLoop("A", true);
     controller.ejectChannel("A");
 
-    expect(amp.sent.map((entry) => entry.label)).toEqual(["play A", "pause A", "loop A on", "verify loop A", "eject A"]);
+    expect(amp.sent.map((entry) => entry.label)).toEqual(["play A", "pause A", "loop A on", "eject A"]);
   });
 
   it("starts and stops the TSL listener from settings", () => {

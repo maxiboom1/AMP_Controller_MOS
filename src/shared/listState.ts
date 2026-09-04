@@ -95,27 +95,28 @@ export function setItemState(items: PlaylistItem[], itemId: string, state: Playl
 
 export function reconcileOnlineState(state: PersistedState, onlinePaths: Set<string>): PersistedState {
   const onlineKeys = new Set([...onlinePaths].map(clipNameKey));
-  return {
-    ...state,
-    playlist: state.playlist.map((item) => ({
-      ...item,
-      online:
-        onlineKeys.has(clipNameKey(item.fullPath)) ||
-        onlineKeys.has(clipNameKey(item.commandId)) ||
-        onlineKeys.has(clipNameKey(`${item.folder}/${item.clipName}`))
-    }))
-  };
+  const playlist = state.playlist.map((item) => {
+    const online =
+      onlineKeys.has(clipNameKey(item.fullPath)) ||
+      onlineKeys.has(clipNameKey(item.commandId)) ||
+      onlineKeys.has(clipNameKey(`${item.folder}/${item.clipName}`));
+    return online === item.online ? item : { ...item, online };
+  });
+  return playlist.every((item, index) => item === state.playlist[index]) ? state : { ...state, playlist };
 }
 
 export function reconcilePlaylistDurations(state: PersistedState, clips: InventoryClip[]): PersistedState {
-  return {
-    ...state,
-    playlist: state.playlist.map((item) => {
-      const itemKeys = new Set([item.fullPath, item.commandId, `${item.folder}/${item.clipName}`].map(clipNameKey));
-      const clip = clips.find((entry) =>
-        [entry.fullPath, entry.commandId, `${entry.folder}/${entry.name}`].some((value) => itemKeys.has(clipNameKey(value)))
-      );
-      return clip ? { ...item, duration: clip.duration } : item;
-    })
-  };
+  const exact = new Map<string, InventoryClip>();
+  const normalized = new Map<string, InventoryClip>();
+  for (const clip of clips)
+    for (const key of [clip.fullPath, clip.commandId, `${clip.folder}/${clip.name}`]) {
+      exact.set(key, clip);
+      if (!normalized.has(clipNameKey(key))) normalized.set(clipNameKey(key), clip);
+    }
+  const playlist = state.playlist.map((item) => {
+    const keys = [item.fullPath, item.commandId, `${item.folder}/${item.clipName}`];
+    const clip = keys.map((key) => exact.get(key)).find(Boolean) ?? keys.map((key) => normalized.get(clipNameKey(key))).find(Boolean);
+    return clip && clip.duration !== item.duration ? { ...item, duration: clip.duration } : item;
+  });
+  return playlist.every((item, index) => item === state.playlist[index]) ? state : { ...state, playlist };
 }

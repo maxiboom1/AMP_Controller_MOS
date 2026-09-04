@@ -13,6 +13,9 @@ import {
 } from "../src/main/amp/ampProtocol.js";
 
 describe("AMP protocol helpers", () => {
+  it("rejects incomplete inventory names instead of interpreting them as an empty folder", () => {
+    for (const raw of ["", "00054f4e45", "00034f4e4500", "ZZZZ", "0000"]) expect(() => decodeAmpNameList(raw, true)).toThrow();
+  });
   it("builds string commands matching the Dashboard AMP example", () => {
     expect(buildAmpStringCommand("default", AMP.SET_BIN)).toBe("CMDS0026a20e0009000764656661756c74\n");
   });
@@ -94,16 +97,17 @@ describe("AMP protocol helpers", () => {
     });
   });
 
-  it("treats the final Tria/Sony status byte as the loop indicator", () => {
+  it("uses status byte 4 bit 5, independently of trailing bits", () => {
+    expect(parseStatusSense("00000000zz")).toBeNull();
     expect(parseStatusSense("008180012000000000000000000001")).toMatchObject({
       play: true,
       loop: true
     });
     expect(parseStatusSense("008181810000000000000000000001")).toMatchObject({
-      loop: true
+      loop: false
     });
     expect(parseStatusSense("00A002812100000000000000008000")).toMatchObject({
-      loop: false
+      loop: true
     });
   });
 

@@ -1,12 +1,14 @@
 # AMP Controller MOS
 
-Version: `2.0.18`
+Version: `2.1.2`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
 ## Features
 
 - Four-channel Tria AMP control for channels `A-D`.
+- Asynchronous openGear inventory updates with automatic AMP fallback.
+- Incremental inventory and rundown updates, cached durations, and independent player timecode displays.
 - Manual rundown creation from Tria clip inventory.
 - Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
 - TSL tally listener with on-air warning support.
@@ -36,9 +38,52 @@ MOS version: 2.8.5
 
 ```text
 Tria IP: 192.168.10.42
-Port: 3811
+AMP TCP port: 3811
+openGear TCP port: 5254 (fixed; uses the same Tria IP)
 Working folder: IMPORTS
 ```
+
+## Inventory and connections
+
+The Tria Connect/Disconnect button controls both AMP and openGear, including when only one protocol connects. AMP supplies transport, loaded IDs, timecodes and targeted duration queries. openGear supplies authoritative repeat-mode feedback and inventory through `explorer.raw_clip_list` after a full initialization handshake. The current implementation targets Tria's Sony folder mode and preserves exact AMP clip IDs, including spaces. openGear reconnects automatically; if AMP channels disconnect, use Disconnect followed by Connect to reconnect those channels.
+
+The OpenGear footer indicator is yellow while connecting/initializing, green after a complete valid list, red while unavailable/reconnecting, and neutral after intentional disconnection. Its tooltip shows the endpoint and last successful inventory update. If openGear is unavailable, the footer says **OpenGear unavailable; using AMP inventory every 30 seconds.** Recovery clears the warning only after a valid complete inventory arrives.
+
+Internal defaults are fixed; no source selector or inventory timing controls are exposed:
+
+| Behavior                              | Interval                                                 |
+| ------------------------------------- | -------------------------------------------------------- |
+| Initial valid inventory deadline      | 5 seconds                                                |
+| Reconnect delay                       | 5 seconds                                                |
+| Connection silence deadline           | 15 seconds                                               |
+| Complete verification read            | Every 30 seconds                                         |
+| Verification response deadline        | 5 seconds                                                |
+| AMP fallback enumeration on channel A | Immediately, then every 30 seconds; no overlapping scans |
+
+The last valid inventory is cached in memory per server and folder and survives reconnects to the same target. A failed, malformed or incomplete scan never clears it. If a source is unavailable, the list is marked cached/stale. A valid empty folder does clear the inventory. Renames appear as removal/addition; MOS clip references, stories, selection and operator preferences retain their meaning and are not renamed automatically.
+
+Use **Refresh inventory** in Manual mode or **Refresh Tria inventory** in the Newsroom header to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
+
+## Loop state and operator feedback
+
+Idle rows display their saved loop preference for the next cue. A cued/playing clip displays its channel's actual repeat state. The channel button and active inline buttons send AMP Loop On/Off; an idle row only saves its preference, never changing a different clip on its assigned channel. Inline icons, menu actions and keyboard shortcuts share this behavior.
+
+OpenGear channel feedback takes precedence over AMP status. Explorer changes update channel and active-row displays, without overwriting saved row preferences. Tooltips identify Off, Loop, Loop To, Ping-Pong, Ping-Pong To or unknown state and its source. A pending outline marks commands awaiting confirmation; an ACK alone is not success. Confirmation times out after two seconds. Cue-time preferences are applied after the matching loaded ID and Busy clearance, using the latest choice; obsolete work is cancelled on another cue/eject/disconnection and unconfirmed loads expire after five seconds.
+
+Real inventory additions/removals appear in the status line. Bulk changes show counts and affected paths in a tooltip. Initial/folder loads show the inventory count; identical scans and duration updates stay quiet. Renames remain removal/addition because the raw list provides no stable clip identifier. Active warning/error messages take precedence.
+
+Footer indicators are ordered **OpenGear, MOS, AMP, TSL**. Settings uses the same compact indicators for its four MOS endpoints. The main-window MOS control manages the connection; the duplicate settings control has been removed. Checkboxes occupy individual rows, and shortcut bindings use 120 px input-first rows.
+
+Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. The pending outline, idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
+
+## Logging
+
+Existing daily JSON-line files remain in the application's `userData/logs` directory; open them from Settings. The existing Normal/Debug setting takes effect immediately without reconnecting openGear.
+
+- **Normal:** openGear entries contain only timestamp, severity and event name, such as `opengear.connected`, `opengear.inventory.received`, `opengear.fallback.started` and `opengear.recovered`.
+- **Debug:** entries also include complete raw TX/RX, binary wire frames encoded as base64, and decoded JSON. Ignored openGear transport/timecode messages are retained only as raw Debug traffic.
+
+Writes are buffered, ordered and asynchronous; shutdown flushes pending records. Logging does not publish UI updates. [Architecture and validation](Documents/releases/2.1.0.md) describes cache, IPC and rendering behavior.
 
 ## Development
 
@@ -54,6 +99,8 @@ Run Electron in development mode:
 npm run electron:dev
 ```
 
+Development startup transpiles main/preload files under `.tools/dev-runtime` and serves the renderer with Vite; it does not require a production build. To isolate validation settings from the normal installation, set `TRIA_DEV_USER_DATA` to a separate local directory before starting.
+
 Verify:
 
 ```powershell
@@ -63,6 +110,15 @@ npm run lint
 npm run format:check
 ```
 
+Build Windows x64 unpacked (the complete folder must remain together):
+
+```powershell
+npm run build
+npx electron-builder --win --x64 --dir
+```
+
+Output: `release/win-unpacked/Tria AMP Controller.exe`.
+
 Build a portable Windows EXE:
 
 ```powershell
@@ -70,6 +126,31 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.1.2
+
+- Debounce inline loop feedback for 600 ms after it settles, holding the previous display during pending commands.
+- Preserve immediate command handling, pending indications, idle preferences and player-panel feedback.
+- Cancel obsolete display updates when a row's clip/channel changes or the row is removed.
+- See [2.1.2 release notes](Documents/releases/2.1.2.md) for validation details.
+
+### 2.1.1
+
+- Fix AMP loop-status decoding, send inline live loop commands and follow authoritative openGear repeat feedback.
+- Separate persisted loop preferences from active displays; add pending confirmations and generation-guarded cue handling.
+- Announce real inventory changes without repeating unchanged scans or guessing renames.
+- Unify footer/settings indicators, simplify Newsroom controls and align checkbox/shortcut rows.
+- See [2.1.1 release notes](Documents/releases/2.1.1.md) for implementation and validation details.
+
+### 2.1.0
+
+- Use openGear for inventory with automatic 30-second AMP fallback and recovery after a validated full list.
+- Remove application AMP ID-change polling and both inventory timing settings.
+- Replace routine full snapshot broadcasts with revisioned, keyed collection patches; mutation IPC calls return acknowledgements.
+- Preserve unchanged row objects, cache newsroom derivations, add a Manual selection action, and confine timecode smoothing to players.
+- Add OpenGear connection feedback, stale inventory status, Newsroom Tria refresh, and Normal/Debug openGear logging with buffered file writes.
+- Keep AMP transport, targeted duration requests and existing on-air protections.
+- Document [optional deferred AMP experiments](Documents/amp_tests/README.md). These are independent of this release and run only when separately requested.
 
 ### 2.0.18
 

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
 import { CHANNELS } from "../../shared/channels.js";
 import type { AppSettings, ChannelId, MosSettings, MosStatus, TallyRuntimeState } from "../../shared/types.js";
+import { ConnectionIndicator } from "./ConnectionIndicator.js";
 import { classNames } from "../utils.js";
 
 type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging";
@@ -72,7 +73,6 @@ export function SettingsDialog({
     ["Rundown in", mosStatus.rundownListener],
     ["Rundown out", mosStatus.rundownClient]
   ] as const;
-  const mosActive = mosEndpoints.some(([, endpoint]) => endpoint.state === "connected" || endpoint.state === "connecting");
   const filteredMosDebugLog = mosStatus.debugLog.filter((entry) => {
     if (mosDebugHideHeartbeats && entry.messageType === "heartbeat") {
       return false;
@@ -145,22 +145,6 @@ export function SettingsDialog({
 
                 {advancedOpen && (
                   <div className="settings-grid advanced-grid">
-                    <label title="Lightweight AMP changed-ID check.">
-                      ID Change Poll ms
-                      <input
-                        type="number"
-                        value={settings.idChangePollMs}
-                        onChange={(event) => onChange({ ...settings, idChangePollMs: Number(event.target.value) })}
-                      />
-                    </label>
-                    <label title="Full folder and clip refresh.">
-                      Full Inventory ms
-                      <input
-                        type="number"
-                        value={settings.inventoryFullRefreshMs}
-                        onChange={(event) => onChange({ ...settings, inventoryFullRefreshMs: Number(event.target.value) })}
-                      />
-                    </label>
                     <label>
                       Transport Poll ms
                       <input
@@ -192,16 +176,7 @@ export function SettingsDialog({
             )}
 
             {activeTab === "newsroom" && (
-              <div className="settings-pane">
-                <div className="mos-status-strip">
-                  {mosEndpoints.map(([label, endpoint]) => (
-                    <span key={label} className={classNames("mos-endpoint", endpoint.state)} title={endpoint.lastMessage || label}>
-                      <span className="indicator-dot" />
-                      {label}
-                    </span>
-                  ))}
-                </div>
-
+              <div className="settings-pane newsroom-settings-pane">
                 <div className="settings-grid">
                   <label>
                     MOS ID
@@ -270,16 +245,28 @@ export function SettingsDialog({
                 </div>
 
                 <div className="settings-button-row">
-                  <button
-                    className={classNames("text-button", mosActive && "connected")}
-                    onClick={() => void (mosActive ? window.tria.disconnectMos() : window.tria.connectMos())}
-                  >
-                    {mosActive ? "Disconnect MOS" : "Connect MOS"}
-                  </button>
                   <button className="text-button" onClick={() => setMosDebugOpen(true)}>
                     <Terminal size={15} />
                     Advanced MOS Console
                   </button>
+                </div>
+                <div className="settings-endpoint-footer" aria-label="MOS endpoint connections">
+                  {mosEndpoints.map(([label, endpoint]) => (
+                    <ConnectionIndicator
+                      key={label}
+                      label={label}
+                      state={
+                        endpoint.state === "connected"
+                          ? "ok"
+                          : endpoint.state === "connecting"
+                            ? "pending"
+                            : endpoint.state === "error"
+                              ? "error"
+                              : "disabled"
+                      }
+                      title={endpoint.lastMessage || label}
+                    />
+                  ))}
                 </div>
               </div>
             )}
@@ -360,7 +347,6 @@ export function SettingsDialog({
                 <div className="shortcut-grid">
                   {shortcutEntries.map(([key, label]) => (
                     <label key={key}>
-                      {label}
                       <input
                         value={settings.shortcuts[key]}
                         onKeyDown={(event) => {
@@ -383,6 +369,7 @@ export function SettingsDialog({
                           })
                         }
                       />
+                      <span>{label}</span>
                     </label>
                   ))}
                 </div>

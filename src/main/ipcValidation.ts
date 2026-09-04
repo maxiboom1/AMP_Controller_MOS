@@ -58,8 +58,6 @@ export function sanitizeSettings(value: unknown): AppSettings {
     workingFolder: stringValue(input.workingFolder, defaultSettings.workingFolder).trim(),
     showEmptyStories: input.showEmptyStories === true,
     showSkippedStories: input.showSkippedStories === true,
-    idChangePollMs: numberValue(input.idChangePollMs, defaultSettings.idChangePollMs),
-    inventoryFullRefreshMs: numberValue(input.inventoryFullRefreshMs, defaultSettings.inventoryFullRefreshMs),
     transportPollMs: numberValue(input.transportPollMs, defaultSettings.transportPollMs),
     frameRate: numberValue(input.frameRate, defaultSettings.frameRate),
     shortClipThresholdSeconds: Math.max(0, numberValue(input.shortClipThresholdSeconds, defaultSettings.shortClipThresholdSeconds)),

@@ -1,4 +1,9 @@
 import { app, BrowserWindow } from "electron";
+import { diffSnapshot, shareEqual } from "../shared/appUpdates.js";
+import type { LoopFeedback, PlaylistItem, OpenGearStatus } from "../shared/types.js";
+import type { AmpCommandContext } from "./amp/ampClient.js";
+import { OpenGearClient } from "./opengear/client.js";
+import { clipsFromPaths, reconcileInventory } from "./opengear/inventory.js";
 import type {
   AppSettings,
   AppSnapshot,
@@ -29,7 +34,6 @@ import {
   decodeAmpNameList,
   isEmptyFolderMarker,
   normalizeClipPath,
-  parseIdsChangedPayload,
   parseStatusSense,
   parseTimecodeHex
 } from "./amp/ampProtocol.js";
@@ -39,7 +43,9 @@ import { sanitizePersistedState, sanitizeSettings } from "./ipcValidation.js";
 import { installAppIpc } from "./ipcHandlers.js";
 import { AppLogger } from "./logger.js";
 import { MosService } from "./mos/mosService.js";
-import { defaultPlayerState, withCommandedLoop, withReportedLoop, withUnknownLoop } from "./playerState.js";
+import { defaultPlayerState, withUnknownLoop } from "./playerState.js";
+import { LoopController } from "./loopController.js";
+import type { ChannelRepeatUpdate } from "./opengear/repeat.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
 
@@ -65,7 +71,9 @@ export class AppController {
     folders: [] as InventoryFolder[],
     clips: [] as InventoryClip[],
     selectedFolder: "",
-    loading: false
+    loading: false,
+    source: "none" as "none" | "amp" | "opengear",
+    stale: true
   };
   private players: Record<ChannelId, PlayerState> = {
     A: defaultPlayerState("A"),
@@ -94,12 +102,29 @@ export class AppController {
     currentClipCount: number;
     clips: InventoryClip[];
   } | null = null;
-  private idChangePollTimer: NodeJS.Timeout | null = null;
+  private connectionRequested = false;
+  private openGearStatus: OpenGearStatus = { state: "disconnected", ready: false, endpoint: "", lastInventoryAt: null };
+  private openGearPaths: string[] | null = null;
+  private inventoryGeneration = 0;
+  private durationGeneration = 0;
+  private inventoryStartTimer: NodeJS.Timeout | null = null;
+  private publishTimer: NodeJS.Timeout | null = null;
+  private lastSnapshot: AppSnapshot | null = null;
+  private revision = 0;
+  private newsroomDirty = true;
+  private newsroomCache: AppSnapshot["newsroom"] | null = null;
+  private newsroomItemCache = new Map<string, { inputs: unknown[]; item: NewsroomRundownItem }>();
+  private inventoryIndexSource: InventoryClip[] | null = null;
+  private inventoryIndex = new Map<string, InventoryClip>();
+  private inventoryExactIndex = new Map<string, InventoryClip>();
+  private shuttingDown = false;
+  private readingMos: MosStatus | null = null;
+  private inventoryCaches = new Map<string, InventoryClip[]>();
   private inventoryRefreshTimer: NodeJS.Timeout | null = null;
   private transportPollTimer: NodeJS.Timeout | null = null;
   private currentIdPollCounter = 0;
-  private didInitialInventoryRefresh = false;
   private clipDurations = new Map<string, string>();
+  private durationRevalidation = new Set<string>();
   private failedDurationRequests = new Set<string>();
   private durationQueue: string[] = [];
   private pendingDurationByChannel: Record<ChannelId, string | null> = {
@@ -126,18 +151,9 @@ export class AppController {
     C: null,
     D: null
   };
-  private cueSequence: Record<ChannelId, number> = {
-    A: 0,
-    B: 0,
-    C: 0,
-    D: 0
-  };
-  private commandedLoop: Record<ChannelId, boolean> = {
-    A: false,
-    B: false,
-    C: false,
-    D: false
-  };
+  private loops: LoopController;
+  private manualCache: { source: PlaylistItem[]; keys: unknown[]; items: PlaylistItem[] } | null = null;
+  private inventoryBaseline = false;
   private reportedConnectionText = "";
   private newsroomSelectedStoryId: string | null = null;
   private newsroomOperatorState: NewsroomOperatorState = {};
@@ -150,9 +166,28 @@ export class AppController {
     private amp: AmpClient,
     private logger: AppLogger,
     private tally?: TallyListener,
-    private mos?: MosService
+    private mos?: MosService,
+    private openGear?: OpenGearClient
   ) {
     this.settings = this.storage.getSettings();
+    this.loops = new LoopController(
+      this.amp,
+      () => this.inventory.selectedFolder || this.settings.workingFolder,
+      (channel) => this.openGear?.requestRepeat(channel),
+      (channel, feedback) => {
+        this.players[channel] = {
+          ...this.players[channel],
+          ...feedback,
+          loop: feedback.repeatMode !== null && feedback.repeatMode > 0,
+          reportedLoop: feedback.repeatMode === null ? null : feedback.repeatMode > 0
+        };
+        this.broadcast();
+      },
+      (level, text) => {
+        this.setStatus(level, text);
+        this.broadcast(undefined, false);
+      }
+    );
     this.logger.setLevel(this.settings.loggingLevel);
     this.tallyRuntime = {
       ...this.tallyRuntime,
@@ -178,8 +213,7 @@ export class AppController {
         if (summary[channel].state === "connected" && !this.initialEjectSent[channel]) {
           this.initialEjectSent[channel] = true;
           this.amp.send(channel, AMP.EJECT, `initial eject ${channel}`);
-          this.commandedLoop[channel] = false;
-          this.players[channel] = withCommandedLoop(this.players[channel], false);
+          this.loops.reset(channel);
         }
         if (summary[channel].state === "connected" && !this.autoModeSent[channel]) {
           this.autoModeSent[channel] = true;
@@ -189,29 +223,64 @@ export class AppController {
           this.sendWorkingBin(channel, "connect");
         }
         if (summary[channel].state !== "connected") {
+          this.pendingDurationByChannel[channel] = null;
           this.initialEjectSent[channel] = false;
           this.autoModeSent[channel] = false;
           this.workingBinSent[channel] = null;
-          this.players[channel] = withUnknownLoop(this.players[channel]);
+          this.loops.reset(channel);
         }
       }
       this.applyConnectionStatus(summary);
-      if (summary.A.state === "connected" && !this.didInitialInventoryRefresh) {
-        this.didInitialInventoryRefresh = true;
-        setTimeout(() => {
-          if (this.amp.isConnected("A") && !this.inventory.loading && this.inventory.clips.length === 0) {
-            this.refreshInventory();
-          }
-        }, 500);
-      }
+      if (
+        this.connectionRequested &&
+        summary.A.state === "connected" &&
+        this.inventory.source === "amp" &&
+        this.inventory.stale &&
+        !this.inventory.loading
+      )
+        this.startAmpInventory();
+      if (!this.amp.isConnected("A") && this.inventory.source === "amp") this.abortInventory();
+      if (this.amp.isConnected("A")) this.queueInventoryDurations();
       this.broadcast();
     });
 
-    this.amp.on("message", (channel, message) => {
+    this.amp.on("message", (channel, message, context) => {
+      if (context?.scope === "inventory" && context.generation !== this.inventoryGeneration) return;
+      if (context?.scope === "duration" && context.generation !== this.durationGeneration) return;
       if (this.settings.loggingLevel === "debug") {
         void this.logger.write("INFO", `Parsed AMP ${message.code} on ${channel}`, message);
       }
-      this.handleAmpMessage(channel, message.code, message.payloadHex);
+      this.handleAmpMessage(channel, message.code, message.payloadHex, context);
+    });
+
+    this.amp.on("timeout", (channel, context) => {
+      if (context?.scope === "inventory" && context.generation === this.inventoryGeneration) this.abortInventory();
+      if (context?.scope === "duration" && context.generation === this.durationGeneration) {
+        const requested = this.pendingDurationByChannel[channel];
+        if (requested) this.failedDurationRequests.add(requested);
+        this.pendingDurationByChannel[channel] = null;
+        this.pumpDurationQueue();
+      }
+    });
+    this.openGear?.on("inventory", (paths: string[]) => {
+      if (!this.connectionRequested) return;
+      const recovered = this.inventory.source === "amp";
+      this.cancelAmpInventory();
+      if (this.inventoryRefreshTimer) clearInterval(this.inventoryRefreshTimer);
+      this.inventoryRefreshTimer = null;
+      this.openGearPaths = paths;
+      this.inventory.source = "opengear";
+      this.commitInventory(clipsFromPaths(paths, this.inventory.selectedFolder));
+      if (recovered) void this.logger.write("INFO", "opengear.recovered");
+    });
+    this.openGear?.on("repeat", (update: ChannelRepeatUpdate) => {
+      if (this.connectionRequested) this.loops.openGear(update);
+    });
+    this.openGear?.on("status", (status: OpenGearStatus) => {
+      this.loops.openGearConnection(this.connectionRequested && status.state === "connected");
+      this.openGearStatus = status;
+      if (this.connectionRequested && (status.state === "error" || status.state === "disconnected")) this.startFallback();
+      this.broadcast(undefined, false);
     });
 
     this.tally?.on("source", (sourceId, text, state, kind) => {
@@ -245,28 +314,92 @@ export class AppController {
     installAppIpc(this);
   }
 
-  snapshot(): AppSnapshot {
-    return {
+  getSnapshot(): AppSnapshot {
+    this.newsroomDirty = true;
+    this.publishUpdate();
+    return this.lastSnapshot!;
+  }
+
+  snapshot(refreshNewsroom = true): AppSnapshot {
+    if (refreshNewsroom) this.newsroomDirty = true;
+    this.readingMos = this.mos?.snapshot() ?? this.emptyMosStatus();
+    const result: AppSnapshot = {
+      revision: this.revision,
+      connectionRequested: this.connectionRequested,
+      openGear: this.openGearStatus,
       appVersion: app.getVersion(),
       settings: this.settings,
-      state: this.state,
+      state: { ...this.state, playlist: this.manualPlaylistSnapshot() },
       inventory: this.inventory,
       players: this.players,
       tally: this.tallyRuntime,
-      mos: this.mos?.snapshot() ?? this.emptyMosStatus(),
+      mos: this.readingMos,
       newsroom: this.newsroomSnapshot(),
       status: this.status
     };
+    this.readingMos = null;
+    return result;
+  }
+
+  private activeLoopFeedback(channel: ChannelId | null, commandId: string): LoopFeedback | undefined {
+    if (
+      !channel ||
+      this.players[channel].state === "idle" ||
+      !this.loops.matches(commandId, this.players[channel].loadedPath) ||
+      !this.loops.matchesReportedClip(channel, commandId)
+    )
+      return undefined;
+    return this.loops.feedback(channel);
+  }
+
+  private manualPlaylistSnapshot(): PlaylistItem[] {
+    const keys = CHANNELS.flatMap((channel) => [
+      this.players[channel].loadedPath,
+      this.players[channel].state,
+      ...Object.values(this.loops.feedback(channel))
+    ]);
+    if (this.manualCache?.source === this.state.playlist && keys.every((key, i) => key === this.manualCache!.keys[i]))
+      return this.manualCache.items;
+    const old = new Map(this.manualCache?.items.map((item) => [item.id, item]) ?? []);
+    const items = this.state.playlist.map((item) =>
+      shareEqual(old.get(item.id), {
+        ...item,
+        loopFeedback: this.activeLoopFeedback(item.assignedChannel, this.commandIdForItem(item))
+      })
+    );
+    this.manualCache = { source: this.state.playlist, keys, items };
+    return items;
+  }
+
+  private currentMosSnapshot(): MosStatus | undefined {
+    return this.readingMos ?? this.mos?.snapshot();
   }
 
   saveSettings(settings: unknown): AppSnapshot {
+    const previousMosSettings = this.settings.mos;
     const previousWorkingFolder = this.settings.workingFolder;
+    const previousIp = this.settings.triaIp;
+    this.rememberInventory();
     const previousTallyPort = this.settings.tallyPort;
     const previousTallyEnabled = this.settings.tallyEnabled;
-    this.settings = this.storage.saveSettings(sanitizeSettings(settings));
+    const nextSettings = sanitizeSettings(settings);
+    if (previousIp !== nextSettings.triaIp) {
+      this.disconnect();
+      this.clipDurations.clear();
+      this.openGearStatus = { state: "disconnected", ready: false, endpoint: `${nextSettings.triaIp}:5254`, lastInventoryAt: null };
+    }
+    this.settings = this.storage.saveSettings(nextSettings);
     this.logger.setLevel(this.settings.loggingLevel);
     this.inventory.selectedFolder = this.settings.workingFolder || this.inventory.selectedFolder;
-    if (previousWorkingFolder !== this.settings.workingFolder) {
+    if (previousWorkingFolder !== this.settings.workingFolder || previousIp !== this.settings.triaIp) this.inventoryBaseline = false;
+    if (previousWorkingFolder !== this.settings.workingFolder || previousIp !== this.settings.triaIp) {
+      this.cancelAmpInventory();
+      this.inventory.clips = this.inventoryCaches.get(this.inventoryCacheKey()) ?? [];
+      this.resetDurationScope();
+      this.inventory.stale = true;
+      if (previousIp === this.settings.triaIp && this.openGearPaths && this.openGearStatus.ready)
+        this.commitInventory(clipsFromPaths(this.openGearPaths, this.inventory.selectedFolder));
+      else if (this.connectionRequested && this.inventory.source === "amp") this.startAmpInventory();
       for (const channel of CHANNELS) {
         this.workingBinSent[channel] = null;
       }
@@ -286,34 +419,49 @@ export class AppController {
         port: this.settings.tallyPort
       };
     }
-    this.mos?.updateSettings(this.settings);
+    if (shareEqual(previousMosSettings, this.settings.mos) !== previousMosSettings) this.mos?.updateSettings(this.settings);
     this.applyTallySource(this.settings.tallyEnabled ? this.currentTallySourceId : null);
     this.setStatus("info", "Settings saved");
     return this.snapshotAndBroadcast();
   }
 
   connect(): AppSnapshot {
+    if (this.connectionRequested) return this.snapshot();
     this.setStatus("info", `Connecting to ${this.settings.triaIp}:${this.settings.port}`);
-    this.didInitialInventoryRefresh = false;
+    this.connectionRequested = true;
     this.reportedConnectionText = "";
     this.failedDurationRequests.clear();
     this.durationQueue = [];
+    for (const channel of CHANNELS) this.pendingDurationByChannel[channel] = null;
     for (const channel of CHANNELS) {
       this.initialEjectSent[channel] = false;
       this.autoModeSent[channel] = false;
       this.workingBinSent[channel] = null;
-      this.cueSequence[channel] += 1;
-      this.commandedLoop[channel] = false;
-      this.players[channel] = withUnknownLoop(this.players[channel]);
+      this.loops.reset(channel);
     }
     this.amp.connect(this.settings);
+    this.openGear?.connect(this.settings.triaIp);
+    this.inventoryStartTimer = setTimeout(() => {
+      if (!this.openGearStatus.ready) this.startFallback();
+    }, 5000);
     this.startPolling();
     return this.snapshotAndBroadcast();
   }
 
   disconnect(): AppSnapshot {
+    this.connectionRequested = false;
+    this.loops.disconnect();
+    this.rememberInventory();
+    this.cancelAmpInventory();
+    if (this.inventoryStartTimer) clearTimeout(this.inventoryStartTimer);
+    this.openGear?.disconnect();
+    this.openGearPaths = null;
+    this.inventory.source = "none";
+    this.inventory.stale = true;
     this.stopPolling();
     this.amp.disconnect();
+    this.durationGeneration++;
+    for (const channel of CHANNELS) this.pendingDurationByChannel[channel] = null;
     this.reportedConnectionText = "";
     this.failedDurationRequests.clear();
     this.durationQueue = [];
@@ -321,9 +469,7 @@ export class AppController {
       this.initialEjectSent[channel] = false;
       this.autoModeSent[channel] = false;
       this.workingBinSent[channel] = null;
-      this.cueSequence[channel] += 1;
-      this.commandedLoop[channel] = false;
-      this.players[channel] = withUnknownLoop(this.players[channel]);
+      this.loops.reset(channel);
     }
     this.inventory.loading = false;
     this.setStatus("info", "Disconnected");
@@ -350,7 +496,7 @@ export class AppController {
 
   loadMosRundown(roID: unknown): AppSnapshot {
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
-    const rundown = this.mos?.snapshot().availableRundowns.find((entry) => entry.roID === safeRoID);
+    const rundown = this.currentMosSnapshot()?.availableRundowns.find((entry) => entry.roID === safeRoID);
     const offline = Boolean(rundown && !rundown.online);
     const sent = safeRoID ? (this.mos?.loadRundown(safeRoID) ?? false) : false;
     this.setStatus(
@@ -403,17 +549,14 @@ export class AppController {
     const command = buildAmpStringCommand(item.commandId, AMP.LOAD_CLIP);
     if (this.amp.send(channel, command, `cue ${item.commandId}`)) {
       this.setNewsroomStoryState(item.storyID, "cued");
-      this.players[channel] = withCommandedLoop(
-        {
-          ...this.players[channel],
-          currentClip: item.clipName,
-          loadedPath: item.commandId,
-          state: "cued"
-        },
-        item.loop
-      );
+      this.players[channel] = {
+        ...this.players[channel],
+        currentClip: item.clipName,
+        loadedPath: item.commandId,
+        state: "cued"
+      };
       this.syncPlaylistChannelState(channel, "cued");
-      this.queuePostCueState(channel, item.loop);
+      this.loops.cue(channel, this.players[channel].loadedPath, item.loop);
       this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
     }
 
@@ -464,8 +607,11 @@ export class AppController {
       this.persistNewsroomPreference(runtime);
     }
     const story = this.findNewsroomStory(safeStoryID);
+    const item = story ? this.newsroomItemForStory(story) : null;
+    if (item?.assignedChannel && this.activeLoopFeedback(item.assignedChannel, item.commandId))
+      this.loops.request(item.assignedChannel, enabled === true);
     const label = story?.mosClipName || story?.storySlug || safeStoryID;
-    this.setStatus("info", enabled === true ? `Loop enabled for ${label}` : `Loop disabled for ${label}`);
+    if (!item?.loopFeedback) this.setStatus("info", `Loop ${enabled === true ? "on" : "off"} saved for ${label}`);
     return this.snapshotAndBroadcast();
   }
 
@@ -523,61 +669,152 @@ export class AppController {
   }
 
   shutdown(): void {
+    if (this.shuttingDown) return;
+    this.shuttingDown = true;
+    this.connectionRequested = false;
+    this.loops.disconnect();
+    this.openGear?.disconnect();
+    this.cancelAmpInventory();
+    if (this.inventoryStartTimer) clearTimeout(this.inventoryStartTimer);
+    if (this.publishTimer) clearTimeout(this.publishTimer);
     this.stopPolling();
     this.clearNewsroomSyncTimers();
     this.amp.disconnect();
     this.tally?.stop();
     this.mos?.shutdown();
+    this.storage.flush?.();
   }
 
   refreshInventory(): AppSnapshot {
-    if (!this.amp.isConnected("A")) {
-      this.inventory.loading = false;
-      this.setStatus("warn", "Inventory refresh requires channel A to be connected");
-      void this.logger.write("WARN", "Inventory refresh blocked, channel A not connected");
-      return this.snapshotAndBroadcast();
-    }
-
-    this.inventory = {
-      ...this.inventory,
-      loading: true
-    };
-    this.pendingAck = null;
-    this.folderLoad = null;
+    void this.logger.write("INFO", "opengear.inventory.refresh");
+    this.resetDurationScope();
     this.failedDurationRequests.clear();
-    this.durationQueue = [];
-    this.amp.send("A", AMP.LIST_FIRST_FOLDER, "list first folder");
-    this.setStatus("info", "Refreshing inventory");
+    for (const clip of this.inventory.clips) this.durationRevalidation.add(clip.commandId);
+    for (const player of Object.values(this.players))
+      if (player.loadedPath) {
+        const commandId = this.exactCommandIdFor(player.loadedPath);
+        this.durationRevalidation.add(commandId);
+        this.enqueueDurationRequest(commandId);
+      }
+    if (this.openGearStatus.ready) this.openGear?.requestInventory();
+    else if (this.amp.isConnected("A")) {
+      this.inventory.source = "amp";
+      this.startAmpInventory();
+    }
+    this.queueInventoryDurations();
     return this.snapshotAndBroadcast();
   }
 
   setInventoryFolder(folder: unknown): AppSnapshot {
-    const requestedFolder = typeof folder === "string" ? folder.trim() : "";
-    const workingFolder = this.settings.workingFolder || requestedFolder;
-    const folderChanged = this.inventory.selectedFolder !== workingFolder;
-    this.inventory.selectedFolder = workingFolder;
-    this.state = this.storage.saveState({
-      ...this.state,
-      selectedFolder: workingFolder
-    });
-
-    if (!this.amp.isConnected("A")) {
-      this.setStatus("warn", "Folder selected, but Tria is not connected");
-      return this.snapshotAndBroadcast();
+    this.inventoryBaseline = false;
+    this.rememberInventory();
+    this.cancelAmpInventory();
+    this.inventory.selectedFolder = this.settings.workingFolder || (typeof folder === "string" ? folder.trim() : "");
+    this.inventory.clips = this.inventoryCaches.get(this.inventoryCacheKey()) ?? [];
+    this.inventory.stale = true;
+    this.resetDurationScope();
+    this.state = this.storage.saveState({ ...this.state, selectedFolder: this.inventory.selectedFolder });
+    for (const channel of CHANNELS) {
+      this.workingBinSent[channel] = null;
+      this.sendWorkingBin(channel, "folder selected");
     }
-
-    if (folderChanged) {
-      this.failedDurationRequests.clear();
-      for (const channel of CHANNELS) {
-        this.workingBinSent[channel] = null;
-        if (channel !== "A") {
-          this.sendWorkingBin(channel, "folder selected");
-        }
-      }
-    }
-    this.startFolderLoad(workingFolder);
-    this.setStatus("info", `Folder selected: ${workingFolder || "root"}`);
+    if (this.openGearPaths && this.openGearStatus.ready)
+      this.commitInventory(clipsFromPaths(this.openGearPaths, this.inventory.selectedFolder));
+    else this.startAmpInventory();
     return this.snapshotAndBroadcast();
+  }
+
+  private inventoryCacheKey(): string {
+    return `${this.settings.triaIp}|${this.inventory.selectedFolder}`;
+  }
+  private rememberInventory(): void {
+    this.inventoryCaches.set(this.inventoryCacheKey(), this.inventory.clips);
+  }
+  private resetDurationScope(restore = true): void {
+    this.durationGeneration++;
+    this.amp.cancelDurations?.();
+    this.clipDurations.clear();
+    this.durationRevalidation.clear();
+    this.failedDurationRequests.clear();
+    this.durationQueue = [];
+    for (const channel of CHANNELS) this.pendingDurationByChannel[channel] = null;
+    if (restore) for (const clip of this.inventory.clips) if (clip.duration) this.clipDurations.set(clip.commandId, clip.duration);
+  }
+  private commitInventory(clips: InventoryClip[]): void {
+    const previous = this.inventory.clips;
+    this.inventory.clips = reconcileInventory(previous, clips);
+    const current = new Set(this.inventory.clips.map((clip) => clip.id));
+    for (const clip of previous)
+      if (!current.has(clip.id)) {
+        const commandId = clip.commandId;
+        this.clipDurations.delete(commandId);
+        this.failedDurationRequests.delete(commandId);
+        this.durationQueue = this.durationQueue.filter((id) => id !== commandId);
+      }
+    this.inventory.loading = false;
+    this.inventory.stale = false;
+    this.rememberInventory();
+    if (previous !== this.inventory.clips) {
+      this.newsroomDirty = true;
+      this.reconcilePlaylistOnline();
+      if (this.inventory.source === "opengear") void this.logger.write("INFO", "opengear.inventory.changed");
+    }
+    const before = new Set(previous.map((clip) => clip.id));
+    const added = this.inventory.clips.filter((clip) => !before.has(clip.id));
+    const removed = previous.filter((clip) => !current.has(clip.id));
+    const displayPath = (clip: InventoryClip): string => `${clip.folder.replace(/\\/g, "/")}/${clip.name}`;
+    let notice = "",
+      details = "";
+    if (!this.inventoryBaseline) notice = `Inventory loaded: ${this.inventory.clips.length} clips`;
+    else if (added.length === 1 && !removed.length) notice = `Added new clip: ${displayPath(added[0])}`;
+    else if (removed.length === 1 && !added.length) notice = `Removed clip: ${displayPath(removed[0])}`;
+    else if (added.length || removed.length) {
+      notice = `Inventory updated: ${added.length} added, ${removed.length} removed`;
+      details = [...added.map((clip) => `Added: ${displayPath(clip)}`), ...removed.map((clip) => `Removed: ${displayPath(clip)}`)].join(
+        "\n"
+      );
+    }
+    this.inventoryBaseline = true;
+    if (notice && this.status.level === "info") this.status = { level: "info", text: notice, details, at: new Date().toISOString() };
+    this.queueInventoryDurations();
+    this.broadcast(undefined, previous !== this.inventory.clips);
+  }
+  private startFallback(): void {
+    if (!this.connectionRequested || this.openGearStatus.ready) return;
+    if (this.inventory.source !== "amp") {
+      void this.logger.write("WARN", "opengear.fallback.started");
+      this.inventory.source = "amp";
+      this.inventory.stale = true;
+      this.startAmpInventory();
+      this.scheduleFallback();
+    }
+    this.broadcast(undefined, false);
+  }
+  private scheduleFallback(): void {
+    if (this.inventoryRefreshTimer) return;
+    this.inventoryRefreshTimer = setInterval(() => {
+      if (this.connectionRequested && !this.openGearStatus.ready && this.inventory.source === "amp") this.startAmpInventory();
+    }, 30000);
+  }
+  private startAmpInventory(): void {
+    if (this.inventory.loading || !this.amp.isConnected("A") || this.openGearStatus.ready) return;
+    this.inventoryGeneration++;
+    this.startFolderLoad(this.inventory.selectedFolder);
+  }
+  private cancelAmpInventory(): void {
+    this.inventoryGeneration++;
+    this.amp.cancelInventory?.();
+    this.folderLoad = null;
+    this.pendingAck = null;
+    this.inventory.loading = false;
+  }
+  private abortInventory(): void {
+    this.cancelAmpInventory();
+    this.inventory.stale = true;
+    this.broadcast(undefined, false);
+  }
+  private sendInventory(command: string, label: string): boolean {
+    return this.amp.send("A", command, label, { scope: "inventory", generation: this.inventoryGeneration });
   }
 
   private startFolderLoad(folder: string): void {
@@ -601,14 +838,20 @@ export class AppController {
     this.folderLoad.currentClipCount = 0;
     this.folderLoad.clips = [];
     this.pendingAck = "setFolder";
-    if (this.amp.send("A", buildAmpStringCommand(folder, AMP.SET_BIN), `set folder ${folder}`)) {
+    if (this.sendInventory(buildAmpStringCommand(folder, AMP.SET_BIN), `set folder ${folder}`)) {
       this.workingBinSent.A = folder;
     }
   }
 
   private buildFolderCandidates(folder: string): string[] {
     const trimmed = folder.trim();
-    return trimmed ? [trimmed] : [];
+    return [trimmed];
+  }
+
+  selectPlaylistItem(itemId: unknown): AppSnapshot {
+    if (typeof itemId === "string" && this.state.playlist.some((item) => item.id === itemId))
+      this.state = this.storage.saveState({ ...this.state, selectedItemId: itemId });
+    return this.snapshotAndBroadcast();
   }
 
   saveState(state: unknown): AppSnapshot {
@@ -640,17 +883,14 @@ export class AppController {
         ...this.state,
         playlist: setItemState(this.state.playlist, item.id, "cued")
       });
-      this.players[channel] = withCommandedLoop(
-        {
-          ...this.players[channel],
-          currentClip: item.clipName,
-          loadedPath: commandId,
-          state: "cued"
-        },
-        item.loop
-      );
+      this.players[channel] = {
+        ...this.players[channel],
+        currentClip: item.clipName,
+        loadedPath: commandId,
+        state: "cued"
+      };
       this.syncNewsroomChannelState(channel, "cued");
-      this.queuePostCueState(channel, item.loop);
+      this.loops.cue(channel, this.players[channel].loadedPath, item.loop);
       this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
     }
 
@@ -740,8 +980,7 @@ export class AppController {
     }
 
     if (this.amp.send(channel, AMP.EJECT, `eject ${channel}`)) {
-      this.cueSequence[channel] += 1;
-      this.commandedLoop[channel] = false;
+      this.loops.reset(channel);
       this.players[channel] = {
         ...defaultPlayerState(channel),
         connection: this.players[channel].connection,
@@ -767,10 +1006,9 @@ export class AppController {
       playlist: setItemLoop(this.state.playlist, safeItemId, safeEnabled)
     });
 
-    this.setStatus(
-      "info",
-      item ? `${safeEnabled ? "Loop enabled" : "Loop disabled"} for ${item.clipName}` : safeEnabled ? "Loop enabled" : "Loop disabled"
-    );
+    if (item?.assignedChannel && this.activeLoopFeedback(item.assignedChannel, this.commandIdForItem(item))) {
+      this.loops.request(item.assignedChannel, safeEnabled);
+    } else if (item) this.setStatus("info", `Loop ${safeEnabled ? "on" : "off"} saved for ${item.clipName}`);
 
     return this.snapshotAndBroadcast();
   }
@@ -781,21 +1019,7 @@ export class AppController {
       return this.snapshotAndBroadcast();
     }
 
-    const safeEnabled = enabled === true;
-    if (
-      this.amp.send(
-        safeChannel,
-        safeEnabled ? AMP.LOOP_ON : AMP.LOOP_OFF,
-        safeEnabled ? `loop ${safeChannel} on` : `loop ${safeChannel} off`
-      )
-    ) {
-      this.commandedLoop[safeChannel] = safeEnabled;
-      this.players[safeChannel] = withCommandedLoop(this.players[safeChannel], safeEnabled);
-      this.amp.send(safeChannel, AMP.STATUS_SENSE_ALL, `verify loop ${safeChannel}`, {
-        dedupeKey: `status-${safeChannel}`
-      });
-      this.setStatus("info", safeEnabled ? `Loop enabled on ${safeChannel}` : `Loop disabled on ${safeChannel}`);
-    }
+    this.loops.request(safeChannel, enabled === true);
     return this.snapshotAndBroadcast();
   }
 
@@ -842,6 +1066,7 @@ export class AppController {
   }
 
   private newsroomSnapshot(): AppSnapshot["newsroom"] {
+    if (!this.newsroomDirty && this.newsroomCache) return this.newsroomCache;
     this.syncNewsroomFromMos();
     const items = this.visibleNewsroomStories().flatMap((story) => {
       const item = this.newsroomItemForStory(story);
@@ -852,14 +1077,13 @@ export class AppController {
         ? this.newsroomSelectedStoryId
         : null;
 
-    return {
-      selectedStoryId,
-      items
-    };
+    this.newsroomDirty = false;
+    this.newsroomCache = shareEqual(this.newsroomCache ?? undefined, { selectedStoryId, items });
+    return this.newsroomCache;
   }
 
   private syncNewsroomFromMos(): void {
-    const mosStatus = this.mos?.snapshot();
+    const mosStatus = this.currentMosSnapshot();
     const roID = mosStatus?.selectedRundownId.trim() ?? "";
     const stories = mosStatus?.rundownStories ?? [];
     if (!roID) {
@@ -874,6 +1098,7 @@ export class AppController {
         if (runtime.roID === roID && !storyIDs.has(runtime.storyID)) {
           this.clearNewsroomSyncTimeout(key);
           this.newsroomRuntime.delete(key);
+          this.newsroomItemCache.delete(key);
         }
       }
       this.pruneNewsroomPreferences(roID, storyIDs);
@@ -934,7 +1159,7 @@ export class AppController {
   }
 
   private newsroomStories(): MosRundownStory[] {
-    return this.mos?.snapshot().rundownStories ?? [];
+    return this.currentMosSnapshot()?.rundownStories ?? [];
   }
 
   private visibleNewsroomStories(): MosRundownStory[] {
@@ -957,6 +1182,21 @@ export class AppController {
 
     const clipName = story.mosClipName ?? "";
     const clip = this.findInventoryClipForNewsroom(clipName);
+    const cacheKey = this.newsroomRuntimeKey(runtime.roID, story.storyID);
+    const inputs = [
+      story.storyID,
+      story.storySlug,
+      story.skipped,
+      story.storyNum,
+      clipName,
+      clip?.online,
+      clip?.commandId,
+      ...Object.values(runtime),
+      ...Object.values(this.activeLoopFeedback(this.assignedNewsroomChannel(runtime), clip?.commandId ?? clipName) ?? {})
+    ];
+    const cached = this.newsroomItemCache.get(cacheKey);
+    if (cached && inputs.length === cached.inputs.length && inputs.every((value, index) => value === cached.inputs[index]))
+      return cached.item;
     const online = Boolean(clip?.online);
     const commandId = clip?.commandId ?? normalizeClipCommandId(clipName);
     const assignedChannel = this.assignedNewsroomChannel(runtime);
@@ -969,7 +1209,7 @@ export class AppController {
       assignedChannel === runtime.newsroomChannel
     );
 
-    return {
+    const item: NewsroomRundownItem = {
       storyID: story.storyID,
       storySlug: story.storySlug,
       skipped: story.skipped === true,
@@ -978,6 +1218,7 @@ export class AppController {
       commandId,
       online,
       loop: runtime.loop,
+      loopFeedback: this.activeLoopFeedback(assignedChannel, commandId),
       assignedChannel,
       newsroomChannel: runtime.newsroomChannel,
       operatorChannel: runtime.operatorChannel,
@@ -986,6 +1227,8 @@ export class AppController {
       channelSyncState: runtime.channelSyncState,
       state: runtime.state
     };
+    this.newsroomItemCache.set(cacheKey, { inputs, item });
+    return item;
   }
 
   private runtimeForStory(story: MosRundownStory): NewsroomStoryRuntime | null {
@@ -1025,7 +1268,7 @@ export class AppController {
   }
 
   private currentNewsroomRundownId(): string {
-    return this.mos?.snapshot().selectedRundownId.trim() ?? "";
+    return this.currentMosSnapshot()?.selectedRundownId.trim() ?? "";
   }
 
   private newsroomRuntimeKey(roID: string, storyID: string): string {
@@ -1110,14 +1353,18 @@ export class AppController {
     if (!commandId) {
       return null;
     }
-    return (
-      this.inventory.clips.find(
-        (clip) =>
-          commandIdsMatch(clip.commandId, commandId) ||
-          commandIdsMatch(clip.fullPath, commandId) ||
-          commandIdsMatch(`${clip.folder}/${clip.name}`, commandId)
-      ) ?? null
-    );
+    if (this.inventoryIndexSource !== this.inventory.clips) {
+      this.inventoryIndexSource = this.inventory.clips;
+      this.inventoryIndex = new Map();
+      this.inventoryExactIndex = new Map();
+      for (const clip of this.inventory.clips) {
+        this.inventoryExactIndex.set(clip.commandId, clip);
+        this.inventoryExactIndex.set(clip.fullPath, clip);
+        const key = normalizeClipCommandId(clip.commandId).toLowerCase();
+        if (!this.inventoryIndex.has(key)) this.inventoryIndex.set(key, clip);
+      }
+    }
+    return this.inventoryExactIndex.get(clipName) ?? this.inventoryIndex.get(commandId.toLowerCase()) ?? null;
   }
 
   private exactCommandIdFor(value: string): string {
@@ -1238,31 +1485,12 @@ export class AppController {
     return null;
   }
 
-  private queuePostCueState(channel: ChannelId, loop: boolean): void {
-    const sequence = ++this.cueSequence[channel];
-    setTimeout(() => {
-      if (this.cueSequence[channel] !== sequence || !this.amp.isConnected(channel)) {
-        return;
-      }
-
-      if (this.amp.send(channel, loop ? AMP.LOOP_ON : AMP.LOOP_OFF, loop ? "loop on after cue delay" : "loop off after cue delay")) {
-        this.commandedLoop[channel] = loop;
-        this.players[channel] = withCommandedLoop(this.players[channel], loop);
-      }
-      this.amp.send(channel, AMP.ID_LOADED_REQUEST, `verify loaded ID ${channel}`, {
-        dedupeKey: `loaded-id-${channel}`
-      });
-      this.amp.send(channel, AMP.STATUS_SENSE_ALL, `verify loop ${channel}`, {
-        dedupeKey: `status-${channel}`
-      });
-      this.broadcast();
-    }, 180);
-  }
-
-  private handleAmpMessage(channel: ChannelId, code: string, payloadHex?: string): void {
-    if (channel === "A" && code === AMP.ACK && this.pendingAck === "setFolder") {
+  private handleAmpMessage(channel: ChannelId, code: string, payloadHex?: string, context?: AmpCommandContext): void {
+    if (!this.loops.accepts(channel, context)) return;
+    this.loops.response(channel, code, context);
+    if (channel === "A" && code === AMP.ACK && this.pendingAck === "setFolder" && (!context || context.scope === "inventory")) {
       this.pendingAck = null;
-      this.amp.send("A", AMP.LIST_FIRST_ID, "list first ID");
+      this.sendInventory(AMP.LIST_FIRST_ID, "list first ID");
       this.broadcast();
       return;
     }
@@ -1273,32 +1501,32 @@ export class AppController {
         return;
       }
 
-      this.inventory.loading = false;
+      if (context?.scope === "inventory") this.abortInventory();
       this.setStatus("error", `Tria returned ${code} on ${channel}`);
       this.broadcast();
       return;
     }
 
     if (code.endsWith("20") && code.startsWith("7") && payloadHex) {
-      this.applyTransportStatus(channel, payloadHex);
+      this.applyTransportStatus(channel, payloadHex, context);
       this.broadcast();
       return;
     }
 
-    if ((code === "7404" || code === "740A" || code === "740B" || code === "740C") && payloadHex) {
+    if ((code === "7404" || code === "740a" || code === "740b" || code === "740c") && payloadHex) {
       this.applyCurrentTime(channel, payloadHex);
-      this.broadcast();
+      this.broadcast(undefined, false);
       return;
     }
 
     if (code === AMP.ID_LOADED_RETURN && payloadHex) {
-      this.applyLoadedId(channel, payloadHex);
+      this.applyLoadedId(channel, payloadHex, context);
       this.broadcast();
       return;
     }
 
     if (code === AMP.NO_ID_LOADED_RETURN) {
-      this.applyNoLoadedId(channel);
+      if (this.loops.loaded(channel, "", context)) this.applyNoLoadedId(channel);
       this.broadcast();
       return;
     }
@@ -1325,36 +1553,17 @@ export class AppController {
       return;
     }
 
-    if ((code === AMP.LIST_FIRST_FOLDER_RETURN || code === AMP.LIST_NEXT_FOLDER_RETURN) && payloadHex) {
-      const folders = decodeAmpNameList(payloadHex);
-      for (const folder of folders) {
-        if (!this.inventory.folders.some((entry) => entry.path === folder)) {
-          this.inventory.folders.push({
-            id: folder,
-            name: folder || "root",
-            path: folder
-          });
-        }
-      }
-      this.amp.send("A", AMP.LIST_NEXT_FOLDER, "list next folder");
-      this.broadcast();
-      return;
-    }
+    if (!this.folderLoad) return;
 
-    if (code === AMP.FOLDER_LIST_COMPLETE || code === AMP.BIN_LIST_COMPLETE) {
-      const preferred = this.settings.workingFolder || this.inventory.selectedFolder || this.inventory.folders[0]?.path || "";
-      if (preferred) {
-        this.setInventoryFolder(preferred);
-      } else {
-        this.inventory.loading = false;
-        this.setStatus("info", "Folder list complete");
-        this.broadcast();
+    if (code === AMP.ID_RETURN) {
+      let clips: string[];
+      try {
+        clips = decodeAmpNameList(payloadHex ?? "", true).filter((name) => !isEmptyFolderMarker(name));
+      } catch {
+        this.abortInventory();
+        this.setStatus("warn", "Incomplete AMP inventory response; retaining cached list");
+        return;
       }
-      return;
-    }
-
-    if (code === AMP.ID_RETURN && payloadHex) {
-      const clips = decodeAmpNameList(payloadHex).filter((name) => !isEmptyFolderMarker(name));
       const activeFolder = this.currentFolderCandidate();
       const targetClips = this.folderLoad?.clips ?? this.inventory.clips;
       for (const name of clips) {
@@ -1368,15 +1577,14 @@ export class AppController {
             fullPath,
             commandId,
             online: true,
-            duration: this.clipDurations.get(normalizeClipCommandId(commandId))
+            duration: this.clipDurations.get(commandId)
           });
           if (this.folderLoad) {
             this.folderLoad.currentClipCount += 1;
           }
         }
       }
-      this.amp.send("A", AMP.LIST_NEXT_ID, "list next ID");
-      this.broadcast();
+      this.sendInventory(AMP.LIST_NEXT_ID, "list next ID");
       return;
     }
 
@@ -1387,17 +1595,9 @@ export class AppController {
       }
 
       this.finalizeFolderLoad();
-      this.inventory.loading = false;
-      this.reconcilePlaylistOnline();
-      this.queueInventoryDurations();
-      this.setStatus("info", `Inventory loaded: ${this.inventory.clips.length} clips`);
+
       this.broadcast();
       return;
-    }
-
-    if (code === AMP.IDS_CHANGED_LIST_RETURN && payloadHex) {
-      this.applyIdsChanged(payloadHex);
-      this.broadcast();
     }
   }
 
@@ -1422,72 +1622,23 @@ export class AppController {
   }
 
   private finalizeFolderLoad(): void {
-    if (!this.folderLoad) {
-      return;
-    }
-
-    const loadedFolder = this.currentFolderCandidate();
-    const loadedClips = this.folderLoad.clips;
-    if (this.folderLoad.currentClipCount > 0) {
-      this.inventory.selectedFolder = loadedFolder;
-      this.state = this.storage.saveState({
-        ...this.state,
-        selectedFolder: loadedFolder
-      });
-
-      if (!this.areInventoryClipsEqual(this.inventory.clips, loadedClips)) {
-        this.inventory.clips = loadedClips;
-      }
-
-      if (!this.inventory.folders.some((entry) => entry.path.toLowerCase() === loadedFolder.toLowerCase())) {
-        this.inventory.folders.push({
-          id: loadedFolder,
-          name: loadedFolder,
-          path: loadedFolder
-        });
-      }
-    } else if (!this.areInventoryClipsEqual(this.inventory.clips, [])) {
-      this.inventory.clips = [];
-    }
-
+    if (!this.folderLoad) return;
+    const clips = this.folderLoad.clips;
     this.folderLoad = null;
     this.pendingAck = null;
+    this.inventory.source = "amp";
+    this.commitInventory(clips);
   }
 
-  private areInventoryClipsEqual(left: InventoryClip[], right: InventoryClip[]): boolean {
-    if (left.length !== right.length) {
-      return false;
-    }
-
-    return left.every((clip, index) => {
-      const other = right[index];
-      return (
-        other &&
-        clip.id === other.id &&
-        clip.name === other.name &&
-        clip.folder === other.folder &&
-        clip.fullPath === other.fullPath &&
-        clip.commandId === other.commandId &&
-        clip.online === other.online
-      );
-    });
-  }
-
-  private applyTransportStatus(channel: ChannelId, payloadHex: string): void {
+  private applyTransportStatus(channel: ChannelId, payloadHex: string, context?: AmpCommandContext): void {
     const status = parseStatusSense(payloadHex);
     if (!status) {
       return;
     }
 
     const state = status.play ? "playing" : status.cueComplete || this.players[channel].currentClip ? "cued" : "idle";
-    this.players[channel] = withReportedLoop(
-      {
-        ...this.players[channel],
-        commandedLoop: this.commandedLoop[channel],
-        state
-      },
-      status.loop
-    );
+    this.players[channel] = { ...this.players[channel], state };
+    this.loops.status(channel, status.busy, status.loop, context);
 
     this.syncPlaylistChannelState(channel, state);
   }
@@ -1513,28 +1664,26 @@ export class AppController {
     };
   }
 
-  private applyLoadedId(channel: ChannelId, payloadHex: string): void {
+  private applyLoadedId(channel: ChannelId, payloadHex: string, context?: AmpCommandContext): void {
     const loaded = decodeAmpNameList(payloadHex)[0];
     if (!loaded) {
-      this.applyNoLoadedId(channel);
+      if (this.loops.loaded(channel, "", context)) this.applyNoLoadedId(channel);
       return;
     }
 
     const loadedId = normalizeLoadedId(loaded);
-    const loadedCommandId = loadedId.commandId;
+    const loadedCommandId = this.exactCommandIdFor(loaded);
+    if (!this.loops.loaded(channel, loadedCommandId, context)) return;
     const clipName = loadedId.clipName;
     const existing = this.players[channel];
 
-    this.players[channel] = withCommandedLoop(
-      {
-        ...existing,
-        currentClip: clipName,
-        loadedPath: loadedCommandId,
-        state: existing.state === "idle" ? "cued" : existing.state,
-        remaining: this.remainingFor(channel, existing.timecode)
-      },
-      this.commandedLoop[channel]
-    );
+    this.players[channel] = {
+      ...existing,
+      currentClip: clipName,
+      loadedPath: loadedCommandId,
+      state: existing.state === "idle" ? "cued" : existing.state,
+      remaining: this.remainingFor(channel, existing.timecode)
+    };
 
     if (!this.clipDurations.has(loadedCommandId)) {
       this.requestDuration(channel, loadedCommandId);
@@ -1551,7 +1700,7 @@ export class AppController {
       timecode: "--:--:--:--",
       remaining: "--:--:--:--"
     });
-    this.commandedLoop[channel] = false;
+    this.loops.reset(channel);
     this.syncPlaylistChannelState(channel, "idle");
   }
 
@@ -1565,7 +1714,16 @@ export class AppController {
       return;
     }
 
+    if (
+      !this.inventory.clips.some((clip) => clip.commandId === requestedPath) &&
+      !Object.values(this.players).some((player) => player.loadedPath && this.exactCommandIdFor(player.loadedPath) === requestedPath)
+    ) {
+      this.pumpDurationQueue();
+      return;
+    }
+
     this.clipDurations.set(requestedPath, duration);
+    this.durationRevalidation.delete(requestedPath);
     this.applyClipDuration(requestedPath, duration);
     if (commandIdsMatch(this.players[channel].loadedPath, requestedPath)) {
       this.players[channel] = {
@@ -1579,7 +1737,7 @@ export class AppController {
   private applyClipDuration(commandId: string, duration: string): void {
     let changedInventory = false;
     this.inventory.clips = this.inventory.clips.map((clip) => {
-      if (normalizeClipCommandId(clip.commandId) !== commandId || clip.duration === duration) {
+      if (clip.commandId !== commandId || clip.duration === duration) {
         return clip;
       }
 
@@ -1608,7 +1766,7 @@ export class AppController {
           return item.state === "idle" ? item : { ...item, state: "idle" };
         }
 
-        return { ...item, state };
+        return item.state === state ? item : { ...item, state };
       })
     });
     this.syncNewsroomChannelState(channel, state);
@@ -1662,15 +1820,17 @@ export class AppController {
 
   private requestDuration(channel: ChannelId, commandId: string): void {
     const exactCommandId = this.exactCommandIdFor(commandId);
-    const normalizedCommandId = normalizeClipCommandId(exactCommandId);
+    const normalizedCommandId = exactCommandId;
     if (
       !normalizedCommandId ||
       !this.amp.isConnected(channel) ||
-      this.clipDurations.has(normalizedCommandId) ||
+      (this.clipDurations.has(normalizedCommandId) && !this.durationRevalidation.has(normalizedCommandId)) ||
       this.failedDurationRequests.has(normalizedCommandId)
     ) {
       return;
     }
+
+    if (Object.values(this.pendingDurationByChannel).includes(normalizedCommandId)) return;
 
     if (this.pendingDurationByChannel[channel] !== null) {
       if (this.pendingDurationByChannel[channel] !== normalizedCommandId && channel === "A") {
@@ -1681,7 +1841,9 @@ export class AppController {
 
     this.pendingDurationByChannel[channel] = normalizedCommandId;
     this.amp.send(channel, buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST), `duration ${exactCommandId}`, {
-      dedupeKey: `duration-${channel}`
+      dedupeKey: `duration-${channel}`,
+      scope: "duration",
+      generation: this.durationGeneration
     });
   }
 
@@ -1717,7 +1879,7 @@ export class AppController {
 
   private remainingFor(channel: ChannelId, currentTimecode: string): string {
     const loadedPath = this.players[channel].loadedPath;
-    const duration = this.clipDurations.get(normalizeClipCommandId(loadedPath));
+    const duration = this.clipDurations.get(this.exactCommandIdFor(loadedPath));
     if (!duration || !currentTimecode || currentTimecode.startsWith("--")) {
       return "--:--:--:--";
     }
@@ -1735,45 +1897,14 @@ export class AppController {
     return this.exactCommandIdFor(item.commandId || item.clipName || item.fullPath);
   }
 
-  private applyIdsChanged(payloadHex: string): void {
-    const events = parseIdsChangedPayload(payloadHex);
-    for (const event of events) {
-      if (event.folder !== this.inventory.selectedFolder) {
-        continue;
-      }
-
-      const fullPath = normalizeClipPath(event.folder, event.clipName);
-      if (event.type === "add" && !this.inventory.clips.some((clip) => clip.fullPath === fullPath)) {
-        this.inventory.clips.push({
-          id: fullPath,
-          name: event.clipName,
-          folder: event.folder,
-          fullPath,
-          commandId: event.clipName,
-          online: true,
-          duration: this.clipDurations.get(normalizeClipCommandId(event.clipName))
-        });
-        this.enqueueDurationRequest(event.clipName);
-        this.setStatus("info", `Clip added: ${event.clipName}`);
-      }
-
-      if (event.type === "remove") {
-        this.inventory.clips = this.inventory.clips.filter((clip) => clip.fullPath !== fullPath);
-        this.setStatus("warn", `Clip removed: ${event.clipName}`);
-      }
-    }
-    this.reconcilePlaylistOnline();
-    this.queueInventoryDurations();
-  }
-
   private queueInventoryDurations(): void {
     for (const clip of this.inventory.clips) {
-      const cachedDuration = this.clipDurations.get(normalizeClipCommandId(clip.commandId));
+      const cachedDuration = this.clipDurations.get(clip.commandId);
       if (cachedDuration && clip.duration !== cachedDuration) {
-        this.applyClipDuration(normalizeClipCommandId(clip.commandId), cachedDuration);
+        this.applyClipDuration(clip.commandId, cachedDuration);
         continue;
       }
-      if (!clip.duration) {
+      if (!clip.duration || this.durationRevalidation.has(clip.commandId)) {
         this.enqueueDurationRequest(clip.commandId);
       }
     }
@@ -1781,10 +1912,10 @@ export class AppController {
   }
 
   private enqueueDurationRequest(commandId: string): void {
-    const normalizedCommandId = normalizeClipCommandId(commandId);
+    const normalizedCommandId = this.exactCommandIdFor(commandId);
     if (
       !normalizedCommandId ||
-      this.clipDurations.has(normalizedCommandId) ||
+      (this.clipDurations.has(normalizedCommandId) && !this.durationRevalidation.has(normalizedCommandId)) ||
       this.failedDurationRequests.has(normalizedCommandId) ||
       this.durationQueue.includes(normalizedCommandId) ||
       Object.values(this.pendingDurationByChannel).includes(normalizedCommandId)
@@ -1802,7 +1933,11 @@ export class AppController {
 
     while (this.durationQueue.length > 0) {
       const commandId = this.durationQueue.shift();
-      if (!commandId || this.clipDurations.has(commandId) || this.failedDurationRequests.has(commandId)) {
+      if (
+        !commandId ||
+        (this.clipDurations.has(commandId) && !this.durationRevalidation.has(commandId)) ||
+        this.failedDurationRequests.has(commandId)
+      ) {
         continue;
       }
 
@@ -1923,19 +2058,7 @@ export class AppController {
 
   private startPolling(): void {
     this.stopPolling();
-    this.idChangePollTimer = setInterval(() => {
-      if (this.amp.isConnected("A") && !this.inventory.loading) {
-        this.amp.send("A", AMP.IDS_CHANGED_LIST_REQUEST, "IDs changed request", {
-          dedupeKey: "ids-changed"
-        });
-      }
-    }, this.settings.idChangePollMs);
-
-    this.inventoryRefreshTimer = setInterval(() => {
-      if (this.amp.isConnected("A") && !this.inventory.loading && this.amp.queueSize("A") < 5) {
-        this.refreshInventory();
-      }
-    }, this.settings.inventoryFullRefreshMs);
+    if (this.connectionRequested && this.inventory.source === "amp") this.scheduleFallback();
 
     this.transportPollTimer = setInterval(() => {
       this.currentIdPollCounter = (this.currentIdPollCounter + 1) % 4;
@@ -1961,10 +2084,6 @@ export class AppController {
   }
 
   private stopPolling(): void {
-    if (this.idChangePollTimer) {
-      clearInterval(this.idChangePollTimer);
-      this.idChangePollTimer = null;
-    }
     if (this.inventoryRefreshTimer) {
       clearInterval(this.inventoryRefreshTimer);
       this.inventoryRefreshTimer = null;
@@ -1985,14 +2104,33 @@ export class AppController {
   }
 
   private snapshotAndBroadcast(): AppSnapshot {
-    const snapshot = this.snapshot();
-    this.broadcast(snapshot);
-    return snapshot;
+    this.newsroomDirty = true;
+    this.publishUpdate();
+    return this.snapshot(false);
   }
 
-  private broadcast(snapshot = this.snapshot()): void {
-    for (const window of BrowserWindow.getAllWindows()) {
-      window.webContents.send("app:snapshot", snapshot);
+  private broadcast(_snapshot?: AppSnapshot, rebuildNewsroom = true): void {
+    if (this.shuttingDown) return;
+    if (rebuildNewsroom) this.newsroomDirty = true;
+    if (!this.publishTimer) this.publishTimer = setTimeout(() => this.publishUpdate(), 16);
+  }
+
+  private publishUpdate(): void {
+    if (this.publishTimer) clearTimeout(this.publishTimer);
+    this.publishTimer = null;
+    const next = shareEqual(this.lastSnapshot ?? undefined, this.snapshot(false));
+    // These collections are changed by replacement, so sharing their published
+    // references also avoids walking unchanged rows on each later clock update.
+    // Persisted row preferences stay separate from the projected live loop display.
+    this.inventory.clips = next.inventory.clips;
+    if (!this.lastSnapshot) {
+      this.lastSnapshot = next;
+      return;
     }
+    const update = diffSnapshot(this.lastSnapshot, next);
+    if (!update) return;
+    update.revision = ++this.revision;
+    this.lastSnapshot = { ...next, revision: this.revision };
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send("app:update", update);
   }
 }

@@ -49,4 +49,23 @@ describe("AppLogger", () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain("raw response");
   });
+
+  it("buffers ordered writes, flushes pending shutdown records and applies level changes immediately", async () => {
+    const logger = new AppLogger();
+    (logger as unknown as { logDir: string }).logDir = logDir;
+    const pending = [logger.write("INFO", "opengear.connected", { secret: "not normal" })];
+    expect(await readLogLines()).toEqual([]);
+    logger.setLevel("debug");
+    pending.push(logger.write("RX", "opengear.received", { wireBase64: "YWJj", message: { type: "value" } }));
+    logger.setLevel("normal");
+    pending.push(logger.write("RX", "opengear.received", { secret: "not written" }));
+    pending.push(logger.write("INFO", "opengear.disconnected", { secret: "not normal" }));
+    await logger.flush();
+    await Promise.all(pending);
+    const lines = (await readLogLines()).map((line) => JSON.parse(line));
+    expect(lines.map((line) => line.message)).toEqual(["opengear.connected", "opengear.received", "opengear.disconnected"]);
+    expect(Object.keys(lines[0])).toEqual(["at", "level", "message"]);
+    expect(lines[1].data).toMatchObject({ wireBase64: "YWJj", message: { type: "value" } });
+    expect(lines[2].data).toBeUndefined();
+  });
 });

@@ -8,8 +8,6 @@ export const defaultSettings: AppSettings = {
   workingFolder: "IMPORTS",
   showEmptyStories: false,
   showSkippedStories: false,
-  idChangePollMs: 6000,
-  inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
   frameRate: 25,
   shortClipThresholdSeconds: 10,
@@ -58,6 +56,10 @@ interface StoreShape {
 }
 
 export class AppStorage {
+  private lastStateText = "";
+  private lastNewsroomText = "";
+  private pendingState: PersistedState | null = null;
+  private stateTimer: NodeJS.Timeout | null = null;
   private store = new Store<StoreShape>({
     name: "tria-controller",
     defaults: {
@@ -68,7 +70,7 @@ export class AppStorage {
   });
 
   getSettings(): AppSettings {
-    const storedSettings = this.store.get("settings");
+    const storedSettings = currentSettings(this.store.get("settings"));
     const storedTallyIds = storedSettings.tallyChannelIds;
     const tallyChannelIds =
       storedTallyIds?.A === 1 && storedTallyIds.B === 2 && storedTallyIds.C === 3 && storedTallyIds.D === 4
@@ -95,6 +97,7 @@ export class AppStorage {
   }
 
   saveSettings(settings: AppSettings): AppSettings {
+    settings = currentSettings(settings);
     const tallyPort = Number(settings.tallyPort);
     const mediaPort = Number(settings.mos?.mediaPort);
     const rundownPort = Number(settings.mos?.rundownPort);
@@ -105,8 +108,6 @@ export class AppStorage {
       port: Number(settings.port) || defaultSettings.port,
       showEmptyStories: settings.showEmptyStories === true,
       showSkippedStories: settings.showSkippedStories === true,
-      idChangePollMs: Math.max(1000, Number(settings.idChangePollMs) || defaultSettings.idChangePollMs),
-      inventoryFullRefreshMs: Math.max(5000, Number(settings.inventoryFullRefreshMs) || defaultSettings.inventoryFullRefreshMs),
       transportPollMs: Math.max(250, Number(settings.transportPollMs) || defaultSettings.transportPollMs),
       frameRate: Math.max(1, Number(settings.frameRate) || defaultSettings.frameRate),
       shortClipThresholdSeconds: Math.max(0, Number(settings.shortClipThresholdSeconds) || 0),
@@ -143,6 +144,7 @@ export class AppStorage {
   }
 
   getState(): PersistedState {
+    if (this.pendingState) return this.pendingState;
     return {
       ...defaultState,
       ...this.store.get("state")
@@ -150,8 +152,23 @@ export class AppStorage {
   }
 
   saveState(state: PersistedState): PersistedState {
-    this.store.set("state", state);
+    const text = JSON.stringify(state);
+    if (text !== this.lastStateText) {
+      this.pendingState = state;
+      if (this.stateTimer) clearTimeout(this.stateTimer);
+      this.stateTimer = setTimeout(() => this.flush(), 150);
+      this.lastStateText = text;
+    }
     return state;
+  }
+
+  flush(): void {
+    if (this.stateTimer) clearTimeout(this.stateTimer);
+    this.stateTimer = null;
+    if (this.pendingState) {
+      this.store.set("state", this.pendingState);
+      this.pendingState = null;
+    }
   }
 
   getNewsroomOperatorState(): NewsroomOperatorState {
@@ -160,9 +177,22 @@ export class AppStorage {
 
   saveNewsroomOperatorState(state: NewsroomOperatorState): NewsroomOperatorState {
     const next = sanitizeNewsroomOperatorState(state);
-    this.store.set("newsroomOperatorState", next);
+    const text = JSON.stringify(next);
+    if (text !== this.lastNewsroomText) {
+      this.store.set("newsroomOperatorState", next);
+      this.lastNewsroomText = text;
+    }
     return next;
   }
+}
+
+/** Only supported settings cross the storage boundary; retired polling values are ignored. */
+function currentSettings(settings: AppSettings): AppSettings {
+  return Object.fromEntries(
+    Object.keys(defaultSettings)
+      .filter((key) => key in settings)
+      .map((key) => [key, settings[key as keyof AppSettings]])
+  ) as unknown as AppSettings;
 }
 
 export function sanitizeNewsroomOperatorState(value: unknown): NewsroomOperatorState {

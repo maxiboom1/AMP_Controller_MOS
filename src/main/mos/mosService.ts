@@ -1,5 +1,6 @@
 import type { AppSettings, ChannelId, MosDebugEntry, MosRundownStory, MosRundownSummary, MosStatus } from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
+import { shareEqual } from "../../shared/appUpdates.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
 import { parseRundownListAll, parseRundownReplace, parseRundownStories, parseRundownStorySend } from "./mosRundownParser.js";
@@ -13,6 +14,8 @@ const defaultEndpoint = {
 };
 
 export class MosService {
+  private cachedSnapshot: MosStatus | null = null;
+  private previousSnapshot: MosStatus | undefined;
   private status: MosStatus = {
     mediaClient: { ...defaultEndpoint },
     mediaListener: { ...defaultEndpoint },
@@ -237,7 +240,8 @@ export class MosService {
   }
 
   snapshot(): MosStatus {
-    return {
+    if (this.cachedSnapshot) return this.cachedSnapshot;
+    this.cachedSnapshot = shareEqual(this.previousSnapshot, {
       mediaClient: { ...this.status.mediaClient },
       mediaListener: { ...this.status.mediaListener },
       rundownClient: { ...this.status.rundownClient },
@@ -254,7 +258,9 @@ export class MosService {
       rundownStories: [...this.status.rundownStories],
       loadingRundownId: this.status.loadingRundownId,
       lastRundownError: this.status.lastRundownError
-    };
+    });
+    this.previousSnapshot = this.cachedSnapshot;
+    return this.cachedSnapshot;
   }
 
   private createEndpoints(): Record<MosEndpointName, MosEndpoint> {
@@ -310,6 +316,7 @@ export class MosService {
   }
 
   private applyRundownPayload(messageType: string, parsed: unknown): void {
+    this.cachedSnapshot = null;
     if (messageType === "roListAll") {
       const result = parseRundownListAll(parsed);
       this.status.availableRundowns = mergeRundowns(this.status.availableRundowns, result.rundowns);
@@ -490,6 +497,7 @@ export class MosService {
   }
 
   private notify(): void {
+    this.cachedSnapshot = null;
     for (const listener of this.statusListeners) {
       listener();
     }

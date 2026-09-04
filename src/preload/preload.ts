@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { AppApi, AppSettings, AppSnapshot, ChannelId, PersistedState } from "../shared/types.js";
+import type { AppApi, AppSettings, AppUpdate, ChannelId, PersistedState } from "../shared/types.js";
 
 const api: AppApi = {
   getSnapshot: () => ipcRenderer.invoke("app:getSnapshot"),
@@ -20,6 +20,7 @@ const api: AppApi = {
   syncNewsroomStoryChannel: (storyID: string) => ipcRenderer.invoke("app:syncNewsroomStoryChannel", storyID),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
+  selectPlaylistItem: (itemId: string) => ipcRenderer.invoke("app:selectPlaylistItem", itemId),
   saveState: (state: PersistedState) => ipcRenderer.invoke("app:saveState", state),
   cueItem: (itemId: string) => ipcRenderer.invoke("app:cueItem", itemId),
   playItem: (itemId: string) => ipcRenderer.invoke("app:playItem", itemId),
@@ -31,10 +32,10 @@ const api: AppApi = {
   notify: (text: string) => ipcRenderer.invoke("app:notify", text),
   clearTallyMessages: () => ipcRenderer.invoke("app:clearTallyMessages"),
   openLogsFolder: () => ipcRenderer.invoke("app:openLogsFolder"),
-  onSnapshot: (callback: (snapshot: AppSnapshot) => void) => {
-    const listener = (_event: Electron.IpcRendererEvent, snapshot: AppSnapshot) => callback(snapshot);
-    ipcRenderer.on("app:snapshot", listener);
-    return () => ipcRenderer.off("app:snapshot", listener);
+  onUpdate: (callback: (snapshot: AppUpdate) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, snapshot: AppUpdate) => callback(snapshot);
+    ipcRenderer.on("app:update", listener);
+    return () => ipcRenderer.off("app:update", listener);
   },
   onMenuAction: (callback: (action: "settings") => void) => {
     const listener = (_event: Electron.IpcRendererEvent, action: "settings") => callback(action);

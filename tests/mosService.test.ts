@@ -9,8 +9,6 @@ const settings: AppSettings = {
   workingFolder: "IMPORTS",
   showEmptyStories: false,
   showSkippedStories: false,
-  idChangePollMs: 6000,
-  inventoryFullRefreshMs: 30000,
   transportPollMs: 500,
   frameRate: 25,
   shortClipThresholdSeconds: 10,

@@ -14,6 +14,7 @@ export default defineConfig({
     }
   },
   server: {
+    watch: { ignored: ["**/.tools/**"] },
     port: 5173,
     strictPort: true
   }

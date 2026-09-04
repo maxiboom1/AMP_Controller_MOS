@@ -13,22 +13,22 @@ describe("player state helpers", () => {
 
     const commanded = withCommandedLoop(defaultState, true);
     expect(commanded).toMatchObject({
-      loop: true,
+      loop: false,
       commandedLoop: true,
       reportedLoop: null,
-      loopSource: "commanded"
+      loopSource: "unknown"
     });
 
     expect(withReportedLoop(commanded, false)).toMatchObject({
-      loop: true,
+      loop: false,
       commandedLoop: true,
       reportedLoop: false,
-      loopSource: "commanded"
+      loopSource: "amp"
     });
     expect(withReportedLoop(defaultState, true)).toMatchObject({
       loop: true,
       reportedLoop: true,
-      loopSource: "reported"
+      loopSource: "amp"
     });
     expect(withUnknownLoop(commanded)).toMatchObject({
       loop: false,

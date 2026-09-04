@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog, Menu } from "electron";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { OpenGearClient } from "./opengear/client.js";
 import { AmpClient } from "./amp/ampClient.js";
 import { AppController } from "./appController.js";
 import { AppLogger } from "./logger.js";
@@ -15,18 +16,20 @@ let mainWindow: BrowserWindow | null = null;
 let controller: AppController | null = null;
 let closeConfirmationOpen = false;
 let confirmedClose = false;
+let loggerInstance: AppLogger | null = null;
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
 async function createWindow(): Promise<void> {
   const logger = new AppLogger();
+  loggerInstance = logger;
   await logger.init();
 
   const storage = new AppStorage();
   const amp = new AmpClient(logger);
   const tally = new TallyListener();
   const mos = new MosService(storage.getSettings(), logger);
-  controller = new AppController(storage, amp, logger, tally, mos);
+  controller = new AppController(storage, amp, logger, tally, mos, new OpenGearClient(logger));
   controller.installIpc();
   Menu.setApplicationMenu(null);
 
@@ -69,11 +72,12 @@ async function createWindow(): Promise<void> {
         title: "Exit?",
         message: "Exit?"
       })
-      .then((result) => {
+      .then(async (result) => {
         closeConfirmationOpen = false;
         if (result.response === 0) {
           confirmedClose = true;
           controller?.shutdown();
+          await logger.flush();
           mainWindow?.close();
         }
       });
@@ -127,8 +131,9 @@ if (!hasSingleInstanceLock) {
     });
   });
 
-  app.on("window-all-closed", () => {
+  app.on("window-all-closed", async () => {
     controller?.shutdown();
+    await loggerInstance?.flush();
     if (process.platform !== "darwin") {
       app.quit();
     }

@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import net from "node:net";
 import type { AppSettings, ChannelId, ConnectionState } from "../../shared/types.js";
 import type { AppLogger } from "../logger.js";
-import { ampGreeting, parseAmpMessages } from "./ampProtocol.js";
+import { AMP, ampGreeting, parseAmpMessages } from "./ampProtocol.js";
 import type { AmpParsedMessage } from "../../shared/types.js";
 
 const CHANNELS: Array<{ channel: ChannelId; ampChannel: string; vtrNumber: number }> = [
@@ -12,6 +12,24 @@ const CHANNELS: Array<{ channel: ChannelId; ampChannel: string; vtrNumber: numbe
   { channel: "D", ampChannel: "Vtr4", vtrNumber: 4 }
 ];
 
+export interface AmpCommandContext {
+  scope?: string;
+  generation?: number;
+  command?: string;
+}
+
+/** A delayed enumeration response must not complete a transport/duration request. */
+function matchesResponse(active: AmpCommandContext, code: string): boolean {
+  if (code === AMP.NAK || code === AMP.ERROR) return true;
+  const command = active.command?.slice(8, 12).toLowerCase();
+  if (command === "a214" || command === "a115") return code === AMP.ID_RETURN || code === AMP.NO_MORE_ID;
+  if (command === "a217") return code === AMP.ID_DURATION_RETURN || code === AMP.ID_DURATION_NOT_FOUND_RETURN;
+  if (command === "a016") return code === AMP.ID_LOADED_RETURN || code === AMP.NO_ID_LOADED_RETURN;
+  if (command === "6120") return code.startsWith("7") && code.endsWith("20");
+  if (command === "610c") return ["7404", "740a", "740b", "740c"].includes(code);
+  return code === AMP.ACK;
+}
+
 interface ChannelRuntime {
   channel: ChannelId;
   ampChannel: string;
@@ -20,14 +38,16 @@ interface ChannelRuntime {
   socket: net.Socket | null;
   buffer: string;
   lastMessage: string;
-  queue: Array<{ command: string; label: string; dedupeKey?: string }>;
+  queue: Array<{ command: string; label: string; dedupeKey?: string } & AmpCommandContext>;
+  active?: AmpCommandContext;
   busy: boolean;
   responseTimer: NodeJS.Timeout | null;
 }
 
 export interface AmpClientEvents {
   status: [summary: ReturnType<AmpClient["getSummary"]>];
-  message: [channel: ChannelId, message: AmpParsedMessage];
+  message: [channel: ChannelId, message: AmpParsedMessage, context?: AmpCommandContext];
+  timeout: [channel: ChannelId, context?: AmpCommandContext];
 }
 
 export declare interface AmpClient {
@@ -72,12 +92,13 @@ export class AmpClient extends EventEmitter {
       runtime.buffer = "";
       runtime.queue = [];
       runtime.busy = false;
+      runtime.active = undefined;
       this.clearResponseTimer(runtime);
     }
     this.emit("status", this.getSummary());
   }
 
-  send(channel: ChannelId, command: string, label = command.trim(), options: { dedupeKey?: string } = {}): boolean {
+  send(channel: ChannelId, command: string, label = command.trim(), options: { dedupeKey?: string } & AmpCommandContext = {}): boolean {
     const runtime = this.channels.get(channel);
     if (!runtime?.socket || runtime.state !== "connected") {
       void this.logger.write("WARN", `TX skipped, channel ${channel} not connected`, { label });
@@ -88,9 +109,22 @@ export class AmpClient extends EventEmitter {
       runtime.queue = runtime.queue.filter((queued) => queued.dedupeKey !== options.dedupeKey);
     }
 
-    runtime.queue.push({ command, label, dedupeKey: options.dedupeKey });
+    runtime.queue.push({ command, label, ...options });
     this.drainQueue(runtime);
     return true;
+  }
+
+  cancelInventory(): void {
+    for (const runtime of this.channels.values()) runtime.queue = runtime.queue.filter((item) => item.scope !== "inventory");
+  }
+
+  cancelDurations(): void {
+    for (const runtime of this.channels.values()) runtime.queue = runtime.queue.filter((item) => item.scope !== "duration");
+  }
+
+  cancelLoop(channel: ChannelId): void {
+    const runtime = this.channels.get(channel);
+    if (runtime) runtime.queue = runtime.queue.filter((item) => item.scope !== "loop" && item.scope !== "loop-cue");
   }
 
   queueSize(channel: ChannelId): number {
@@ -127,6 +161,7 @@ export class AmpClient extends EventEmitter {
     runtime.buffer = "";
     runtime.queue = [];
     runtime.busy = false;
+    runtime.active = undefined;
     this.clearResponseTimer(runtime);
     this.emit("status", this.getSummary());
 
@@ -141,6 +176,11 @@ export class AmpClient extends EventEmitter {
     socket.on("connect", () => {
       runtime.state = "connected";
       runtime.lastMessage = "Connected";
+      runtime.busy = true;
+      runtime.active = { scope: "greeting" };
+      runtime.responseTimer = setTimeout(() => {
+        if (runtime.socket === socket && runtime.active?.scope === "greeting") socket.destroy(new Error("AMP greeting timeout"));
+      }, 1000);
       const greeting = ampGreeting(runtime.vtrNumber);
       socket.write(greeting, "ascii");
       void this.logger.write("TX", `${runtime.channel} greeting`, { command: greeting.replace(/\n/g, "\\n") });
@@ -159,12 +199,21 @@ export class AmpClient extends EventEmitter {
       runtime.buffer = parsed.rest;
 
       for (const message of parsed.messages) {
-        this.completeCommand(runtime);
-        runtime.lastMessage = `RX ${message.code}`;
-        this.emit("message", runtime.channel, message);
+        const context = runtime.active;
+        if (!context || !matchesResponse(context, message.code)) {
+          // Retired inventory data has no trustworthy request generation.
+          if (
+            ![AMP.ID_RETURN, AMP.NO_MORE_ID, AMP.ID_DURATION_RETURN, AMP.ID_DURATION_NOT_FOUND_RETURN].some((code) => code === message.code)
+          )
+            this.emit("message", runtime.channel, message);
+          continue;
+        }
+        this.clearResponseTimer(runtime);
+        runtime.active = undefined;
+        this.emit("message", runtime.channel, message, context);
       }
-
-      this.emit("status", this.getSummary());
+      if (!runtime.active) runtime.busy = false;
+      this.drainQueue(runtime);
     });
 
     socket.on("error", (error) => {
@@ -175,6 +224,7 @@ export class AmpClient extends EventEmitter {
       runtime.lastMessage = error.message;
       runtime.queue = [];
       runtime.busy = false;
+      runtime.active = undefined;
       this.clearResponseTimer(runtime);
       void this.logger.write("ERROR", `${runtime.channel} socket error`, { message: error.message });
       this.emit("status", this.getSummary());
@@ -190,6 +240,7 @@ export class AmpClient extends EventEmitter {
       runtime.socket = null;
       runtime.queue = [];
       runtime.busy = false;
+      runtime.active = undefined;
       this.clearResponseTimer(runtime);
       if (runtime.lastMessage === "Connected") {
         runtime.lastMessage = "Connection closed";
@@ -209,23 +260,18 @@ export class AmpClient extends EventEmitter {
     }
 
     runtime.busy = true;
+    runtime.active = next;
     runtime.socket.write(next.command, "ascii");
     runtime.lastMessage = `TX ${next.label}`;
     void this.logger.write("TX", `${runtime.channel} ${next.label}`, { command: next.command.replace(/\n/g, "\\n") });
-    this.emit("status", this.getSummary());
     runtime.responseTimer = setTimeout(() => {
-      runtime.busy = false;
+      // AMP has no request IDs. Continuing after a timeout could attribute a late
+      // reply to a different clip; close this channel to preserve correlation.
+      this.emit("timeout", runtime.channel, next);
       runtime.lastMessage = `Timeout waiting for ${next.label}`;
       void this.logger.write("WARN", `${runtime.channel} command timeout`, { label: next.label });
-      this.drainQueue(runtime);
-      this.emit("status", this.getSummary());
+      runtime.socket?.destroy(new Error(runtime.lastMessage));
     }, 1000);
-  }
-
-  private completeCommand(runtime: ChannelRuntime): void {
-    this.clearResponseTimer(runtime);
-    runtime.busy = false;
-    this.drainQueue(runtime);
   }
 
   private clearResponseTimer(runtime: ChannelRuntime): void {

@@ -976,6 +976,10 @@ button {
   background: #ad0a0a;
 }
 
+.footer-indicator.pending .indicator-dot {
+  background: #d8a844;
+}
+
 .footer-indicator.disabled .indicator-dot {
   background: #777777;
 }
@@ -1084,6 +1088,7 @@ button {
 
 .shortcut-grid {
   padding-top: 0;
+  grid-template-columns: 1fr;
 }
 
 .advanced-grid {
@@ -1116,37 +1121,20 @@ button {
   margin: 0;
 }
 
-.mos-status-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
+.newsroom-settings-pane {
+  display: flex;
+  flex-direction: column;
 }
-
-.mos-endpoint {
-  min-width: 0;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 9px;
-  border: 1px solid #303030;
-  border-radius: 4px;
-  background: #181818;
-  color: #a5a2a2;
-  font-size: 12px;
+.settings-endpoint-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
 }
-
-.mos-endpoint.connected .indicator-dot {
-  background: #257954;
-}
-
-.mos-endpoint.connecting .indicator-dot {
-  background: #bbc037;
-}
-
-.mos-endpoint.error .indicator-dot {
-  background: #ad0a0a;
+.footer-indicators,
+.settings-endpoint-footer {
+  direction: ltr;
 }
 
 .settings-button-row {
@@ -1176,6 +1164,7 @@ button {
 }
 
 .settings-check {
+  grid-column: 1 / -1;
   min-height: 32px;
   display: flex !important;
   grid-template-columns: none !important;
@@ -1536,4 +1525,30 @@ button {
   .rundown-table tr {
     grid-template-columns: 32px minmax(0, 1fr) 72px 72px 72px 54px;
   }
+}
+
+.shortcut-grid label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shortcut-grid input {
+  width: 120px;
+  box-sizing: border-box;
+  flex: 0 0 120px;
+}
+.loop-toggle {
+  cursor: pointer;
+  padding: 0;
+}
+.loop-toggle.pending {
+  outline: 1px solid #d8a844;
+  outline-offset: 1px;
+}
+.loop-toggle.unknown:not(.pending) {
+  opacity: 0.55;
+}
+.loop-toggle:focus-visible {
+  outline: 2px solid #31ce8a;
+  outline-offset: 2px;
 }

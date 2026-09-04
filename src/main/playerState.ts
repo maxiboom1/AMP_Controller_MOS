@@ -12,6 +12,9 @@ export function defaultPlayerState(channel: ChannelId): PlayerState {
     commandedLoop: false,
     reportedLoop: null,
     loopSource: "unknown",
+    repeatMode: null,
+    loopPending: false,
+    loopTarget: null,
     state: "idle",
     timecode: "--:--:--:--",
     remaining: "--:--:--:--",
@@ -23,9 +26,9 @@ export function defaultPlayerState(channel: ChannelId): PlayerState {
 export function withCommandedLoop(player: PlayerState, enabled: boolean): PlayerState {
   return {
     ...player,
-    loop: enabled,
     commandedLoop: enabled,
-    loopSource: "commanded"
+    loopPending: true,
+    loopTarget: enabled
   };
 }
 
@@ -33,8 +36,9 @@ export function withReportedLoop(player: PlayerState, reportedLoop: boolean): Pl
   return {
     ...player,
     reportedLoop,
-    loop: player.loopSource === "commanded" ? player.commandedLoop : reportedLoop,
-    loopSource: player.loopSource === "commanded" ? "commanded" : "reported"
+    loop: reportedLoop,
+    repeatMode: reportedLoop ? 1 : 0,
+    loopSource: "amp"
   };
 }
 
@@ -44,6 +48,9 @@ export function withUnknownLoop(player: PlayerState): PlayerState {
     loop: false,
     commandedLoop: false,
     reportedLoop: null,
-    loopSource: "unknown"
+    loopSource: "unknown",
+    repeatMode: null,
+    loopPending: false,
+    loopTarget: null
   };
 }

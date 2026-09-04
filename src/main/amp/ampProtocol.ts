@@ -6,7 +6,6 @@ export const AMP = {
   LIST_NEXT_FOLDER: "CMDS0004A02B\n",
   LIST_FIRST_ID: "CMDS0008A2140000\n",
   LIST_NEXT_ID: "CMDS0006a115FF\n",
-  IDS_CHANGED_LIST_REQUEST: "CMDS0004A012\n",
   ID_LOADED_REQUEST: "CMDS0004A016\n",
   CURRENT_TIME_TIMER: "CMDS0006610C04\n",
   STATUS_SENSE_ALL: "CMDS000661200F\n",
@@ -29,7 +28,6 @@ export const AMP = {
   ID_RETURN: "8a14",
   NO_MORE_ID: "8014",
   ID_INFO_RETURN: "8a13",
-  IDS_CHANGED_LIST_RETURN: "8213",
   ID_LOADED_RETURN: "8216",
   NO_ID_LOADED_RETURN: "8016",
   ID_DURATION_RETURN: "8417",
@@ -51,7 +49,6 @@ const VARIABLE_LENGTH_CODES = new Set<string>([
   AMP.LIST_FIRST_FOLDER_RETURN,
   AMP.LIST_NEXT_FOLDER_RETURN,
   AMP.ID_RETURN,
-  AMP.IDS_CHANGED_LIST_RETURN,
   AMP.ID_LOADED_RETURN
 ]);
 
@@ -195,6 +192,7 @@ export interface AmpTransportStatus {
 }
 
 export function parseStatusSense(payloadHex: string): AmpTransportStatus | null {
+  if (!/^(?:[0-9a-f]{2}){5,}$/i.test(payloadHex)) return null;
   const bytes = payloadHex.match(/.{1,2}/g)?.map((value) => Number.parseInt(value, 16));
   if (!bytes || bytes.length < 5) {
     return null;
@@ -209,7 +207,7 @@ export function parseStatusSense(payloadHex: string): AmpTransportStatus | null 
     cueComplete: (bytes[2] & 0x01) !== 0,
     inPreset: (bytes[3] & 0x01) !== 0,
     autoMode: (bytes[3] & 0x80) !== 0,
-    loop: (bytes[bytes.length - 1] & 0x01) !== 0
+    loop: (bytes[4] & 0x20) !== 0
   };
 }
 
@@ -223,7 +221,8 @@ export function parseTimecodeHex(payloadHex: string): string | null {
   return `${hours}:${minutes}:${seconds}:${frames}`.toUpperCase();
 }
 
-export function decodeAmpNameList(payloadHex: string): string[] {
+export function decodeAmpNameList(payloadHex: string, strict = false): string[] {
+  if (strict && !/^(?:[0-9a-fA-F]{2})+$/.test(payloadHex)) throw new Error("Malformed AMP name bytes");
   const names: string[] = [];
   let cursor = 0;
 
@@ -232,11 +231,13 @@ export function decodeAmpNameList(payloadHex: string): string[] {
     cursor += 4;
 
     if (!Number.isFinite(byteLength) || byteLength < 0) {
+      if (strict) throw new Error("Invalid AMP name length");
       break;
     }
 
     const hexLength = byteLength * 2;
     if (cursor + hexLength > payloadHex.length) {
+      if (strict) throw new Error("Truncated AMP name");
       break;
     }
 
@@ -245,70 +246,8 @@ export function decodeAmpNameList(payloadHex: string): string[] {
     cursor += hexLength;
   }
 
+  if (strict && (cursor !== payloadHex.length || names.some((name) => !name || name.includes("\0"))))
+    throw new Error("Incomplete AMP name list");
+
   return names;
-}
-
-export interface IdsChangedEvent {
-  folder: string;
-  clipName: string;
-  type: "add" | "remove" | "unknown";
-}
-
-export function parseIdsChangedPayload(payloadHex: string): IdsChangedEvent[] {
-  const events: IdsChangedEvent[] = [];
-  let cursor = 0;
-
-  function takeName(): string | null {
-    if (cursor + 4 > payloadHex.length) {
-      return null;
-    }
-    const length = Number.parseInt(payloadHex.slice(cursor, cursor + 4), 16);
-    cursor += 4;
-    const end = cursor + length * 2;
-    if (!Number.isFinite(length) || end > payloadHex.length) {
-      return null;
-    }
-    const value = Buffer.from(payloadHex.slice(cursor, end), "hex").toString("utf8");
-    cursor = end;
-    return value;
-  }
-
-  while (cursor + 10 <= payloadHex.length) {
-    const volume = takeName();
-    const folder = takeName();
-
-    if (volume === null || folder === null || cursor + 2 > payloadHex.length) {
-      break;
-    }
-
-    const count = Number.parseInt(payloadHex.slice(cursor, cursor + 2), 16);
-    cursor += 2;
-
-    for (let index = 0; index < count; index += 1) {
-      if (cursor + 8 > payloadHex.length) {
-        return events;
-      }
-
-      const eventCode = payloadHex.slice(cursor, cursor + 4);
-      cursor += 4;
-      const clipLength = Number.parseInt(payloadHex.slice(cursor, cursor + 4), 16);
-      cursor += 4;
-      const clipEnd = cursor + clipLength * 2;
-
-      if (!Number.isFinite(clipLength) || clipEnd > payloadHex.length) {
-        return events;
-      }
-
-      const clipName = Buffer.from(payloadHex.slice(cursor, clipEnd), "hex").toString("utf8");
-      cursor = clipEnd;
-
-      events.push({
-        folder,
-        clipName,
-        type: eventCode === "0001" ? "add" : eventCode === "0002" ? "remove" : "unknown"
-      });
-    }
-  }
-
-  return events;
 }

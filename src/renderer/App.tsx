@@ -1,6 +1,6 @@
 import { Plug, Radio, Settings, Unplug } from "lucide-react";
 import type { ReactElement } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CHANNELS } from "../shared/channels.js";
 import { createPlaylistItem, hasClipName, removePlaylistItem } from "../shared/listState.js";
 import type { AppSettings, AppSnapshot, InventoryClip, PersistedState, PlaylistItem } from "../shared/types.js";
@@ -10,9 +10,10 @@ import { OctopusRundownsPanel } from "./components/OctopusRundownsPanel.js";
 import { PlayerPanel } from "./components/PlayerPanel.js";
 import { RundownTable } from "./components/RundownTable.js";
 import { SettingsDialog } from "./components/SettingsDialog.js";
+import { ConnectionIndicator } from "./components/ConnectionIndicator.js";
 import { SplashOverlay } from "./components/SplashOverlay.js";
 import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll } from "./hooks/usePlaylistShortcuts.js";
-import { useSmoothedTimecodes } from "./hooks/useSmoothedTimecodes.js";
+import { subscribeToSnapshots } from "./snapshotSubscription.js";
 import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
 
@@ -25,7 +26,8 @@ export function App(): ReactElement {
   const [appMode, setAppMode] = useState<AppMode | null>(null);
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
   const [showSplash, setShowSplash] = useState(true);
-  const smoothedTimecodes = useSmoothedTimecodes(snapshot);
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setShowSplash(false), 3200);
@@ -33,12 +35,7 @@ export function App(): ReactElement {
   }, []);
 
   useEffect(() => {
-    void window.tria.getSnapshot().then((next) => {
-      setSnapshot(next);
-      setDraftSettings(next.settings);
-      setAppMode((current) => current ?? "manual");
-    });
-    const offSnapshot = window.tria.onSnapshot((next) => {
+    const offSnapshot = subscribeToSnapshots(window.tria, (next) => {
       setSnapshot(next);
       setDraftSettings((current) => current ?? next.settings);
       setAppMode((current) => current ?? "manual");
@@ -55,12 +52,12 @@ export function App(): ReactElement {
   }, []);
 
   const saveState = useCallback(async (state: PersistedState) => {
-    const next = await window.tria.saveState(state);
-    setSnapshot(next);
+    await window.tria.saveState(state);
   }, []);
 
   const updatePlaylist = useCallback(
-    (playlist: PlaylistItem[], selectedItemId = snapshot?.state.selectedItemId ?? null) => {
+    (playlist: PlaylistItem[], selectedItemId = snapshotRef.current?.state.selectedItemId ?? null) => {
+      const snapshot = snapshotRef.current;
       if (!snapshot) {
         return;
       }
@@ -70,11 +67,12 @@ export function App(): ReactElement {
         selectedItemId
       });
     },
-    [saveState, snapshot]
+    [saveState]
   );
 
   const addClipToPlaylist = useCallback(
     (clip: InventoryClip) => {
+      const snapshot = snapshotRef.current;
       if (!snapshot) {
         return;
       }
@@ -97,11 +95,12 @@ export function App(): ReactElement {
         selectedItemId: item.id
       });
     },
-    [saveState, snapshot]
+    [saveState]
   );
 
   const removeClipFromPlaylist = useCallback(
     (itemId: string) => {
+      const snapshot = snapshotRef.current;
       if (!snapshot) {
         return;
       }
@@ -113,22 +112,19 @@ export function App(): ReactElement {
         selectedItemId: snapshot.state.selectedItemId === itemId ? null : snapshot.state.selectedItemId
       });
     },
-    [saveState, snapshot]
+    [saveState]
   );
 
   const refreshMosRundowns = useCallback(async () => {
-    const next = await window.tria.requestMosRundowns();
-    setSnapshot(next);
+    await window.tria.requestMosRundowns();
   }, []);
 
   const loadMosRundown = useCallback(async (roID: string) => {
-    const next = await window.tria.loadMosRundown(roID);
-    setSnapshot(next);
+    await window.tria.loadMosRundown(roID);
   }, []);
 
   const removeOfflineMosRundown = useCallback(async (roID: string) => {
-    const next = await window.tria.removeOfflineMosRundown(roID);
-    setSnapshot(next);
+    await window.tria.removeOfflineMosRundown(roID);
   }, []);
 
   usePlaylistShortcuts(snapshot, saveState, updatePlaylist, appMode === "manual");
@@ -145,10 +141,10 @@ export function App(): ReactElement {
   }
 
   const connectedCount = CHANNELS.filter((channel) => snapshot.players[channel].connection === "connected").length;
-  const isConnected = connectedCount > 0;
+  const isConnected = snapshot.connectionRequested;
   const workingFolderTitle = snapshot.settings.workingFolder.trim() || snapshot.inventory.selectedFolder || "Clips";
   const hasTriaError = CHANNELS.some((channel) => snapshot.players[channel].connection === "error");
-  const triaIndicatorState = isConnected ? "ok" : hasTriaError ? "error" : "error";
+  const triaIndicatorState = connectedCount === 4 ? "ok" : isConnected || hasTriaError ? "error" : "disabled";
   const tallyIndicatorState = !snapshot.tally.enabled ? "disabled" : snapshot.tally.clientCount > 0 ? "ok" : "error";
   const mosUi = deriveMosUiState(snapshot.mos);
   const selectedRundown = snapshot.mos.availableRundowns.find((rundown) => rundown.roID === snapshot.mos.selectedRundownId);
@@ -195,7 +191,7 @@ export function App(): ReactElement {
         <section className="players-column" aria-label="Players">
           <div className="players-header">Available channels</div>
           {CHANNELS.map((channel) => (
-            <PlayerPanel key={channel} snapshot={snapshot} channel={channel} timecodes={smoothedTimecodes[channel]} />
+            <PlayerPanel key={channel} player={snapshot.players[channel]} frameRate={snapshot.settings.frameRate} channel={channel} />
           ))}
         </section>
 
@@ -204,7 +200,6 @@ export function App(): ReactElement {
             snapshot={snapshot}
             draggingItemId={draggingItemId}
             setDraggingItemId={setDraggingItemId}
-            saveState={saveState}
             updatePlaylist={updatePlaylist}
             addClipToPlaylist={addClipToPlaylist}
             removeClipFromPlaylist={removeClipFromPlaylist}
@@ -230,21 +225,33 @@ export function App(): ReactElement {
           <span>{connectedCount}/4 connected</span>
           <span>v{snapshot.appVersion}</span>
           {selectedRundownOffline && <strong className="footer-offline-warning">Rundown is offline!</strong>}
-          <span>{snapshot.status.text}</span>
+          <span title={snapshot.status.details || snapshot.status.text}>{snapshot.status.text}</span>
+          {snapshot.connectionRequested && snapshot.inventory.source === "amp" && (
+            <span className="footer-offline-warning">OpenGear unavailable; using AMP inventory every 30 seconds.</span>
+          )}
+          {snapshot.inventory.stale && (
+            <span className={snapshot.connectionRequested ? "footer-offline-warning" : undefined}>
+              {snapshot.connectionRequested ? "Inventory unavailable; showing cached list." : "Inventory cached/stale"}
+            </span>
+          )}
         </div>
         <div className="footer-indicators" aria-label="System indicators">
-          <span className={classNames("footer-indicator", triaIndicatorState)} title="Tria connection">
-            <span className="indicator-dot" />
-            Tria
-          </span>
-          <span className={classNames("footer-indicator", tallyIndicatorState)} title={snapshot.tally.lastMessage || "TSL"}>
-            <span className="indicator-dot" />
-            TSL
-          </span>
-          <span className={classNames("footer-indicator", mosUi.indicatorState)} title={mosUi.title}>
-            <span className="indicator-dot" />
-            MOS
-          </span>
+          <ConnectionIndicator
+            label="OpenGear"
+            state={
+              snapshot.openGear.ready
+                ? "ok"
+                : !snapshot.connectionRequested
+                  ? "disabled"
+                  : snapshot.openGear.state === "error"
+                    ? "error"
+                    : "pending"
+            }
+            title={`${snapshot.openGear.endpoint || `${snapshot.settings.triaIp}:5254`} | ${snapshot.openGear.ready ? "ready" : snapshot.connectionRequested && snapshot.openGear.state === "error" ? "error; reconnecting every 5 seconds" : snapshot.openGear.state} | Last inventory: ${snapshot.openGear.lastInventoryAt ?? "none"}`}
+          />
+          <ConnectionIndicator label="MOS" state={mosUi.indicatorState} title={mosUi.title} />
+          <ConnectionIndicator label="AMP" state={triaIndicatorState} title="AMP transport connection" />
+          <ConnectionIndicator label="TSL" state={tallyIndicatorState} title={snapshot.tally.lastMessage || "TSL"} />
         </div>
       </footer>
 
@@ -256,12 +263,10 @@ export function App(): ReactElement {
           onClose={() => setSettingsOpen(false)}
           onChange={setDraftSettings}
           onClearTallyMessages={async () => {
-            const next = await window.tria.clearTallyMessages();
-            setSnapshot(next);
+            await window.tria.clearTallyMessages();
           }}
           onSave={async () => {
-            const next = await window.tria.saveSettings(draftSettings);
-            setSnapshot(next);
+            await window.tria.saveSettings(draftSettings);
             setSettingsOpen(false);
           }}
         />
