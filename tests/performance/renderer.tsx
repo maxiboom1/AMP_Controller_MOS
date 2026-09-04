@@ -14,7 +14,7 @@ const clips = clipsFromPaths(paths, "IMPORTS").map((clip) => ({ ...clip, duratio
 const endpoint = { state: "connected", lastMessage: "Connected" };
 let current = {
   revision: 0,
-  appVersion: "2.1.2",
+  appVersion: "2.1.3",
   connectionRequested: true,
   settings: {
     triaIp: "fixture",

@@ -38,12 +38,21 @@ try {
         unknown: button.classList.contains("unknown")
       }));
       assert.deepEqual(value, { on, pending, unknown }, mode);
+      assert.equal(
+        await page.locator(`#${mode} .loop-toggle`).evaluate((button) => {
+          const style = getComputedStyle(button);
+          return style.outlineColor === "rgb(216, 168, 68)" && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+        }),
+        false,
+        `${mode} must not show a yellow pending border`
+      );
     }
   };
 
   await render({ preference: true });
   await inline(true); // Idle preferences stay immediate.
   await render({ preference: true, feedback: feedback(null, true, true) });
+  assert.equal(await page.locator("#player .loop-toggle").evaluate((button) => getComputedStyle(button).outlineColor), "rgb(216, 168, 68)");
   await advance(700);
   await inline(true, true); // Hold through cue's unknown/intermediate reports.
   await render({ preference: true, feedback: feedback(0, true, true) });
@@ -125,9 +134,11 @@ try {
   await advance(700);
   await render({ preference: false });
   await inline(false);
+  await page.locator("#manual .loop-toggle").focus();
+  assert.equal(await page.locator("#manual .loop-toggle").evaluate((button) => getComputedStyle(button).outlineColor), "rgb(49, 206, 138)");
   assert.deepEqual(errors, []);
   console.log(
-    "Loop display passed: Manual/Newsroom single settled transition, cue hold, immediate pending/player/idle state, live click targets, unknown timeout, repeat modes and timer cancellation."
+    "Loop display passed: settled feedback, no inline pending border, player pending and keyboard focus retained, live click targets, unknown timeout, repeat modes and timer cancellation."
   );
 } finally {
   await browser?.close();

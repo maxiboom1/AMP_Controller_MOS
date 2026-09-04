@@ -5,6 +5,7 @@ import { RundownTable } from "../../src/renderer/components/RundownTable.js";
 import { NewsroomRundownTable } from "../../src/renderer/components/NewsroomRundownTable.js";
 import { LoopButton } from "../../src/renderer/components/LoopButton.js";
 import type { AppApi, AppSnapshot, ChannelId, LoopFeedback } from "../../src/shared/types.js";
+import "../../src/renderer/styles.css";
 
 const root = createRoot(document.getElementById("root")!);
 const commands: { kind: string; enabled: boolean }[] = [];

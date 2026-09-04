@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.1.2`
+Version: `2.1.3`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -68,13 +68,13 @@ Use **Refresh inventory** in Manual mode or **Refresh Tria inventory** in the Ne
 
 Idle rows display their saved loop preference for the next cue. A cued/playing clip displays its channel's actual repeat state. The channel button and active inline buttons send AMP Loop On/Off; an idle row only saves its preference, never changing a different clip on its assigned channel. Inline icons, menu actions and keyboard shortcuts share this behavior.
 
-OpenGear channel feedback takes precedence over AMP status. Explorer changes update channel and active-row displays, without overwriting saved row preferences. Tooltips identify Off, Loop, Loop To, Ping-Pong, Ping-Pong To or unknown state and its source. A pending outline marks commands awaiting confirmation; an ACK alone is not success. Confirmation times out after two seconds. Cue-time preferences are applied after the matching loaded ID and Busy clearance, using the latest choice; obsolete work is cancelled on another cue/eject/disconnection and unconfirmed loads expire after five seconds.
+OpenGear channel feedback takes precedence over AMP status. Explorer changes update channel and active-row displays, without overwriting saved row preferences. Tooltips identify Off, Loop, Loop To, Ping-Pong, Ping-Pong To or unknown state and its source. Player-panel loop buttons show a pending outline while commands await confirmation. Inline loop buttons report pending state through their tooltip and accessibility attributes, without a yellow border. An ACK alone is not success. Confirmation times out after two seconds. Cue-time preferences are applied after the matching loaded ID and Busy clearance, using the latest choice; obsolete work is cancelled on another cue/eject/disconnection and unconfirmed loads expire after five seconds.
 
 Real inventory additions/removals appear in the status line. Bulk changes show counts and affected paths in a tooltip. Initial/folder loads show the inventory count; identical scans and duration updates stay quiet. Renames remain removal/addition because the raw list provides no stable clip identifier. Active warning/error messages take precedence.
 
 Footer indicators are ordered **OpenGear, MOS, AMP, TSL**. Settings uses the same compact indicators for its four MOS endpoints. The main-window MOS control manages the connection; the duplicate settings control has been removed. Checkboxes occupy individual rows, and shortcut bindings use 120 px input-first rows.
 
-Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. The pending outline, idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
+Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
 
 ## Logging
 
@@ -126,6 +126,12 @@ npm run package
 ```
 
 ## Version Notes
+
+### 2.1.3
+
+- Remove the temporary yellow pending border from Manual and Newsroom inline loop buttons during cue/loop confirmation.
+- Retain the 600 ms display debounce, pending tooltips/accessibility state, green keyboard-focus outline and player-panel pending indication.
+- See [2.1.3 release notes](Documents/releases/2.1.3.md) for validation and unpacked build details.
 
 ### 2.1.2
 

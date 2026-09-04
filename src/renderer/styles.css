@@ -1541,7 +1541,7 @@ button {
   cursor: pointer;
   padding: 0;
 }
-.loop-toggle.pending {
+.loop-toggle.icon-button.pending {
   outline: 1px solid #d8a844;
   outline-offset: 1px;
 }
