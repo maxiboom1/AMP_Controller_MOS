@@ -60,6 +60,8 @@ Port: 3811
 Working folder: IMPORTS
 ```
 
+See [Tria AMP configuration and inventory diagnosis](docs/tria-amp-configuration.md) for the server-side RS422 options, Ross/Sony folder format, and the AMP-versus-openGear inventory difference between the 3.x branch and the earlier 2.x controller.
+
 ## Development
 
 Install dependencies:
@@ -103,6 +105,7 @@ npm run docs:check
 
 ### 3.0.6 — 2026-11-30
 
+- Documentation follow-up: added the Tria AMP setup reference and recorded the inventory discrepancy on the DEV Tria: AMP reported an empty folder while read-only openGear returned 48 clips in TEST. The 3.x branch does not include the earlier 2.x openGear inventory integration; no server setting or controller code changed in this investigation.
 - Configuration/documentation follow-up: the Octopus pencil menu requires **Script Config -> Advanced -> Using plugin-less MOS create**. Enabled the administrator-controlled option and verified **Create on DEV** opens the native DEV dialog in MOS-TEST. No controller code/version change was needed.
 - Uses the configured MOS ID when parsing full rundowns, story edits, element actions, and background rundown caches. DEV items now reach the Newsroom playlist while items belonging to other devices remain excluded.
 - Documents heartbeat replies and MOS Debug logging for diagnosing Octopus placeholder creation. A live DEV test completed the `mosObjCreate` → ACK → `mosObj` → ACK exchange after heartbeat replies were enabled.
