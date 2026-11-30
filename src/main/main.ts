@@ -8,6 +8,7 @@ import { AppLogger } from "./logger.js";
 import { MosService } from "./mos/mosService.js";
 import { focusExistingWindow } from "./singleInstance.js";
 import { AppStorage } from "./storage.js";
+import { withShutdownNotice } from "./shutdownNotice.js";
 import { TallyListener } from "./tally/tallyListener.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -76,9 +77,11 @@ async function createWindow(): Promise<void> {
         message: "Exit?"
       })
       .then(async (result) => {
-        if (result.response === 0) {
-          await controller?.shutdown();
-          await logger.flush();
+        if (result.response === 0 && mainWindow) {
+          await withShutdownNotice(mainWindow, async () => {
+            await controller?.shutdown();
+            await logger.flush();
+          });
           confirmedClose = true;
           mainWindow?.close();
         }

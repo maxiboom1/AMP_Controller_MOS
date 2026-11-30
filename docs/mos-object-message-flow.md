@@ -116,8 +116,10 @@ display label. No story replacement or legacy-column fallback is used to clear i
 
 ## Normal close
 
-After the operator accepts the existing exit confirmation, the controller begins
-shutdown once, stops AMP polling/loop work and disconnects its Tria clients without
+After the operator accepts the existing exit confirmation, a temporary modal notice
+says **Updating Octopus Objects before shutdown. Please wait**. It closes
+automatically after the final status wait and log flush, without another operator
+action. The controller begins shutdown once, stops AMP polling/loop work and disconnects its Tria clients without
 issuing stop/eject commands. Before closing MOS, it sends ITEM **NOT READY** for
 every valid use belonging to the configured MOS device across all active cached
 rundowns, including background rundowns and repeated uses of one object. Offline

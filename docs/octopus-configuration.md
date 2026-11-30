@@ -1,6 +1,6 @@
 # Octopus configuration
 
-These settings support the MOS-object workflow in AMP Controller 4.1.2. Existing
+These settings support the MOS-object workflow in AMP Controller 4.1.3. Existing
 saved DEV settings take precedence over the repository's ABSMOS defaults.
 
 ## DEV identity and connections
@@ -81,6 +81,8 @@ treating them as duplicate ACKs.
 
 On confirmed normal app close, 4.1.2 sends ITEM **NOT READY** for the configured
 device's uses in active cached rundowns and allows up to two seconds for ACKs.
+From 4.1.3, a temporary **Updating Octopus Objects before shutdown. Please wait**
+notice remains visible during this work and closes automatically when it finishes.
 The catalog's media READY flag stays intact, so the separate green media-readiness
 badge can remain READY while the MOS transport label becomes NOT READY. No
 Octopus form or device setting is modified automatically. Final delivery cannot

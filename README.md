@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.1.2`
+Version: `4.1.3`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -137,11 +137,17 @@ Newsroom shows matching MOS object items from the selected rundown using the 2.x
 
 Retired column-based state stays archived and is never converted to object assignments. Existing 3.x catalogs and real per-item preferences are reused, preserving immutable IDs, Manual playlists, DEV settings and runtime files. Use device-aware Media **Delete** so a later Content Sync cannot restore an object deleted only in Octopus. Octopus currently acknowledges an empty item channel without clearing its displayed label; local clearing still works.
 
-On a confirmed normal close, the controller sends ITEM-level **NOT READY** for its object uses across all active cached rundowns and waits up to two seconds for acknowledgements before disconnecting MOS. Existing channel labels and catalog media readiness are preserved. Delivery is best effort if the connection drops or acknowledgements time out; a crash or forced termination cannot guarantee this final update.
+On a confirmed normal close, a temporary notice says **Updating Octopus Objects before shutdown. Please wait** while the controller sends ITEM-level **NOT READY** for its object uses across all active cached rundowns and waits up to two seconds for acknowledgements before disconnecting MOS. The notice closes automatically when shutdown finishes. Existing channel labels and catalog media readiness are preserved. Delivery is best effort if the connection drops or acknowledgements time out; a crash or forced termination cannot guarantee this final update.
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
 ## Changelog
+
+### 4.1.3 — 2026-11-30
+
+- Added an automatic shutdown notice after confirming Exit: **Updating Octopus Objects before shutdown. Please wait**. It remains visible while final MOS statuses and logs finish, then closes automatically without another operator action.
+- Kept the normal operating UI, CUE/READY fix and bounded ITEM NOT READY delivery from 4.1.2 unchanged.
+- Validation: five focused notice lifecycle and controller shutdown tests, an isolated Electron notice preview, changed-file lint/format checks, production compilation and unpacked package verification. All five operating-screen files remain byte-for-byte unchanged. No full regression suite or live playback test was run.
 
 ### 4.1.2 — 2026-11-30
 
