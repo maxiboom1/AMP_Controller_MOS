@@ -1,5 +1,10 @@
 # Newsroom baseline
 
+This document records the historical **4.0.0** cleanup checkpoint. For the current
+4.1.0 object-based controls and protocol contract, see
+[MOS object message flow](mos-object-message-flow.md). Column-derived behavior
+described as removed below remains removed.
+
 Version 4.0.0 is the cleanup checkpoint built directly on 2.1.3 (`969c428`). The
 existing 3.1.0 branch is retained as the reference for later MOS-object integration.
 

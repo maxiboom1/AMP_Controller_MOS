@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildHeartbeat,
   buildListMachInfo,
+  buildMosAck,
+  buildMosListAll,
+  buildMosObj,
+  buildRoElementStat,
   buildRoAck,
   buildRoReq,
   buildRoReqAll,
@@ -83,5 +87,69 @@ describe("MOS XML helpers", () => {
 
   it("returns null when no roID exists", () => {
     expect(findRoID(parseMosXml("<mos><heartbeat/></mos>"))).toBeNull();
+  });
+
+  it("builds escaped object ACK, object updates, and Content Sync", () => {
+    const object = {
+      objID: "ABSMOS-1",
+      objSlug: "A&B <CLIP>",
+      objType: "VIDEO" as const,
+      objTB: 50,
+      objRev: 2,
+      objDur: 250,
+      objAir: "READY" as const,
+      status: "UPDATED" as const,
+      createdBy: "user",
+      created: "2026-07-25T00:00:00.000Z",
+      changedBy: "user",
+      changed: "2026-07-25T00:00:01.000Z",
+      deleted: false
+    };
+    const ack = buildMosAck(defaultSettings.mos, 10, false, "duplicate A&B");
+    const update = buildMosObj(defaultSettings.mos, object, 11);
+    const list = buildMosListAll(defaultSettings.mos, [object], 12);
+
+    expect(ack).toContain("<status>NACK</status>");
+    expect(ack).toContain("duplicate A&amp;B");
+    expect(update).toContain("<objAir>READY</objAir>");
+    expect(update).toContain("<objSlug>A&amp;B &lt;CLIP&gt;</objSlug>");
+    expect(list).toContain("<mosListAll>");
+    expect(list).toContain("<objID>ABSMOS-1</objID>");
+  });
+
+  it("builds item-level readiness and channel statuses", () => {
+    const xml = buildRoElementStat(
+      defaultSettings.mos,
+      { roID: "r", storyID: "s", itemID: "i", objID: "o", status: "READY", itemChannel: "D" },
+      99
+    );
+    const parsed = parseMosXml(xml);
+    expect(parsed).toMatchObject({
+      mos: {
+        messageID: 99,
+        roElementStat: {
+          "@_element": "ITEM",
+          roID: "r",
+          storyID: "s",
+          itemID: "i",
+          objID: "o",
+          itemChannel: "D",
+          status: "READY"
+        }
+      }
+    });
+  });
+
+  it("builds an explicit empty itemChannel when the controller assignment is cleared", () => {
+    const xml = buildRoElementStat(
+      defaultSettings.mos,
+      { roID: "r", storyID: "s", itemID: "i", objID: "o", status: "READY", itemChannel: null },
+      100
+    );
+
+    expect(xml).toMatch(/<itemChannel(?:\s*\/|><\/itemChannel)>/);
+    expect(parseMosXml(xml)).toMatchObject({
+      mos: { roElementStat: { itemChannel: "", status: "READY" } }
+    });
   });
 });

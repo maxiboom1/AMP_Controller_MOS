@@ -41,6 +41,43 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("settings migration and persistence", () => {
+  it("reuses the 3.x catalog and per-item preferences without importing archived story routing", () => {
+    const object = {
+      objID: "ABSMOS-existing",
+      objSlug: "CLIP",
+      objType: "VIDEO",
+      objTB: 50,
+      objRev: 2,
+      objDur: 500,
+      objAir: "READY",
+      status: "UPDATED",
+      created: "2026-11-30T00:00:00Z",
+      changed: "2026-11-30T00:00:00Z",
+      createdBy: "octopus",
+      changedBy: "octopus",
+      deleted: false
+    };
+    const id = 'mos-object:["12","s1","i1","ABSMOS-existing"]';
+    store.seed = {
+      mosMediaState: { schemaVersion: 2, objects: { [object.objID]: object }, receipts: {} },
+      mosItemState: { "12": { [id]: { loop: true, assignedChannel: "C" } } },
+      retiredOctopusWorkflow: [{ newsroomOperatorState: { "12": { s1: { operatorChannel: "A", loop: true } } } }]
+    };
+    const storage = new AppStorage();
+    expect(storage.getMosMediaState().objects[object.objID]).toEqual(object);
+    expect(storage.getMosItemState()).toEqual({ "12": { [id]: { loop: true, assignedChannel: "C" } } });
+    expect(store.values.retiredOctopusWorkflow).toEqual(store.seed.retiredOctopusWorkflow);
+  });
+  it("does not resurrect an old catalog when the authoritative stored media state is empty", () => {
+    store.seed = {
+      mosMediaState: { schemaVersion: 2, objects: {}, receipts: {} },
+      mosObjectCatalog: { old: { objID: "old", objSlug: "OLD" } },
+      retiredOctopusWorkflow: [{ newsroomOperatorState: { "12": { s1: { operatorChannel: "B" } } } }]
+    };
+    const storage = new AppStorage();
+    expect(storage.getMosMediaState().objects).toEqual({});
+    expect(storage.getMosItemState()).toEqual({});
+  });
   it("leaves obsolete fields intact if their archive cannot be persisted", () => {
     store.seed = { settings: { ...defaultSettings, showEmptyStories: true }, newsroomOperatorState: { saved: "unchanged" } };
     store.failArchive = true;

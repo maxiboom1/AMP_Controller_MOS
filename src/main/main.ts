@@ -28,7 +28,10 @@ async function createWindow(): Promise<void> {
   const storage = new AppStorage();
   const amp = new AmpClient(logger);
   const tally = new TallyListener();
-  const mos = new MosService(storage.getSettings(), logger);
+  const mos = new MosService(storage.getSettings(), logger, {
+    load: () => storage.getMosMediaState(),
+    save: (state) => storage.saveMosMediaState(state)
+  });
   controller = new AppController(storage, amp, logger, tally, mos, new OpenGearClient(logger));
   controller.installIpc();
   Menu.setApplicationMenu(null);

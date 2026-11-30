@@ -120,3 +120,27 @@ describe("revisioned patches", () => {
     expect(receive).not.toHaveBeenCalled();
   });
 });
+
+describe("MOS object collection identity", () => {
+  it("patches same-story items independently and catalogs by immutable object ID", () => {
+    const before = snapshot();
+    before.mos = { debugLog: [], availableRundowns: [], rundownStories: [], objects: [{ objID: "o1", objSlug: "CLIP" }] } as never;
+    before.newsroom.items = [
+      { runtimeID: "one", storyID: "same", objID: "o1", assignedChannel: "A" },
+      { runtimeID: "two", storyID: "same", objID: "o1", assignedChannel: "B" }
+    ] as never;
+    const after = shareEqual(before, {
+      ...before,
+      revision: 1,
+      newsroom: { ...before.newsroom, items: [before.newsroom.items[0], { ...before.newsroom.items[1], assignedChannel: "D" }] },
+      mos: { ...before.mos, objects: [{ ...before.mos.objects[0], objSlug: "RENAMED" }] }
+    });
+    const patch = diffSnapshot(before, after)!;
+    expect(patch.newsroom?.items?.upsert.map((item) => item.runtimeID)).toEqual(["two"]);
+    expect(patch.mos?.objects?.upsert.map((object) => object.objID)).toEqual(["o1"]);
+    const applied = applyUpdate(before, patch);
+    expect(applied.newsroom.items).toEqual(after.newsroom.items);
+    expect(applied.mos.objects).toEqual(after.mos.objects);
+    expect(applied.newsroom.items[0]).toBe(before.newsroom.items[0]);
+  });
+});

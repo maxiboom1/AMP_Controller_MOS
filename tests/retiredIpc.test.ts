@@ -10,20 +10,16 @@ vi.mock("electron", () => ({
 }));
 
 describe("retired Octopus routing IPC", () => {
-  it("exposes and registers no legacy playback, override or sync operations", () => {
+  it("keeps column synchronization retired while exposing object-target playback", () => {
     installAppIpc({} as never);
     const api = vi.mocked(contextBridge.exposeInMainWorld).mock.calls[0][1];
     const channels = vi.mocked(ipcMain.handle).mock.calls.map((call) => call[0]);
-    for (const name of [
-      "cueNewsroomStory",
-      "playNewsroomStory",
-      "setNewsroomStoryLoop",
-      "assignNewsroomStoryChannel",
-      "syncNewsroomStoryChannel"
-    ]) {
+    for (const name of ["syncNewsroomStoryChannel"]) {
       expect(api).not.toHaveProperty(name);
       expect(channels).not.toContain(`app:${name}`);
     }
+    expect(api).toHaveProperty("cueNewsroomStory");
+    expect(api).toHaveProperty("assignNewsroomStoryChannel");
     expect(api).toHaveProperty("cueItem");
     expect(api).toHaveProperty("playChannel");
     expect(channels).toContain("app:selectNewsroomStory");

@@ -1,5 +1,7 @@
 import Store from "electron-store";
-import type { AppSettings, PersistedState } from "../shared/types.js";
+import type { AppSettings, PersistedState, MosMediaState, MosObjectCatalog, MosItemState } from "../shared/types.js";
+
+import { isChannelId } from "../shared/channels.js";
 
 export const defaultSettings: AppSettings = {
   triaIp: "192.168.10.42",
@@ -19,6 +21,8 @@ export const defaultSettings: AppSettings = {
   },
   onAirGuardEnabled: true,
   loggingLevel: "normal",
+  ampLoggingLevel: "normal",
+  mosLoggingLevel: "normal",
   mos: {
     enabled: true,
     mosID: "ABSMOS",
@@ -50,6 +54,9 @@ export const defaultState: PersistedState = {
 interface StoreShape {
   settings: AppSettings;
   state: PersistedState;
+  mosMediaState?: MosMediaState;
+  mosObjectCatalog?: MosObjectCatalog;
+  mosItemState?: MosItemState;
   newsroomOperatorState?: unknown;
   retiredOctopusWorkflow?: RetiredOctopusRecord[];
 }
@@ -94,6 +101,24 @@ export class AppStorage {
     if (hasOperatorState) this.store.delete("newsroomOperatorState");
   }
 
+  getMosItemState(): MosItemState {
+    return migrateMosItemRuntimeIDs(sanitizeMosItemState(this.store.get("mosItemState")));
+  }
+  saveMosItemState(state: MosItemState): MosItemState {
+    const next = sanitizeMosItemState(state);
+    this.store.set("mosItemState", next);
+    return next;
+  }
+  getMosMediaState(): MosMediaState {
+    const current = sanitizeMosMediaState(this.store.get("mosMediaState"));
+    if (!this.store.has("mosMediaState")) current.objects = sanitizeMosObjectCatalog(this.store.get("mosObjectCatalog"));
+    return current;
+  }
+  saveMosMediaState(state: MosMediaState): MosMediaState {
+    const next = sanitizeMosMediaState(state);
+    this.store.set("mosMediaState", next);
+    return next;
+  }
   getSettings(): AppSettings {
     const storedSettings = currentSettings(this.store.get("settings"));
     const storedTallyIds = storedSettings.tallyChannelIds;
@@ -117,6 +142,8 @@ export class AppStorage {
         ...storedSettings.mos,
         enabled: true
       },
+      ampLoggingLevel: storedSettings.ampLoggingLevel ?? storedSettings.loggingLevel ?? "normal",
+      mosLoggingLevel: storedSettings.mosLoggingLevel ?? storedSettings.loggingLevel ?? "normal",
       tallyChannelIds
     };
   }
@@ -138,7 +165,9 @@ export class AppStorage {
       tallyEnabled: settings.tallyEnabled !== false,
       tallyPort: tallyPort > 0 ? tallyPort : defaultSettings.tallyPort,
       onAirGuardEnabled: settings.onAirGuardEnabled !== false,
-      loggingLevel: settings.loggingLevel === "debug" ? "debug" : "normal",
+      loggingLevel: settings.loggingLevel === "off" || settings.loggingLevel === "debug" ? settings.loggingLevel : "normal",
+      ampLoggingLevel: settings.ampLoggingLevel ?? settings.loggingLevel,
+      mosLoggingLevel: settings.mosLoggingLevel ?? settings.loggingLevel,
       shortcuts: {
         ...defaultSettings.shortcuts,
         ...settings.shortcuts
@@ -203,4 +232,131 @@ function currentSettings(settings: AppSettings): AppSettings {
       .filter((key) => key in settings)
       .map((key) => [key, settings[key as keyof AppSettings]])
   ) as unknown as AppSettings;
+}
+
+export function sanitizeMosMediaState(value: unknown): MosMediaState {
+  const record = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  const rawReceipts =
+    record.receipts && typeof record.receipts === "object" && !Array.isArray(record.receipts)
+      ? (record.receipts as Record<string, unknown>)
+      : {};
+  const receipts: MosMediaState["receipts"] = {};
+  for (const [key, rawReceipt] of Object.entries(rawReceipts)) {
+    if (!rawReceipt || typeof rawReceipt !== "object" || Array.isArray(rawReceipt)) {
+      continue;
+    }
+    const receipt = rawReceipt as Partial<MosMediaState["receipts"][string]>;
+    const requestKey = String(receipt.requestKey ?? key).trim();
+    const payloadHash = String(receipt.payloadHash ?? "").trim();
+    const action = receipt.action === "UPDATE" || receipt.action === "DELETE" ? receipt.action : "CREATE";
+    const createdAt = String(receipt.createdAt ?? "").trim();
+    const expiresAt = String(receipt.expiresAt ?? "").trim();
+    if (!requestKey || !payloadHash || !createdAt || !expiresAt) {
+      continue;
+    }
+    receipts[requestKey] = {
+      requestKey,
+      payloadHash,
+      action,
+      accepted: receipt.accepted === true,
+      description: String(receipt.description ?? ""),
+      objID: String(receipt.objID ?? ""),
+      createdAt,
+      expiresAt
+    };
+  }
+  return {
+    schemaVersion: 2,
+    objects: sanitizeMosObjectCatalog(record.objects),
+    receipts
+  };
+}
+export function sanitizeMosObjectCatalog(value: unknown): MosObjectCatalog {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+  const catalog: MosObjectCatalog = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      continue;
+    }
+    const object = raw as Partial<MosObjectCatalog[string]>;
+    const objID = String(object.objID ?? key).trim();
+    const objSlug = String(object.objSlug ?? "").trim();
+    if (!objID || !objSlug) {
+      continue;
+    }
+    const created = String(object.created ?? new Date(0).toISOString());
+    const changed = String(object.changed ?? created);
+    catalog[objID] = {
+      objID,
+      objSlug,
+      objType: "VIDEO",
+      objTB: Math.max(1, Number(object.objTB) || 50),
+      objRev: Math.max(1, Number(object.objRev) || 1),
+      objDur: Math.max(0, Math.round(Number(object.objDur) || 0)),
+      objAir: object.objAir === "READY" ? "READY" : "NOTREADY",
+      status: object.status === "DELETED" ? "DELETED" : object.status === "NEW" ? "NEW" : "UPDATED",
+      createdBy: String(object.createdBy ?? ""),
+      created,
+      changedBy: String(object.changedBy ?? object.createdBy ?? ""),
+      changed,
+      deleted: object.deleted === true
+    };
+  }
+  return catalog;
+}
+export function sanitizeMosItemState(value: unknown): MosItemState {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+
+  const next: MosItemState = {};
+  for (const [rawRoID, rawStories] of Object.entries(value)) {
+    const roID = rawRoID.trim();
+    if (!roID || !rawStories || typeof rawStories !== "object" || Array.isArray(rawStories)) {
+      continue;
+    }
+
+    const items: MosItemState[string] = {};
+    for (const [rawRuntimeID, rawPreference] of Object.entries(rawStories)) {
+      const runtimeID = rawRuntimeID.trim();
+      if (!runtimeID.startsWith("mos-object:") || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
+        continue;
+      }
+
+      const preference = rawPreference as { loop?: unknown; assignedChannel?: unknown };
+      const loop = preference.loop === true;
+      const assignedChannel = isChannelId(preference.assignedChannel) ? preference.assignedChannel : null;
+      if (loop || assignedChannel) {
+        items[runtimeID] = { loop, assignedChannel };
+      }
+    }
+
+    if (Object.keys(items).length > 0) {
+      next[roID] = items;
+    }
+  }
+  return next;
+}
+export function migrateMosItemRuntimeIDs(value: MosItemState): MosItemState {
+  const migrated: MosItemState = {};
+  for (const [roID, items] of Object.entries(value)) {
+    for (const [runtimeID, preference] of Object.entries(items)) {
+      let nextRuntimeID = runtimeID;
+      if (runtimeID.startsWith("mos-object:")) {
+        try {
+          const identity = JSON.parse(runtimeID.slice("mos-object:".length)) as unknown;
+          if (Array.isArray(identity) && identity.length === 3) {
+            nextRuntimeID = `mos-object:${JSON.stringify([roID, ...identity])}`;
+          }
+        } catch {
+          continue;
+        }
+      }
+      migrated[roID] ??= {};
+      migrated[roID][nextRuntimeID] = preference;
+    }
+  }
+  return migrated;
 }

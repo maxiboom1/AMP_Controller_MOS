@@ -13,6 +13,10 @@ export interface AppIpcController {
   loadMosRundown: (roID: unknown) => AppSnapshot;
   removeOfflineMosRundown: (roID: unknown) => AppSnapshot;
   selectNewsroomStory: (storyID: unknown) => AppSnapshot;
+  cueNewsroomStory: (target: unknown) => AppSnapshot;
+  playNewsroomStory: (target: unknown) => AppSnapshot;
+  setNewsroomStoryLoop: (target: unknown, enabled: unknown) => AppSnapshot;
+  assignNewsroomStoryChannel: (target: unknown, channel: unknown) => AppSnapshot;
   refreshInventory: () => AppSnapshot;
   setInventoryFolder: (folder: unknown) => AppSnapshot;
   selectPlaylistItem: (itemId: unknown) => AppSnapshot;
@@ -47,6 +51,12 @@ export function installAppIpc(controller: AppIpcController): void {
   handle("app:loadMosRundown", async (_event, roID: unknown) => controller.loadMosRundown(roID));
   handle("app:removeOfflineMosRundown", async (_event, roID: unknown) => controller.removeOfflineMosRundown(roID));
   handle("app:selectNewsroomStory", async (_event, storyID: unknown) => controller.selectNewsroomStory(storyID));
+  handle("app:cueNewsroomStory", (_event, target: unknown) => controller.cueNewsroomStory(target));
+  handle("app:playNewsroomStory", (_event, target: unknown) => controller.playNewsroomStory(target));
+  handle("app:setNewsroomStoryLoop", (_event, target: unknown, enabled: unknown) => controller.setNewsroomStoryLoop(target, enabled));
+  handle("app:assignNewsroomStoryChannel", (_event, target: unknown, channel: unknown) =>
+    controller.assignNewsroomStoryChannel(target, channel)
+  );
   handle("app:refreshInventory", async () => controller.refreshInventory());
   handle("app:setInventoryFolder", async (_event, folder: unknown) => controller.setInventoryFolder(folder));
   handle("app:saveState", async (_event, state: unknown) => controller.saveState(state));

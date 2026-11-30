@@ -159,6 +159,9 @@ class FakeMos {
     this.status.availableRundowns = this.status.availableRundowns.filter((entry) => entry.roID !== roID);
     return true;
   });
+  getObject = vi.fn(() => null);
+  publishItemStatus = vi.fn(() => true);
+  updateInventorySnapshot = vi.fn();
   updateSettings = vi.fn();
   shutdown = vi.fn();
 }
@@ -175,7 +178,7 @@ function createController(
 ): {
   controller: AppController;
   amp: FakeAmp;
-  logger: { setLevel: ReturnType<typeof vi.fn>; write: ReturnType<typeof vi.fn> };
+  logger: { setLevels: ReturnType<typeof vi.fn>; write: ReturnType<typeof vi.fn> };
   tally?: FakeTally;
   mos?: FakeMos;
   stored: { state: PersistedState };
@@ -197,6 +200,8 @@ function createController(
   const storage = {
     getSettings: () => currentSettings,
     saveSettings: (next: AppSettings) => next,
+    getMosItemState: () => ({}),
+    saveMosItemState: (value: unknown) => value,
     getState: () => stored.state,
     saveState: (next: PersistedState) => {
       stored.state = next;
@@ -204,7 +209,7 @@ function createController(
     }
   };
   const logger = {
-    setLevel: vi.fn(),
+    setLevels: vi.fn(),
     write: vi.fn(async () => undefined),
     openFolder: vi.fn(async () => "")
   };
@@ -419,27 +424,6 @@ describe("openGear inventory integration", () => {
     expect(openGear.requestInventory).toHaveBeenCalledOnce();
     expect(amp.sent.at(-1)!.label).toBe("duration same");
   });
-  it("keeps read-only stories and selection independent of inventory rename/import/delete", () => {
-    const openGear = new FakeOpenGear();
-    const mos = new FakeMos();
-    mos.status.rundownStories = ["one", "two"].map((name) => ({ storyID: name, storySlug: name, storyNum: name, skipped: false, raw: {} }));
-    const { controller } = createController(state, { openGear, mos });
-    controller.connect();
-    openGear.inventory(["IMPORTS/one", "IMPORTS/two"]);
-    controller.selectNewsroomStory("one");
-    vi.advanceTimersByTime(16);
-    updates.length = 0;
-    const before = controller.snapshot().newsroom;
-    openGear.inventory(["IMPORTS/renamed", "IMPORTS/two", "IMPORTS/new"]);
-    vi.advanceTimersByTime(16);
-    expect(updates.every((update) => !update.newsroom?.items)).toBe(true);
-    expect(controller.snapshot().newsroom).toBe(before);
-    expect(before.selectedStoryId).toBe("one");
-    openGear.inventory([]);
-    vi.advanceTimersByTime(16);
-    expect(controller.snapshot().inventory).toMatchObject({ clips: [], stale: false });
-    expect(controller.snapshot().newsroom).toBe(before);
-  });
 
   it("publishes timecode-only patches without inventory/rundown data and selection without replacing rows", () => {
     const { controller, amp } = createController({
@@ -576,15 +560,6 @@ describe("AppController transport state", () => {
     controller.cueItem("1");
     expect(amp.sent).toEqual([]);
     expect(controller.snapshot().status).toMatchObject({ level: "warn" });
-  });
-  it("filters only skipped state and keeps shown stories read-only", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [{ storyID: "skip", storySlug: "Skipped", storyNum: "1", skipped: true, raw: {} }];
-    const empty = { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] };
-    const hidden = createController(empty, { mos }).controller;
-    const shown = createController(empty, { mos, settings: { showSkippedStories: true } }).controller;
-    expect(hidden.snapshot().newsroom.items).toEqual([]);
-    expect(shown.snapshot().newsroom.items).toEqual([{ storyID: "skip", storySlug: "Skipped", item: "1", skipped: true }]);
   });
 
   it("removes only offline Octopus rundowns on operator request", () => {
@@ -1007,7 +982,7 @@ describe("AppController transport state", () => {
 
     debug.amp.emit("message", "A", { code: AMP.ACK, kind: "ack", raw: "1001" });
 
-    expect(debug.logger.write).toHaveBeenCalledWith("INFO", "Parsed AMP 1001 on A", expect.objectContaining({ raw: "1001" }));
+    expect(debug.logger.write).toHaveBeenCalledWith("INFO", "Parsed AMP 1001 on A", expect.objectContaining({ raw: "1001" }), "amp");
   });
   it("ignores custom columns, story-title clip matches and legacy cached fields without issuing commands", () => {
     const mos = new FakeMos(),
@@ -1034,21 +1009,60 @@ describe("AppController transport state", () => {
     mos.emitStatus();
     vi.advanceTimersByTime(16);
     expect(controller.snapshot().newsroom).toBe(before);
-    expect(before.items).toEqual([
-      { storyID: "s1", storySlug: "MATCH", item: "1", skipped: false },
-      { storyID: "empty", storySlug: "No clip", item: "", skipped: false }
-    ]);
+    expect(before.items).toEqual([]);
     expect(amp.sent).toEqual([]);
-    for (const name of [
-      "cueNewsroomStory",
-      "playNewsroomStory",
-      "setNewsroomStoryLoop",
-      "assignNewsroomStoryChannel",
-      "syncNewsroomStoryChannel"
-    ])
-      expect(controller).not.toHaveProperty(name);
+    for (const name of ["syncNewsroomStoryChannel"]) expect(controller).not.toHaveProperty(name);
     mos.status.rundownStories = [{ ...mos.status.rundownStories[0], storyNum: "9", storySlug: "Renamed" }];
     mos.emitStatus();
-    expect(controller.snapshot().newsroom).toMatchObject({ selectedStoryId: "s1", items: [{ item: "9", storySlug: "Renamed" }] });
+    expect(controller.snapshot().newsroom.items).toEqual([]);
+  });
+  it("applies object cue preferences only after matching AMP loaded and ready feedback", () => {
+    const mos = new FakeMos();
+    const media = { objID: "o1", objSlug: "CLIP", objAir: "READY", objDur: 500 };
+    mos.getObject = vi.fn(() => media) as never;
+    mos.status.rundownStories = [
+      normalizeRundownStory({
+        storyID: "s1",
+        storySlug: "Story",
+        storyNum: "1",
+        item: { itemID: "i1", objID: "o1", objSlug: "CLIP", mosID: "ABSMOS" }
+      })!
+    ];
+    const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
+    internals.inventory.clips = [
+      { id: "CLIP", name: "CLIP", folder: "IMPORTS", fullPath: "V:/IMPORTS/CLIP", commandId: "CLIP", online: true }
+    ];
+    const target = controller.snapshot().newsroom.items[0];
+    controller.assignNewsroomStoryChannel(target, "A");
+    controller.setNewsroomStoryLoop(target, true);
+    controller.cueNewsroomStory(target);
+    expect(amp.sent.some((message) => message.command === AMP.LOOP_ON)).toBe(false);
+    const context = amp.sent.findLast((message) => message.context.scope === "loop-cue")!.context;
+    amp.emit("message", "A", { code: AMP.ID_LOADED_RETURN, payloadHex: "0004434c4950" }, context);
+    amp.emit("message", "A", { code: "7f20", payloadHex: "008181810000000000000000000000" }, context);
+    expect(amp.sent.some((message) => message.command === AMP.LOOP_ON)).toBe(true);
+    expect(controller.snapshot().newsroom.items[0].loopFeedback?.loopPending).toBe(true);
+  });
+  it("cancels an obsolete object cue preference when its local channel is cleared", () => {
+    const mos = new FakeMos();
+    mos.getObject = vi.fn(() => ({ objID: "o1", objSlug: "CLIP", objAir: "READY", objDur: 500 })) as never;
+    mos.status.rundownStories = [
+      normalizeRundownStory({ storyID: "s1", item: { itemID: "i1", objID: "o1", objSlug: "CLIP", mosID: "ABSMOS" } })!
+    ];
+    const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
+    (controller as unknown as { inventory: { clips: Array<unknown> } }).inventory.clips = [
+      { id: "CLIP", name: "CLIP", folder: "IMPORTS", fullPath: "V:/IMPORTS/CLIP", commandId: "CLIP", online: true }
+    ];
+    const target = controller.snapshot().newsroom.items[0];
+    controller.assignNewsroomStoryChannel(target, "A");
+    controller.setNewsroomStoryLoop(target, true);
+    controller.cueNewsroomStory(target);
+    const context = amp.sent.findLast((message) => message.context.scope === "loop-cue")!.context;
+    controller.assignNewsroomStoryChannel(target, "A");
+    amp.emit("message", "A", { code: AMP.ID_LOADED_RETURN, payloadHex: "0004434c4950" }, context);
+    amp.emit("message", "A", { code: "7f20", payloadHex: "008181810000000000000000000000" }, context);
+    expect(amp.sent.some((message) => message.command === AMP.LOOP_ON)).toBe(false);
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: null, state: "idle" });
   });
 });

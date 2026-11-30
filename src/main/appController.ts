@@ -39,6 +39,8 @@ import { AmpClient } from "./amp/ampClient.js";
 import { sanitizePersistedState, sanitizeSettings } from "./ipcValidation.js";
 import { installAppIpc } from "./ipcHandlers.js";
 import { AppLogger } from "./logger.js";
+import { MosInventoryBridge } from "./mos/inventoryBridge.js";
+import { NewsroomController } from "./newsroomController.js";
 import { MosService } from "./mos/mosService.js";
 import { defaultPlayerState, withUnknownLoop } from "./playerState.js";
 import { LoopController } from "./loopController.js";
@@ -136,7 +138,9 @@ export class AppController {
   private manualCache: { source: PlaylistItem[]; keys: unknown[]; items: PlaylistItem[] } | null = null;
   private inventoryBaseline = false;
   private reportedConnectionText = "";
-  private newsroomSelectedStoryId: string | null = null;
+  private newsroom: NewsroomController;
+  private mosInventoryBridge = new MosInventoryBridge();
+  private lastMosInventory: import("../shared/types.js").MosInventorySnapshot | null = null;
 
   constructor(
     private storage: AppStorage,
@@ -165,7 +169,23 @@ export class AppController {
         this.broadcast(undefined, false);
       }
     );
-    this.logger.setLevel(this.settings.loggingLevel);
+    this.logger.setLevels({ app: this.settings.loggingLevel, amp: this.settings.ampLoggingLevel, mos: this.settings.mosLoggingLevel });
+    this.newsroom = new NewsroomController(
+      {
+        settings: () => this.settings,
+        players: () => this.players,
+        findClip: (name) => this.findInventoryClip(name),
+        syncPlaylist: (ch, state) => this.syncPlaylistChannelState(ch, state),
+        requestDuration: (ch, id) => this.requestDuration(ch, id),
+        status: (level, text) => this.setStatus(level, text),
+        snapshot: () => this.snapshotAndBroadcast()
+      },
+      this.storage,
+      this.amp,
+      this.loops,
+      this.logger,
+      this.mos
+    );
     this.tallyRuntime = {
       ...this.tallyRuntime,
       enabled: this.settings.tallyEnabled,
@@ -223,8 +243,8 @@ export class AppController {
     this.amp.on("message", (channel, message, context) => {
       if (context?.scope === "inventory" && context.generation !== this.inventoryGeneration) return;
       if (context?.scope === "duration" && context.generation !== this.durationGeneration) return;
-      if (this.settings.loggingLevel === "debug") {
-        void this.logger.write("INFO", `Parsed AMP ${message.code} on ${channel}`, message);
+      if ((this.settings.ampLoggingLevel ?? this.settings.loggingLevel) === "debug") {
+        void this.logger.write("INFO", `Parsed AMP ${message.code} on ${channel}`, message, "amp");
       }
       this.handleAmpMessage(channel, message.code, message.payloadHex, context);
     });
@@ -279,8 +299,10 @@ export class AppController {
       this.broadcast();
     });
     this.mos?.onStatus(() => {
+      this.newsroom.syncFromMos();
       this.broadcast();
     });
+    this.mos?.onDurationNeeded?.((id) => this.requestPriorityDuration(id));
     this.syncTallyListener();
   }
 
@@ -363,7 +385,7 @@ export class AppController {
       this.openGearStatus = { state: "disconnected", ready: false, endpoint: `${nextSettings.triaIp}:5254`, lastInventoryAt: null };
     }
     this.settings = this.storage.saveSettings(nextSettings);
-    this.logger.setLevel(this.settings.loggingLevel);
+    this.logger.setLevels({ app: this.settings.loggingLevel, amp: this.settings.ampLoggingLevel, mos: this.settings.mosLoggingLevel });
     this.inventory.selectedFolder = this.settings.workingFolder || this.inventory.selectedFolder;
     if (previousWorkingFolder !== this.settings.workingFolder || previousIp !== this.settings.triaIp) this.inventoryBaseline = false;
     if (previousWorkingFolder !== this.settings.workingFolder || previousIp !== this.settings.triaIp) {
@@ -490,13 +512,28 @@ export class AppController {
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
     const removed = safeRoID ? (this.mos?.removeOfflineRundown(safeRoID) ?? false) : false;
 
+    if (removed) this.newsroom.removeRundown(safeRoID);
     this.setStatus(removed ? "info" : "warn", removed ? `Offline rundown removed: ${safeRoID}` : "Offline rundown remove failed");
     return this.snapshotAndBroadcast();
   }
-  selectNewsroomStory(value: unknown): AppSnapshot {
-    const storyID = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
-    if (this.currentMosSnapshot()?.rundownStories.some((story) => story.storyID === storyID)) this.newsroomSelectedStoryId = storyID;
-    return this.snapshotAndBroadcast();
+  selectNewsroomStory(target: unknown): AppSnapshot {
+    return this.newsroom.selectNewsroomStory(target);
+  }
+
+  cueNewsroomStory(storyID: unknown): AppSnapshot {
+    return this.newsroom.cueNewsroomStory(storyID);
+  }
+
+  playNewsroomStory(storyID: unknown): AppSnapshot {
+    return this.newsroom.playNewsroomStory(storyID);
+  }
+
+  setNewsroomStoryLoop(storyID: unknown, enabled: unknown): AppSnapshot {
+    return this.newsroom.setNewsroomStoryLoop(storyID, enabled);
+  }
+
+  assignNewsroomStoryChannel(storyID: unknown, channelValue: unknown): AppSnapshot {
+    return this.newsroom.assignNewsroomStoryChannel(storyID, channelValue);
   }
 
   shutdown(): void {
@@ -709,6 +746,7 @@ export class AppController {
     const commandId = this.commandIdForItem(item);
     const command = buildAmpStringCommand(commandId, AMP.LOAD_CLIP);
     if (this.amp.send(channel, command, `cue ${commandId}`)) {
+      this.newsroom.releaseChannel(channel);
       this.state = this.storage.saveState({
         ...this.state,
         playlist: setItemState(this.state.playlist, item.id, "cued")
@@ -744,6 +782,7 @@ export class AppController {
     }
 
     if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
+      this.newsroom.releaseChannel(channel);
       this.state = this.storage.saveState({
         ...this.state,
         playlist: setItemState(this.state.playlist, item.id, "playing")
@@ -808,6 +847,7 @@ export class AppController {
     }
 
     if (this.amp.send(channel, AMP.EJECT, `eject ${channel}`)) {
+      this.newsroom.releaseChannel(channel);
       this.loops.reset(channel);
       this.players[channel] = {
         ...defaultPlayerState(channel),
@@ -888,19 +928,37 @@ export class AppController {
       selectedRundownSlug: "",
       rundownStories: [],
       loadingRundownId: "",
-      lastRundownError: ""
+      lastRundownError: "",
+      objects: []
     };
   }
   private newsroomSnapshot(): AppSnapshot["newsroom"] {
     if (!this.newsroomDirty && this.newsroomCache) return this.newsroomCache;
-    const items = (this.currentMosSnapshot()?.rundownStories ?? [])
-      .filter((story) => this.settings.showSkippedStories || !story.skipped)
-      .map((story) => ({ storyID: story.storyID, storySlug: story.storySlug, skipped: story.skipped, item: story.storyNum }));
-    const selectedStoryId = items.some((item) => item.storyID === this.newsroomSelectedStoryId) ? this.newsroomSelectedStoryId : null;
-    this.newsroomSelectedStoryId = selectedStoryId;
+    this.newsroomCache = shareEqual(this.newsroomCache ?? undefined, this.newsroom.snapshot());
     this.newsroomDirty = false;
-    this.newsroomCache = shareEqual(this.newsroomCache ?? undefined, { selectedStoryId, items });
     return this.newsroomCache;
+  }
+  private requestPriorityDuration(id: string): void {
+    const exact = this.exactCommandIdFor(id);
+    if (!exact || this.clipDurations.has(exact)) return;
+    this.failedDurationRequests.delete(exact);
+    this.durationQueue = this.durationQueue.filter((value) => value !== exact);
+    if (!Object.values(this.pendingDurationByChannel).includes(exact)) this.durationQueue.unshift(exact);
+    this.pumpDurationQueue();
+  }
+  private pushMosInventorySnapshot(): void {
+    const next = this.mosInventoryBridge.snapshot(this.inventory, this.settings.triaIp, this.connectionRequested, this.settings.frameRate),
+      old = this.lastMosInventory;
+    if (
+      old &&
+      old.clips === next.clips &&
+      old.complete === next.complete &&
+      old.loading === next.loading &&
+      old.frameRate === next.frameRate
+    )
+      return;
+    this.lastMosInventory = next;
+    this.mos?.updateInventorySnapshot?.(next);
   }
 
   private findInventoryClip(clipName: string): InventoryClip | null {
@@ -1211,6 +1269,7 @@ export class AppController {
   }
 
   private syncPlaylistChannelState(channel: ChannelId, state: PlayerState["state"]): void {
+    this.newsroom.syncChannelState(channel, state);
     const loadedPath = this.players[channel].loadedPath;
     this.state = this.storage.saveState({
       ...this.state,
@@ -1509,6 +1568,7 @@ export class AppController {
   private publishUpdate(): void {
     if (this.publishTimer) clearTimeout(this.publishTimer);
     this.publishTimer = null;
+    this.pushMosInventorySnapshot();
     const next = shareEqual(this.lastSnapshot ?? undefined, this.snapshot(false));
     // These collections are changed by replacement, so sharing their published
     // references also avoids walking unchanged rows on each later clock update.

@@ -64,7 +64,7 @@ describe("AppLogger", () => {
     await Promise.all(pending);
     const lines = (await readLogLines()).map((line) => JSON.parse(line));
     expect(lines.map((line) => line.message)).toEqual(["opengear.connected", "opengear.received", "opengear.disconnected"]);
-    expect(Object.keys(lines[0])).toEqual(["at", "level", "message"]);
+    expect(Object.keys(lines[0])).toEqual(["at", "level", "domain", "message"]);
     expect(lines[1].data).toMatchObject({ wireBase64: "YWJj", message: { type: "value" } });
     expect(lines[2].data).toBeUndefined();
   });

@@ -1486,3 +1486,34 @@ button {
   outline: 2px solid #31ce8a;
   outline-offset: 2px;
 }
+
+.newsroom-table th:nth-child(n + 4),
+.newsroom-table td:nth-child(n + 4) {
+  text-align: center;
+}
+.newsroom-table .online {
+  color: #31ce8a;
+}
+.newsroom-table .offline {
+  color: #d37d7d;
+}
+.newsroom-playback,
+.newsroom-channels {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.newsroom-channels .channel-chip {
+  padding: 3px 5px;
+  cursor: pointer;
+  font: inherit;
+}
+.newsroom-channels .selected {
+  color: #31ce8a;
+  border-color: #31ce8a;
+}
+.newsroom-validation-warning {
+  margin-inline-start: 6px;
+  color: #d8a844;
+  vertical-align: middle;
+}

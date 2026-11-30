@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { AppApi, AppSettings, AppUpdate, ChannelId, PersistedState } from "../shared/types.js";
+import type { AppApi, AppSettings, AppUpdate, NewsroomItemTarget, ChannelId, PersistedState } from "../shared/types.js";
 
 const api: AppApi = {
   getSnapshot: () => ipcRenderer.invoke("app:getSnapshot"),
@@ -11,7 +11,12 @@ const api: AppApi = {
   requestMosRundowns: () => ipcRenderer.invoke("app:requestMosRundowns"),
   loadMosRundown: (roID: string) => ipcRenderer.invoke("app:loadMosRundown", roID),
   removeOfflineMosRundown: (roID: string) => ipcRenderer.invoke("app:removeOfflineMosRundown", roID),
-  selectNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
+  selectNewsroomStory: (storyID: NewsroomItemTarget | string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
+  cueNewsroomStory: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:cueNewsroomStory", target),
+  playNewsroomStory: (target: NewsroomItemTarget) => ipcRenderer.invoke("app:playNewsroomStory", target),
+  setNewsroomStoryLoop: (target: NewsroomItemTarget, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", target, enabled),
+  assignNewsroomStoryChannel: (target: NewsroomItemTarget, channel: ChannelId) =>
+    ipcRenderer.invoke("app:assignNewsroomStoryChannel", target, channel),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
   selectPlaylistItem: (itemId: string) => ipcRenderer.invoke("app:selectPlaylistItem", itemId),

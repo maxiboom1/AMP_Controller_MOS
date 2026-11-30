@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.0.0`
+Version: `4.1.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -14,9 +14,10 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - TSL tally listener with on-air warning support.
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
-- Read-only Octopus Newsroom rundown/story browsing, selection, and live updates.
+- Octopus MOS-object creation, update, device-aware deletion, Content Sync, and persistent request receipts.
+- Object-based Newsroom rows with readiness, ITEM playback status, local A-D assignments, loop preferences, and cue/play shortcuts.
 - Live Octopus `roReplace` renumber updates without manually reloading the rundown.
-- Controller-owned A-D assignments, loop preferences, and shortcuts for Manual playlists.
+- Controller-owned A-D assignments, loop preferences, and shortcuts for Manual playlists and individual MOS object uses.
 - Optional display of skipped Octopus stories as gray rows.
 - Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
 - Single-instance startup protection that restores and focuses the running app when it is launched again.
@@ -74,14 +75,15 @@ Real inventory additions/removals appear in the status line. Bulk changes show c
 
 Footer indicators are ordered **OpenGear, MOS, AMP, TSL**. Settings uses the same compact indicators for its four MOS endpoints. The main-window MOS control manages the connection; the duplicate settings control has been removed. Checkboxes occupy individual rows, and shortcut bindings use 120 px input-first rows.
 
-Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
+Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
 
 ## Logging
 
-Existing daily JSON-line files remain in the application's `userData/logs` directory; open them from Settings. The existing Normal/Debug setting takes effect immediately without reconnecting openGear.
+Existing daily JSON-line files remain in the application's `userData/logs` directory; open them from Settings. Application, AMP (including openGear), and MOS each have independent Off/Normal/Debug controls that take effect immediately. Existing profiles inherit their previous level until changed.
 
-- **Normal:** openGear entries contain only timestamp, severity and event name, such as `opengear.connected`, `opengear.inventory.received`, `opengear.fallback.started` and `opengear.recovered`.
-- **Debug:** entries also include complete raw TX/RX, binary wire frames encoded as base64, and decoded JSON. Ignored openGear transport/timecode messages are retained only as raw Debug traffic.
+- **Off:** omit that domain's records.
+- **Normal:** keep lifecycle events and warnings. openGear entries contain timestamp, severity, domain and event name, such as `opengear.connected`, `opengear.inventory.received`, `opengear.fallback.started` and `opengear.recovered`.
+- **Debug:** include raw traffic for the selected protocol. AMP/openGear includes binary frames encoded as base64 and decoded JSON; MOS includes complete XML. Ignored openGear transport/timecode messages remain raw Debug traffic only.
 
 Writes are buffered, ordered and asynchronous; shutdown flushes pending records. Logging does not publish UI updates. [Architecture and validation](Documents/releases/2.1.0.md) describes cache, IPC and rendering behavior.
 
@@ -125,15 +127,29 @@ Build a portable Windows EXE:
 npm run package
 ```
 
-## Newsroom baseline
+## MOS objects and Newsroom
 
-Version 4.0.0 starts directly from **2.1.3 (969c428)** on branch **version-4.0.0**. It removes the old Octopus custom-column workflow while retaining the 2.1.3 AMP/OGP, repeat confirmation, incremental rendering, Manual playlist and tally foundation. The 3.1.0 MOS-object implementation remains on its existing branch for the next checkpoint.
+Version 4.1.0 selectively adapts the **3.1.0** MOS-object workflow to the cleaned **4.0.0 / 2.1.3** foundation on branch **version-4.0.0**. The AMP transport, OGP inventory/fallback, LoopController, incremental rendering, Manual playlists, tally and on-air protection retain the 2.1.3 architecture. The 3.1.0 branch remains preserved as a reference.
 
-Newsroom shows story numbers and titles, selection, skipped-story filtering and live rundown edits. It does not derive clip IDs from story titles or custom columns, route stories to channels, or provide story cue/play/loop controls. Manual playlist A-D assignments, shortcuts and channel transport controls remain available. MOS-object creation/catalog/playback integration is deferred until this baseline is reviewed.
+Create a VIDEO object on the configured Octopus device using the exact Tria clip ID as its Name. The controller assigns an immutable object ID, rejects duplicate names, and publishes readiness only from a complete current inventory with a positive actual duration. Planned Octopus duration does not make missing media ready. The catalog is created by Octopus requests; Tria inventory is not automatically published as Media objects.
 
-Retired configuration and operator overrides are archived before removal, preserving Manual playlists, DEV connection settings and other stored state. See [Newsroom baseline operation and architecture](docs/newsroom-baseline.md).
+Newsroom shows matching MOS object items from the selected rundown, with story numbers/titles, Ready and MOS status, loop, cue/play and local A-D controls. Click the assigned channel again to clear it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. Status feedback covers all active cached rundowns; the UI displays one selected rundown.
+
+Retired column-based state stays archived and is never converted to object assignments. Existing 3.x catalogs and real per-item preferences are reused, preserving immutable IDs, Manual playlists, DEV settings and runtime files. Use device-aware Media **Delete** so a later Content Sync cannot restore an object deleted only in Octopus. Octopus currently acknowledges an empty item channel without clearing its displayed label; local clearing still works.
+
+See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
 ## Changelog
+
+### 4.1.0 — 2026-11-30
+
+- Ported 3.1.0 MOS-object create/update/delete, duplicate rejection, ACK retries, durable receipts/tombstones, restart recovery and catalog-only Content Sync into the 4.x baseline.
+- Added configured-device object intake, partial story-edit merging, independent per-use assignments/loop/playback ownership and ITEM-only status feedback across active rundowns.
+- Restored object-based Newsroom controls through the existing LoopController and keyed incremental updates. Kept custom-column routing, title fallbacks and column writeback retired.
+- Guarded readiness against incomplete/stale inventory and empty AMP fallback after a populated OGP baseline; positive actual duration is required. Added independent Application/AMP/MOS logging controls without changing buffered writes.
+- Reuse actual 3.x object state without migrating archived column assignments. No automatic Tria Media publication, proxies or thumbnails.
+- Validation: 189 offline tests, type checking, lint, formatting, rendered Manual/Newsroom loop checks and Windows x64 unpacked packaging. Live DEV metadata create, duplicate rejection, immutable-ID update and device-aware delete passed; the temporary object was removed and existing objects were unchanged. Tria playback was not exercised.
+- Known Octopus limitation: empty `itemChannel` is acknowledged but may retain the previous channel label in Octopus.
 
 ### 4.0.0 — 2026-11-30
 

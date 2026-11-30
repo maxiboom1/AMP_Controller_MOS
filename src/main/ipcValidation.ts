@@ -64,7 +64,9 @@ export function sanitizeSettings(value: unknown): AppSettings {
     tallyPort: tallyPort > 0 ? tallyPort : defaultSettings.tallyPort,
     tallyChannelIds,
     onAirGuardEnabled: input.onAirGuardEnabled !== false,
-    loggingLevel: input.loggingLevel === "debug" ? "debug" : "normal",
+    loggingLevel: input.loggingLevel === "off" || input.loggingLevel === "debug" ? input.loggingLevel : "normal",
+    ampLoggingLevel: protocolLevel(input.ampLoggingLevel, input.loggingLevel),
+    mosLoggingLevel: protocolLevel(input.mosLoggingLevel, input.loggingLevel),
     mos: sanitizeMosSettings(input.mos),
     shortcuts
   };
@@ -118,4 +120,8 @@ export function sanitizePersistedState(value: unknown): PersistedState {
     selectedItemId: selectedItemId && playlist.some((item) => item.id === selectedItemId) ? selectedItemId : null,
     selectedFolder: stringValue(input.selectedFolder, defaultState.selectedFolder).trim()
   };
+}
+
+function protocolLevel(value: unknown, legacy: unknown): AppSettings["loggingLevel"] {
+  return value === "off" || value === "normal" || value === "debug" ? value : legacy === "debug" ? "debug" : "normal";
 }

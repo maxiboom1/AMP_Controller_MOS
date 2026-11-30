@@ -60,17 +60,19 @@ export function diffSnapshot(before: AppSnapshot, after: AppSnapshot): AppUpdate
   if (Object.keys(state).length) update.state = state;
   const newsroom: NonNullable<AppUpdate["newsroom"]> = {};
   if (before.newsroom.selectedStoryId !== after.newsroom.selectedStoryId) newsroom.selectedStoryId = after.newsroom.selectedStoryId;
-  const items = collectionUpdate(before.newsroom.items, after.newsroom.items, (item) => item.storyID);
+  const items = collectionUpdate(before.newsroom.items, after.newsroom.items, (item) => item.runtimeID);
   if (items) newsroom.items = items;
   if (Object.keys(newsroom).length) update.newsroom = newsroom;
   const mos: NonNullable<AppUpdate["mos"]> = {};
   for (const key of Object.keys(after.mos) as Array<keyof AppSnapshot["mos"]>) {
-    if (!["debugLog", "availableRundowns", "rundownStories"].includes(key) && before.mos[key] !== after.mos[key])
+    if (!["debugLog", "availableRundowns", "rundownStories", "objects"].includes(key) && before.mos[key] !== after.mos[key])
       Object.assign(mos, { [key]: after.mos[key] });
   }
   const debugLog = collectionUpdate(before.mos.debugLog, after.mos.debugLog, (item) => item.id);
   const availableRundowns = collectionUpdate(before.mos.availableRundowns, after.mos.availableRundowns, (item) => item.roID);
   const rundownStories = collectionUpdate(before.mos.rundownStories, after.mos.rundownStories, (item) => item.storyID);
+  const objects = collectionUpdate(before.mos.objects ?? [], after.mos.objects ?? [], (item) => item.objID);
+  if (objects) mos.objects = objects;
   if (debugLog) mos.debugLog = debugLog;
   if (availableRundowns) mos.availableRundowns = availableRundowns;
   if (rundownStories) mos.rundownStories = rundownStories;
@@ -96,6 +98,7 @@ export function applyUpdate(snapshot: AppSnapshot, update: AppUpdate): AppSnapsh
       ? {
           ...snapshot.mos,
           ...update.mos,
+          objects: applyCollection(snapshot.mos.objects ?? [], update.mos.objects, (item) => item.objID),
           debugLog: applyCollection(snapshot.mos.debugLog, update.mos.debugLog, (item) => item.id),
           availableRundowns: applyCollection(snapshot.mos.availableRundowns, update.mos.availableRundowns, (item) => item.roID),
           rundownStories: applyCollection(snapshot.mos.rundownStories, update.mos.rundownStories, (item) => item.storyID)
@@ -115,7 +118,7 @@ export function applyUpdate(snapshot: AppSnapshot, update: AppUpdate): AppSnapsh
       ? {
           ...snapshot.newsroom,
           ...update.newsroom,
-          items: applyCollection(snapshot.newsroom.items, update.newsroom.items, (item) => item.storyID)
+          items: applyCollection(snapshot.newsroom.items, update.newsroom.items, (item) => item.runtimeID)
         }
       : snapshot.newsroom
   };

@@ -20,8 +20,6 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto("http://127.0.0.1:5181/tests/loop-display/index.html");
   await page.waitForSelector("#manual .loop-toggle");
-  assert.equal(await page.locator("#newsroom button").count(), 0);
-  assert.match(await page.locator("#newsroom").innerText(), /Read-only rundown/);
   await page.clock.install();
   await page.clock.pauseAt(new Date());
   const render = (value) => page.evaluate((input) => window.loopFixture.render(input), value);
@@ -33,7 +31,7 @@ try {
     loopSource: repeatMode === null ? "unknown" : "opengear"
   });
   const inline = async (on, pending = false, unknown = false) => {
-    for (const mode of ["manual"]) {
+    for (const mode of ["manual", "newsroom"]) {
       const value = await page.locator(`#${mode} .loop-toggle`).evaluate((button) => ({
         on: button.getAttribute("aria-pressed") === "true",
         pending: button.getAttribute("aria-busy") === "true",
@@ -94,11 +92,15 @@ try {
   await advance(1);
   await inline(true);
   const transitions = await page.evaluate(() => window.loopTransitions.filter((id) => id !== "player"));
-  assert.deepEqual(transitions.sort(), ["manual"]);
+  assert.deepEqual(transitions.sort(), ["manual", "newsroom"]);
 
   await render({ preference: false, feedback: feedback(0) });
   await page.locator("#manual .loop-toggle").evaluate((button) => button.click());
-  assert.deepEqual(await page.evaluate(() => window.loopFixture.commands.splice(0)), [{ kind: "Manual", enabled: true }]); // Buttons use live Off feedback even while the display still says On.
+  await page.locator("#newsroom .loop-toggle").evaluate((button) => button.click());
+  assert.deepEqual(await page.evaluate(() => window.loopFixture.commands.splice(0)), [
+    { kind: "Manual", enabled: true },
+    { kind: "Newsroom", enabled: true }
+  ]); // Buttons use live Off feedback even while the display still says On.
   await render({ preference: false, feedback: feedback(0, true, true) });
   await page.locator("#manual .loop-toggle").evaluate((button) => button.click());
   assert.deepEqual(await page.evaluate(() => window.loopFixture.commands.splice(0)), [{ kind: "Manual", enabled: false }]);
@@ -135,6 +137,7 @@ try {
   await page.locator("#manual .loop-toggle").focus();
   assert.equal(await page.locator("#manual .loop-toggle").evaluate((button) => getComputedStyle(button).outlineColor), "rgb(49, 206, 138)");
   assert.deepEqual(errors, []);
+  await page.screenshot({ path: ".tools/mos-object-ui.png", fullPage: true });
   console.log(
     "Loop display passed: settled feedback, no inline pending border, player pending and keyboard focus retained, live click targets, unknown timeout, repeat modes and timer cancellation."
   );

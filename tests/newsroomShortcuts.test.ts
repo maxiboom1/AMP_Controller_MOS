@@ -13,27 +13,30 @@ beforeEach(() => vi.stubGlobal("HTMLElement", class {}));
 afterEach(() => vi.unstubAllGlobals());
 
 describe("keyboard mode boundary", () => {
-  it("allows Newsroom navigation while play, cue, loop and assignment keys do nothing", () => {
+  it("targets the selected MOS item for cue, play, loop, assignment and navigation", () => {
     let listener: (event: unknown) => void = () => {};
-    const select = vi.fn();
+    const api = {
+      selectNewsroomStory: vi.fn(),
+      cueNewsroomStory: vi.fn(),
+      playNewsroomStory: vi.fn(),
+      setNewsroomStoryLoop: vi.fn(),
+      assignNewsroomStoryChannel: vi.fn()
+    };
     vi.stubGlobal("window", {
-      tria: { selectNewsroomStory: select },
+      tria: api,
       addEventListener: (_name: string, fn: typeof listener) => {
         listener = fn;
       }
     });
-    useNewsroomShortcuts({
-      settings: defaultSettings,
-      newsroom: { selectedStoryId: "one", items: [{ storyID: "one" }, { storyID: "two" }] }
-    } as AppSnapshot);
-    for (const code of ["Enter", "Space", "KeyL", "Digit1", "Digit2", "Digit3", "Digit4"]) {
-      const event = { code, target: null, preventDefault: vi.fn() };
-      listener(event);
-      expect(event.preventDefault).not.toHaveBeenCalled();
-    }
-    expect(select).not.toHaveBeenCalled();
-    listener({ code: "ArrowDown", target: null, preventDefault: vi.fn() });
-    expect(select).toHaveBeenCalledWith("two");
+    const one = { runtimeID: "r1", storyID: "same", itemID: "i1", objID: "o1", loop: false },
+      two = { ...one, runtimeID: "r2", itemID: "i2" };
+    useNewsroomShortcuts({ settings: defaultSettings, newsroom: { selectedStoryId: "r1", items: [one, two] } } as AppSnapshot);
+    for (const code of ["Enter", "Space", "KeyL", "Digit2", "ArrowDown"]) listener({ code, target: null, preventDefault: vi.fn() });
+    expect(api.cueNewsroomStory).toHaveBeenCalledWith(one);
+    expect(api.playNewsroomStory).toHaveBeenCalledWith(one);
+    expect(api.setNewsroomStoryLoop).toHaveBeenCalledWith(one, true);
+    expect(api.assignNewsroomStoryChannel).toHaveBeenCalledWith(one, "B");
+    expect(api.selectNewsroomStory).toHaveBeenCalledWith(expect.objectContaining({ runtimeID: "r2", itemID: "i2" }));
   });
 
   it("retains manual operator A-D assignment shortcuts", () => {

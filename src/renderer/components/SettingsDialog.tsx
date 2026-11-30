@@ -373,24 +373,29 @@ export function SettingsDialog({
               <div className="settings-pane">
                 <div className="settings-grid">
                   <div className="settings-wide">
-                    <div className="settings-subhead">Logging level</div>
-                    <div className="segmented-control">
-                      <button
-                        className={classNames(settings.loggingLevel === "normal" && "selected")}
-                        onClick={() => onChange({ ...settings, loggingLevel: "normal" })}
-                      >
-                        Normal
-                      </button>
-                      <button
-                        className={classNames(settings.loggingLevel === "debug" && "selected")}
-                        onClick={() => onChange({ ...settings, loggingLevel: "debug" })}
-                      >
-                        Debug
-                      </button>
-                    </div>
-                    <p className="helper-text">
-                      Turn Debug off during normal operation. It records high-volume protocol traffic and can create large local log files.
-                    </p>
+                    {(
+                      [
+                        ["loggingLevel", "Application"],
+                        ["ampLoggingLevel", "AMP / OGP"],
+                        ["mosLoggingLevel", "MOS"]
+                      ] as const
+                    ).map(([key, label]) => (
+                      <div key={key}>
+                        <div className="settings-subhead">{label}</div>
+                        <div className="segmented-control">
+                          {(["off", "normal", "debug"] as const).map((level) => (
+                            <button
+                              key={level}
+                              className={classNames(settings[key] === level && "selected")}
+                              onClick={() => onChange({ ...settings, [key]: level })}
+                            >
+                              {level[0].toUpperCase() + level.slice(1)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <p className="helper-text">MOS Debug records complete XML. Each selector takes effect when settings are saved.</p>
                   </div>
                 </div>
               </div>

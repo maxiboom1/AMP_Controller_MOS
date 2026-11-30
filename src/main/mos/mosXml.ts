@@ -1,5 +1,5 @@
-import { XMLParser } from "fast-xml-parser";
-import type { MosSettings } from "../../shared/types.js";
+import { XMLBuilder, XMLParser } from "fast-xml-parser";
+import type { ChannelId, MosObjectRecord, MosSettings } from "../../shared/types.js";
 
 const parserOptions = {
   ignoreAttributes: false,
@@ -11,6 +11,12 @@ const parserOptions = {
 } as unknown as ConstructorParameters<typeof XMLParser>[0];
 
 const parser = new XMLParser(parserOptions);
+const builder = new XMLBuilder({
+  ignoreAttributes: false,
+  attributeNamePrefix: "@_",
+  suppressEmptyNode: false,
+  format: true
+});
 
 const MOS_HEADER_KEYS = new Set(["mosID", "ncsID", "messageID"]);
 
@@ -34,6 +40,14 @@ export function getMosMessageID(parsed: unknown): string {
 
 export function findRoID(parsed: unknown): string | null {
   return findKeyValue(parsed, "roID");
+}
+
+export function findObjID(parsed: unknown): string | null {
+  return findKeyValue(parsed, "objID");
+}
+
+export function getMosMessageBody(parsed: unknown, messageType: string): Record<string, unknown> | null {
+  return asRecord(getMosRoot(parsed)?.[messageType]);
 }
 
 export function buildHeartbeat(settings: MosSettings): string {
@@ -95,6 +109,82 @@ export function buildRoReq(settings: MosSettings, roID: string, messageID: numbe
 </mos>`;
 }
 
+export function buildMosAck(
+  settings: MosSettings,
+  messageID: string | number,
+  accepted: boolean,
+  description: string,
+  objID?: string
+): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosAck: {
+        status: accepted ? "ACK" : "NACK",
+        statusDescription: description,
+        ...(objID ? { objID } : {})
+      }
+    }
+  });
+}
+
+export function buildMosObj(settings: MosSettings, object: MosObjectRecord, messageID: string | number): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosObj: mosObjectPayload(object)
+    }
+  });
+}
+
+export function buildMosListAll(settings: MosSettings, objects: MosObjectRecord[], messageID: string | number): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      mosListAll: {
+        obj: objects.map(mosObjectPayload)
+      }
+    }
+  });
+}
+
+export function buildRoElementStat(
+  settings: MosSettings,
+  input: {
+    roID: string;
+    storyID: string;
+    itemID: string;
+    objID: string;
+    status: "NOT READY" | "READY" | "CUE" | "PLAY" | "STOP";
+    itemChannel: ChannelId | null;
+  },
+  messageID: string | number
+): string {
+  return builder.build({
+    mos: {
+      mosID: settings.mosID,
+      ncsID: settings.ncsID,
+      messageID,
+      roElementStat: {
+        "@_element": "ITEM",
+        roID: input.roID,
+        storyID: input.storyID,
+        itemID: input.itemID,
+        objID: input.objID,
+        itemChannel: input.itemChannel ?? "",
+        status: input.status,
+        time: new Date().toISOString()
+      }
+    }
+  });
+}
+
 function getMosRoot(parsed: unknown): Record<string, unknown> | null {
   if (!parsed || typeof parsed !== "object") {
     return null;
@@ -146,4 +236,26 @@ function stringifyValue(value: unknown): string {
 
 function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function mosObjectPayload(object: MosObjectRecord): Record<string, unknown> {
+  return {
+    objID: object.objID,
+    objSlug: object.objSlug,
+    objType: object.objType,
+    objTB: object.objTB,
+    objRev: object.objRev,
+    objDur: object.objDur,
+    status: object.status,
+    objAir: object.objAir,
+    createdBy: object.createdBy,
+    created: object.created,
+    changedBy: object.changedBy,
+    changed: object.changed,
+    description: object.objSlug
+  };
 }

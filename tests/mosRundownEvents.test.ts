@@ -4,9 +4,9 @@ import { applyRundownEvent, type MosRundownEventState } from "../src/main/mos/mo
 import { parseMosXml } from "../src/main/mos/mosXml.js";
 
 const baseStories: MosRundownStory[] = [
-  { storyID: "a", storySlug: "A", storyNum: "1", skipped: false, raw: { storyID: "a", storySlug: "A" } },
-  { storyID: "b", storySlug: "B", storyNum: "2", skipped: false, raw: { storyID: "b", storySlug: "B" } },
-  { storyID: "c", storySlug: "C", storyNum: "3", skipped: false, raw: { storyID: "c", storySlug: "C" } }
+  { storyID: "a", storySlug: "A", storyNum: "1", skipped: false, items: [], raw: { storyID: "a", storySlug: "A" } },
+  { storyID: "b", storySlug: "B", storyNum: "2", skipped: false, items: [], raw: { storyID: "b", storySlug: "B" } },
+  { storyID: "c", storySlug: "C", storyNum: "3", skipped: false, items: [], raw: { storyID: "c", storySlug: "C" } }
 ];
 
 function state(): MosRundownEventState {
@@ -20,6 +20,29 @@ function state(): MosRundownEventState {
 }
 
 describe("MOS rundown event updates", () => {
+  it.each(["roStorySend", "roStoryReplace", "roStoryInsert", "roStoryAppend", "roElementAction INSERT", "roElementAction REPLACE"])(
+    "preserves DEV items and excludes production items in %s",
+    (event) => {
+      const [type, operation] = event.split(" ");
+      const story = `<story><storyID>a</storyID><storySlug>DEV edit</storySlug><storyBody>
+        <storyItem><itemID>dev</itemID><mosID>dev</mosID><objID>o1</objID></storyItem>
+        <storyItem><itemID>other</itemID><mosID>ABSMOS</mosID><objID>o2</objID></storyItem>
+      </storyBody></story>`;
+      const body = operation ? `<element_source>${story}</element_source>` : story;
+      const result = applyRundownEvent(
+        state(),
+        type,
+        parseMosXml(`<mos><${type}${operation ? ` operation="${operation}"` : ""}><roID>12</roID>${body}</${type}></mos>`),
+        undefined,
+        "DEV"
+      );
+      expect(result.applied).toBe(true);
+      expect(result.rundownStories.find((story) => story.storyID === "a")?.items).toEqual([
+        expect.objectContaining({ itemID: "dev", mosID: "dev", objID: "o1" })
+      ]);
+    }
+  );
+
   it("updates a selected rundown slug from roMetadataReplace", () => {
     const result = applyRundownEvent(
       state(),
@@ -140,6 +163,7 @@ describe("MOS rundown event updates", () => {
     );
 
     expect(result.rundownStories.map((story) => story.storySlug)).toEqual(["A", "333", "C"]);
+    expect(result.rundownStories[1]).toMatchObject({ items: [] });
     expect(result.rundownStories[1]).not.toHaveProperty("mosVtrChannel");
   });
 
@@ -166,6 +190,66 @@ describe("MOS rundown event updates", () => {
     );
 
     expect(result.rundownStories[1]).toMatchObject({ storySlug: "B NESTED", storyNum: "9" });
+  });
+
+  it("keeps an edited MOS story populated across the Octopus replace and story-send sequence", () => {
+    const replaced = applyRundownEvent(
+      state(),
+      "roStoryReplace",
+      parseMosXml(`
+        <mos><roStoryReplace><roID>12</roID><storyID>b</storyID><story>
+          <storyID>b</storyID><storySlug>B</storySlug>
+          <item><itemID>4</itemID><itemSlug>test-clip</itemSlug><objID>ABSMOS-object</objID><mosID>ABSMOS</mosID></item>
+        </story></roStoryReplace></mos>
+      `)
+    );
+    const result = applyRundownEvent(
+      replaced,
+      "roStorySend",
+      parseMosXml(`
+        <mos><roStorySend><roID>12</roID><storyID>b</storyID><storySlug>B</storySlug>
+          <storyBody><p><pi>VTR</pi></p><storyItem>
+            <itemID>4</itemID><itemSlug>test-clip</itemSlug><objID>ABSMOS-object</objID><mosID>ABSMOS</mosID>
+          </storyItem></storyBody>
+        </roStorySend></mos>
+      `)
+    );
+
+    expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "b", "c"]);
+    expect(result.rundownStories[1].items).toEqual([
+      expect.objectContaining({ itemID: "4", objID: "ABSMOS-object", objSlug: "test-clip" })
+    ]);
+  });
+
+  it("preserves existing MOS items when a partial story send omits item data", () => {
+    const withObject: MosRundownEventState = {
+      ...state(),
+      rundownStories: baseStories.map((story) =>
+        story.storyID === "b"
+          ? {
+              ...story,
+              items: [
+                {
+                  itemID: "4",
+                  itemSlug: "test-clip",
+                  objID: "ABSMOS-object",
+                  objSlug: "test-clip",
+                  mosID: "ABSMOS",
+                  raw: {}
+                }
+              ]
+            }
+          : story
+      )
+    };
+    const result = applyRundownEvent(
+      withObject,
+      "roStorySend",
+      parseMosXml("<mos><roStorySend><roID>12</roID><storyID>b</storyID><storySlug>B UPDATED</storySlug></roStorySend></mos>")
+    );
+
+    expect(result.rundownStories[1]).toMatchObject({ storySlug: "B UPDATED" });
+    expect(result.rundownStories[1].items).toEqual(withObject.rundownStories[1].items);
   });
 
   it("moves a story from Octopus roStoryMove repeated storyID values", () => {
@@ -208,7 +292,7 @@ describe("MOS rundown event updates", () => {
     );
 
     expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "x", "b", "c"]);
-    expect(result.rundownStories[1]).toMatchObject({ storySlug: "bbb" });
+    expect(result.rundownStories[1]).toMatchObject({ storySlug: "bbb", items: [] });
   });
 
   it("deletes a story from Octopus roStoryDelete", () => {

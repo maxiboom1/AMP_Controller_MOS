@@ -3,15 +3,16 @@ import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { LoggingLevel } from "../shared/types.js";
 
+export type LogDomain = "app" | "amp" | "mos";
 export class AppLogger {
   private logDir = "";
-  private level: LoggingLevel = "normal";
+  private levels: Record<LogDomain, LoggingLevel> = { app: "normal", amp: "normal", mos: "normal" };
   private pending: Array<{ file: string; line: string; resolve: () => void }> = [];
   private timer: NodeJS.Timeout | null = null;
   private writing: Promise<void> = Promise.resolve();
 
   get isDebug(): boolean {
-    return this.level === "debug";
+    return this.levels.amp === "debug";
   }
 
   async init(): Promise<void> {
@@ -24,15 +25,27 @@ export class AppLogger {
   }
 
   setLevel(level: LoggingLevel): void {
-    this.level = level;
+    this.levels = { app: level, amp: level, mos: level };
   }
 
-  async write(level: "INFO" | "WARN" | "ERROR" | "TX" | "RX", message: string, data?: unknown): Promise<void> {
+  setLevels(levels: Record<LogDomain, LoggingLevel>): void {
+    this.levels = { ...levels };
+  }
+
+  async write(level: "INFO" | "WARN" | "ERROR" | "TX" | "RX", message: string, data?: unknown, domain?: LogDomain): Promise<void> {
     if (!this.logDir) {
       return;
     }
-    if ((level === "TX" || level === "RX") && this.level !== "debug") {
+    const resolvedDomain = domain ?? (message.startsWith("opengear.") ? "amp" : "app");
+    const configured = this.levels[resolvedDomain];
+    if (configured === "off" || ((level === "TX" || level === "RX") && configured !== "debug")) {
       return;
+    }
+    let logData = data;
+    if (configured !== "debug") {
+      if (message.startsWith("opengear.")) logData = undefined;
+      else if (resolvedDomain === "mos" && data && typeof data === "object" && !Array.isArray(data))
+        logData = Object.fromEntries(Object.entries(data).filter(([key]) => key !== "rawXml" && key !== "parsed"));
     }
 
     const date = new Date();
@@ -40,8 +53,9 @@ export class AppLogger {
     const line = JSON.stringify({
       at: date.toISOString(),
       level,
+      domain: resolvedDomain,
       message,
-      data: message.startsWith("opengear.") && !this.isDebug ? undefined : data
+      data: logData
     });
 
     return new Promise<void>((resolve) => {

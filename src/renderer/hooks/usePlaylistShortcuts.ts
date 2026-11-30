@@ -94,9 +94,11 @@ export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = tru
         return;
       }
 
+      const shortcuts = snapshot.settings.shortcuts;
       const selectedId = snapshot.newsroom.selectedStoryId;
+      const selectedItem = snapshot.newsroom.items.find((item) => item.runtimeID === selectedId);
       const code = event.code;
-      const currentIndex = snapshot.newsroom.items.findIndex((item) => item.storyID === selectedId);
+      const currentIndex = snapshot.newsroom.items.findIndex((item) => item.runtimeID === selectedId);
 
       if (code === "ArrowUp" || code === "ArrowDown") {
         event.preventDefault();
@@ -111,8 +113,39 @@ export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = tru
             : code === "ArrowUp"
               ? Math.max(0, currentIndex - 1)
               : Math.min(snapshot.newsroom.items.length - 1, currentIndex + 1);
-        void window.tria.selectNewsroomStory(snapshot.newsroom.items[nextIndex].storyID);
+        const next = snapshot.newsroom.items[nextIndex];
+        void window.tria.selectNewsroomStory({
+          runtimeID: next.runtimeID,
+          storyID: next.storyID,
+          itemID: next.itemID,
+          objID: next.objID
+        });
         return;
+      }
+
+      if (code === shortcuts.cue && selectedItem) {
+        event.preventDefault();
+        void window.tria.cueNewsroomStory(selectedItem);
+      }
+      if (code === shortcuts.play && selectedItem) {
+        event.preventDefault();
+        void window.tria.playNewsroomStory(selectedItem);
+      }
+      if (code === shortcuts.loop && selectedId) {
+        event.preventDefault();
+        const item = snapshot.newsroom.items.find((entry) => entry.runtimeID === selectedId);
+        if (item) {
+          void window.tria.setNewsroomStoryLoop(item, nextLoop(item.loop, item.loopFeedback));
+        }
+      }
+
+      const assignment = CHANNELS.map(
+        (channel) => [shortcuts[`assign${channel}` as keyof typeof shortcuts], channel] as [string, ChannelId]
+      );
+      const match = assignment.find(([shortcut]) => shortcut === code);
+      if (match && selectedItem) {
+        event.preventDefault();
+        void window.tria.assignNewsroomStoryChannel(selectedItem, match[1]);
       }
     },
     [enabled, snapshot]
