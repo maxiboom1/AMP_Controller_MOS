@@ -114,31 +114,47 @@ The controller does not originate STORY/rundown statuses, `roReadyToAir`,
 `<itemChannel/>`. The tested Octopus build acknowledges it but can retain its old
 display label. No story replacement or legacy-column fallback is used to clear it.
 
-## Normal close
+## Intentional MOS disconnect and normal close
 
-After the operator accepts the existing exit confirmation, a temporary modal notice
-says **Updating Octopus Objects before shutdown. Please wait**. It closes
-automatically after the final status wait and log flush, without another operator
-action. The controller begins shutdown once, stops AMP polling/loop work and disconnects its Tria clients without
-issuing stop/eject commands. Before closing MOS, it sends ITEM **NOT READY** for
+The MOS Disconnect toggle shows **Updating Octopus Objects before MOS disconnect.
+Please wait** while the existing connection sends final availability updates.
+Confirmed normal app close uses the same operation with **before shutdown** in
+the notice. Each notice closes automatically afterward, without another operator
+action. Repeated requests share one operation, and connect requests cannot restart
+the sockets during the wait. MOS Disconnect leaves Tria AMP/OGP, polling, playback
+and tally running; normal app close stops those clients without issuing stop/eject
+commands. Before closing MOS, both paths send ITEM **NOT READY** for
 every valid use belonging to the configured MOS device across all active cached
 rundowns, including background rundowns and repeated uses of one object. Offline
 rundowns and other devices are excluded. The last published local channel is
 retained in each update.
 
-Queued obsolete rundown statuses are discarded so old CUE/PLAY/READY updates do
-not delay or overwrite the final state. While closing, ordinary playback feedback
-cannot publish CUE/PLAY/READY/STOP. The app waits up to two seconds for the final
-status queue to drain through matching acknowledgements, then disconnects MOS,
-flushes storage/logs and closes the window. Repeated close requests share the same
-shutdown work. An unavailable socket skips the wait; a lost connection or deadline
-is logged with the remaining count and never prevents exit indefinitely.
+Both paths also publish `mosObj` with `objAir=NOTREADY` for every non-deleted
+catalog object, including objects with no active rundown use. This updates the
+separate Octopus `obj.objAirReady` badge, rather than only its per-use transport
+status. IDs, names, durations and preferences are retained. Availability changes
+are persisted through the existing catalog API and increment `objRev`, so a later
+READY update has a newer revision. Deleted objects are never restored.
 
-These updates are per-item transport availability. They do not change persisted
-catalog `objAir`, duration, object revision, files or playlists, and they do not
-publish `mosObj` readiness changes. Normal startup resumes the existing readiness
-workflow. A crash, forced termination or network loss can prevent delivery of the
-last statuses; this mechanism does not provide crash detection.
+Obsolete queued statuses on both ports are discarded, with durable deletion
+tombstones retained for replay. While disconnecting and afterward, inventory
+snapshots continue to be cached but cannot restore READY; ordinary playback
+feedback cannot publish CUE/PLAY/READY/STOP. New object mutations receive a retry
+NACK during the final wait. The app waits up to two seconds total for both the
+media (`mosAck`) and rundown (`roAck`) queues to drain, then disconnects MOS.
+Normal close also flushes storage/logs and closes the application. An unavailable
+port does not block updates through the other port. Missing sockets, connection
+loss and timeout are logged with the undelivered count and cannot delay the
+operation indefinitely.
+
+Reconnect resets the guard, recalculates readiness from the current complete
+inventory and positive actual durations, and republishes non-deleted objects when
+the media socket connects. Without complete inventory, objects remain NOTREADY
+and keep their cached duration until validation is possible. Repeated
+disconnect/reconnect cycles work independently. Cue/play affect ITEM transport
+status only, leaving a valid available object's READY badge intact. No files or
+playlists are changed. A crash, forced termination or network loss can prevent
+delivery of final updates; this mechanism does not provide crash detection.
 
 ## Persistence, diagnostics and validation
 

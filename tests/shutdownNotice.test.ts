@@ -53,6 +53,13 @@ describe("shutdown notice", () => {
     expect(notice.destroy).toHaveBeenCalledOnce();
   });
 
+  it("uses a disconnect-specific notice for the MOS toggle", async () => {
+    await withShutdownNotice({} as BrowserWindow, async () => undefined, true);
+    expect(construct).toHaveBeenCalledWith(expect.objectContaining({ title: "Disconnecting MOS" }));
+    expect(decodeURIComponent(notice.loadURL.mock.calls[0][0])).toContain("Updating Octopus Objects before MOS disconnect. Please wait");
+    expect(notice.destroy).toHaveBeenCalledOnce();
+  });
+
   it("removes the notice if shutdown fails", async () => {
     await expect(withShutdownNotice({} as BrowserWindow, () => Promise.reject(new Error("shutdown failed")))).rejects.toThrow(
       "shutdown failed"

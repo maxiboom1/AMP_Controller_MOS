@@ -1,23 +1,23 @@
 import { BrowserWindow } from "electron";
 
-const noticeHtml = `<!doctype html>
+const noticeHtml = (disconnect: boolean): string => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>Closing AMP Controller</title>
+<title>${disconnect ? "Disconnecting MOS" : "Closing AMP Controller"}</title>
 <style>
   body { margin: 0; padding: 28px; background: #1a1a1a; color: #eeeeee;
     font: 15px/1.5 "Segoe UI", sans-serif; }
   p { margin: 0; }
 </style>
-<body><p role="status">Updating Octopus Objects before shutdown. Please wait</p></body>
+<body><p role="status">Updating Octopus Objects before ${disconnect ? "MOS disconnect" : "shutdown"}. Please wait</p></body>
 </html>`;
 
-export async function withShutdownNotice(parent: BrowserWindow, shutdown: () => Promise<void>): Promise<void> {
+export async function withShutdownNotice(parent: BrowserWindow, shutdown: () => Promise<void>, disconnect = false): Promise<void> {
   const notice = new BrowserWindow({
     parent,
     modal: true,
-    width: 460,
+    width: disconnect ? 520 : 460,
     height: 160,
     show: false,
     resizable: false,
@@ -26,7 +26,7 @@ export async function withShutdownNotice(parent: BrowserWindow, shutdown: () => 
     closable: false,
     skipTaskbar: true,
     autoHideMenuBar: true,
-    title: "Closing AMP Controller",
+    title: disconnect ? "Disconnecting MOS" : "Closing AMP Controller",
     backgroundColor: "#1a1a1a",
     webPreferences: {
       contextIsolation: true,
@@ -37,7 +37,7 @@ export async function withShutdownNotice(parent: BrowserWindow, shutdown: () => 
 
   try {
     try {
-      await notice.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(noticeHtml)}`);
+      await notice.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(noticeHtml(disconnect))}`);
       notice.show();
     } catch {
       // A notification failure must not prevent the final MOS updates or exit.

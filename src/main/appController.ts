@@ -102,6 +102,7 @@ export class AppController {
   private inventoryExactIndex = new Map<string, InventoryClip>();
   private shuttingDown = false;
   private shutdownPromise: Promise<void> | null = null;
+  private mosDisconnectPromise: Promise<AppSnapshot> | null = null;
   private readingMos: MosStatus | null = null;
   private inventoryCaches = new Map<string, InventoryClip[]>();
   private inventoryRefreshTimer: NodeJS.Timeout | null = null;
@@ -475,15 +476,29 @@ export class AppController {
   }
 
   connectMos(): AppSnapshot {
+    if (this.shuttingDown || this.mosDisconnectPromise) return this.snapshotAndBroadcast();
     this.mos?.connect();
     this.setStatus("info", "MOS connect requested");
     return this.snapshotAndBroadcast();
   }
 
-  disconnectMos(): AppSnapshot {
-    this.mos?.disconnect();
-    this.setStatus("info", "MOS disconnected");
-    return this.snapshotAndBroadcast();
+  disconnectMos(): Promise<AppSnapshot> {
+    if (this.mosDisconnectPromise) return this.mosDisconnectPromise;
+    this.setStatus("info", "Updating Octopus Objects before MOS disconnect. Please wait");
+    this.snapshotAndBroadcast();
+    this.mosDisconnectPromise = (this.mos?.prepareForDisconnect() ?? Promise.resolve())
+      .catch((error: unknown) => {
+        void this.logger.write("WARN", "MOS disconnect readiness failed", { error: String(error) }, "mos");
+      })
+      .then(() => {
+        this.mos?.disconnect();
+        this.setStatus("info", "MOS disconnected");
+        return this.snapshotAndBroadcast();
+      })
+      .finally(() => {
+        this.mosDisconnectPromise = null;
+      });
+    return this.mosDisconnectPromise;
   }
 
   requestMosRundowns(): AppSnapshot {

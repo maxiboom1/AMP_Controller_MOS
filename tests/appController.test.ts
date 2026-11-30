@@ -164,6 +164,7 @@ class FakeMos {
   updateInventorySnapshot = vi.fn();
   updateSettings = vi.fn();
   prepareForShutdown = vi.fn(async () => undefined);
+  prepareForDisconnect = vi.fn(async () => undefined);
   shutdown = vi.fn();
 }
 
@@ -1085,6 +1086,37 @@ describe("AppController transport state", () => {
     await closing;
     expect(mos.prepareForShutdown).toHaveBeenCalledOnce();
     expect(mos.shutdown).toHaveBeenCalledOnce();
+  });
+
+  it("waits for final MOS disconnect updates once without touching Tria and blocks reconnect until finished", async () => {
+    const mos = new FakeMos();
+    let finish!: () => void;
+    mos.prepareForDisconnect.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    const { controller, amp } = createController({ playlist: [], selectedItemId: null, selectedFolder: "" }, { mos });
+    const disconnectAmp = vi.spyOn(amp, "disconnect");
+    const request = controller.disconnectMos();
+    expect(controller.disconnectMos()).toBe(request);
+    controller.connectMos();
+    expect(mos.connect).not.toHaveBeenCalled();
+    expect(controller.snapshot().status.text).toContain("Updating Octopus Objects");
+    expect(mos.disconnect).not.toHaveBeenCalled();
+    finish();
+    await request;
+    expect(mos.prepareForDisconnect).toHaveBeenCalledOnce();
+    expect(mos.disconnect).toHaveBeenCalledOnce();
+    expect(disconnectAmp).not.toHaveBeenCalled();
+    expect(amp.sent).toEqual([]);
+    controller.connectMos();
+    expect(mos.connect).toHaveBeenCalledOnce();
+  });
+
+  it("still disconnects MOS if final readiness preparation fails", async () => {
+    const mos = new FakeMos();
+    mos.prepareForDisconnect.mockRejectedValue(new Error("storage unavailable"));
+    const { controller, logger } = createController({ playlist: [], selectedItemId: null, selectedFolder: "" }, { mos });
+    await expect(controller.disconnectMos()).resolves.toBeDefined();
+    expect(mos.disconnect).toHaveBeenCalledOnce();
+    expect(logger.write).toHaveBeenCalledWith("WARN", "MOS disconnect readiness failed", expect.anything(), "mos");
   });
 
   it("still completes shutdown if MOS shutdown preparation fails", async () => {

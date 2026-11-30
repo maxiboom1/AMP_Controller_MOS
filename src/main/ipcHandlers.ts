@@ -1,5 +1,6 @@
-import { ipcMain } from "electron";
+import { BrowserWindow, ipcMain } from "electron";
 import type { AppSnapshot } from "../shared/types.js";
+import { withShutdownNotice } from "./shutdownNotice.js";
 
 export interface AppIpcController {
   getSnapshot: () => AppSnapshot;
@@ -8,7 +9,7 @@ export interface AppIpcController {
   connect: () => AppSnapshot;
   disconnect: () => AppSnapshot;
   connectMos: () => AppSnapshot;
-  disconnectMos: () => AppSnapshot;
+  disconnectMos: () => Promise<AppSnapshot>;
   requestMosRundowns: () => AppSnapshot;
   loadMosRundown: (roID: unknown) => AppSnapshot;
   removeOfflineMosRundown: (roID: unknown) => AppSnapshot;
@@ -34,6 +35,7 @@ export interface AppIpcController {
 }
 
 export function installAppIpc(controller: AppIpcController): void {
+  let mosDisconnect: Promise<void> | null = null;
   const handle = (channel: string, listener: Parameters<typeof ipcMain.handle>[1]): void => {
     ipcMain.handle(channel, async (...args) => {
       const result = await listener(...args);
@@ -46,7 +48,17 @@ export function installAppIpc(controller: AppIpcController): void {
   handle("app:connect", async () => controller.connect());
   handle("app:disconnect", async () => controller.disconnect());
   handle("app:connectMos", async () => controller.connectMos());
-  handle("app:disconnectMos", async () => controller.disconnectMos());
+  handle("app:disconnectMos", (event) => {
+    if (mosDisconnect) return mosDisconnect;
+    const parent = BrowserWindow.fromWebContents(event.sender);
+    const disconnect = async (): Promise<void> => {
+      await controller.disconnectMos();
+    };
+    mosDisconnect = (parent ? withShutdownNotice(parent, disconnect, true) : disconnect()).finally(() => {
+      mosDisconnect = null;
+    });
+    return mosDisconnect;
+  });
   handle("app:requestMosRundowns", async () => controller.requestMosRundowns());
   handle("app:loadMosRundown", async (_event, roID: unknown) => controller.loadMosRundown(roID));
   handle("app:removeOfflineMosRundown", async (_event, roID: unknown) => controller.removeOfflineMosRundown(roID));

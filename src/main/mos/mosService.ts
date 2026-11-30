@@ -65,7 +65,8 @@ export class MosService {
   private messageID = 1;
   private connected = false;
   private closing = false;
-  private shutdownPreparation: Promise<void> | null = null;
+  private availabilitySuspended = false;
+  private availabilityPreparation: Promise<void> | null = null;
   private pendingAutoRundownRequest = false;
   private catalog: MosObjectCatalogService;
   private mediaQueue: MosAckQueue;
@@ -121,7 +122,7 @@ export class MosService {
       clips: snapshot.clips.map((clip) => ({ ...clip })),
       frameRate: Math.max(1, snapshot.frameRate)
     };
-    if (!snapshot.complete) {
+    if (!snapshot.complete || this.availabilitySuspended) {
       return;
     }
     for (const object of this.catalog.active()) {
@@ -155,6 +156,18 @@ export class MosService {
   }
 
   connect(): void {
+    if (this.connected && this.closing) return;
+    this.closing = false;
+    this.availabilitySuspended = false;
+    this.availabilityPreparation = null;
+    this.publishedElementState.clear();
+    if (this.inventorySnapshot.complete && !this.inventorySnapshot.loading) {
+      this.updateInventorySnapshot(this.inventorySnapshot);
+    } else {
+      for (const object of this.catalog.active()) {
+        this.catalog.setMediaState(object.objID, "NOTREADY", object.objDur);
+      }
+    }
     this.connected = true;
     this.pendingAutoRundownRequest = true;
     this.status.lastError = "";
@@ -176,6 +189,10 @@ export class MosService {
     }
     this.mediaQueue.setWritable(false);
     this.rundownQueue.setWritable(false);
+    this.mediaQueue.clear();
+    this.rundownQueue.clear();
+    this.objectMessageKeys.clear();
+    this.deletionMessageObjIDs.clear();
     void this.logger.write("INFO", "MOS service stopped", undefined, "mos");
     this.notify();
   }
@@ -365,14 +382,18 @@ export class MosService {
   }
 
   prepareForShutdown(): Promise<void> {
-    if (this.shutdownPreparation) return this.shutdownPreparation;
-    this.closing = true;
-    this.shutdownPreparation = this.sendShutdownStatuses();
-    return this.shutdownPreparation;
+    return this.prepareForDisconnect();
   }
 
-  private async sendShutdownStatuses(): Promise<void> {
-    if (!this.connected || !this.hasWritableRundownSocket()) return;
+  prepareForDisconnect(): Promise<void> {
+    if (this.availabilityPreparation) return this.availabilityPreparation;
+    this.closing = true;
+    this.availabilitySuspended = true;
+    this.availabilityPreparation = this.sendUnavailableStatuses();
+    return this.availabilityPreparation;
+  }
+
+  private async sendUnavailableStatuses(): Promise<void> {
     const updates = new Map<string, Parameters<MosService["publishItemStatus"]>[0]>();
     for (const rundown of this.activeRundowns()) {
       for (const story of rundown.stories) {
@@ -398,20 +419,39 @@ export class MosService {
         }
       }
     }
-    // Discard stale queued playback statuses; final per-use readiness wins on close.
+    // Discard obsolete publications on both ports; final availability wins.
     this.rundownQueue.clear();
+    this.mediaQueue.clear();
+    this.objectMessageKeys.clear();
+    this.deletionMessageObjIDs.clear();
     this.publishedElementState.clear();
-    for (const update of updates.values()) this.publishItemStatus(update);
-    const deadline = Date.now() + 2000;
-    let queue = this.rundownQueue.snapshot();
-    while ((queue.inFlight || queue.pending) && this.hasWritableRundownSocket() && Date.now() < deadline) {
-      await new Promise<void>((resolve) => setTimeout(resolve, 20));
-      queue = this.rundownQueue.snapshot();
+    const objects = this.catalog.active();
+    const skippedItems = this.connected && this.hasWritableRundownSocket() ? 0 : updates.size;
+    const skippedObjects = this.connected && this.hasWritableMediaSocket() ? 0 : objects.length;
+    for (const object of objects) {
+      const unavailable = this.catalog.setMediaState(object.objID, "NOTREADY", object.objDur) ?? object;
+      if (this.connected && this.hasWritableMediaSocket()) this.publishObject(unavailable);
     }
+    this.status.objects = this.catalog.all();
+    if (this.connected && this.hasWritableRundownSocket()) {
+      for (const update of updates.values()) this.publishItemStatus(update);
+    }
+    const deadline = Date.now() + 2000;
+    const remaining = (queue: MosAckQueue): number => {
+      const state = queue.snapshot();
+      return state.pending + (state.inFlight ? 1 : 0);
+    };
+    while (
+      Date.now() < deadline &&
+      ((remaining(this.rundownQueue) && this.hasWritableRundownSocket()) || (remaining(this.mediaQueue) && this.hasWritableMediaSocket()))
+    ) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    }
+    const undelivered = skippedItems + skippedObjects + remaining(this.rundownQueue) + remaining(this.mediaQueue);
     void this.logger.write(
-      queue.inFlight || queue.pending ? "WARN" : "INFO",
-      "MOS shutdown item statuses",
-      { items: updates.size, remaining: queue.pending + (queue.inFlight ? 1 : 0) },
+      undelivered ? "WARN" : "INFO",
+      "MOS final availability updates",
+      { items: updates.size, objects: objects.length, remaining: undelivered, skippedItems, skippedObjects },
       "mos"
     );
   }
@@ -516,6 +556,9 @@ export class MosService {
       (update.name === "mediaClient" || update.name === "mediaListener")
     ) {
       this.replayPendingDeletions();
+      if (!this.availabilitySuspended) {
+        for (const object of this.catalog.active()) this.publishObject(object);
+      }
     }
     this.tryAutoRequestRundowns();
     this.notify();
@@ -764,6 +807,12 @@ export class MosService {
   }
 
   private applyMediaPayload(messageType: string, incomingMessageID: string, parsed: unknown, source: MosEndpoint): void {
+    if (this.closing) {
+      if (messageType === "mosObjCreate" || messageType === "mosReqObjAction") {
+        this.sendMediaAck(source, incomingMessageID, false, "MOS disconnect in progress; retry after reconnect");
+      }
+      return;
+    }
     if (messageType === "mosReqAll") {
       const messageID = String(this.messageID++);
       const rawXml = buildMosListAll(this.settings.mos, this.catalog.active(), messageID);

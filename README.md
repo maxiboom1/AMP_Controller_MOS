@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.1.3`
+Version: `4.1.4`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -137,11 +137,18 @@ Newsroom shows matching MOS object items from the selected rundown using the 2.x
 
 Retired column-based state stays archived and is never converted to object assignments. Existing 3.x catalogs and real per-item preferences are reused, preserving immutable IDs, Manual playlists, DEV settings and runtime files. Use device-aware Media **Delete** so a later Content Sync cannot restore an object deleted only in Octopus. Octopus currently acknowledges an empty item channel without clearing its displayed label; local clearing still works.
 
-On a confirmed normal close, a temporary notice says **Updating Octopus Objects before shutdown. Please wait** while the controller sends ITEM-level **NOT READY** for its object uses across all active cached rundowns and waits up to two seconds for acknowledgements before disconnecting MOS. The notice closes automatically when shutdown finishes. Existing channel labels and catalog media readiness are preserved. Delivery is best effort if the connection drops or acknowledgements time out; a crash or forced termination cannot guarantee this final update.
+The MOS Disconnect toggle and confirmed normal close first send ITEM-level **NOT READY** for this device's uses across all active cached rundowns, plus `mosObj` updates with **objAir=NOTREADY** for every non-deleted catalog object. This clears both the transport label and Octopus's separate object READY badge. Durations, IDs, assignments and playlists are preserved; availability changes advance the persisted object revision. A temporary **Updating Octopus Objects before MOS disconnect. Please wait** notice (or **before shutdown** on close) remains until the final updates finish, with one shared two-second acknowledgement deadline for both MOS ports. MOS Disconnect leaves AMP/OGP playback and tally running. Reconnect republishes the catalog and restores READY only from complete, current inventory with a positive duration. Cue/play do not change object media readiness. Delivery is best effort if a port is unavailable or acknowledgements time out; a crash or forced termination cannot guarantee these final updates.
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
 ## Changelog
+
+### 4.1.4 — 2026-11-30
+
+- Made the MOS Disconnect toggle send final ITEM NOT READY updates before closing its sockets, with an automatic operator notice and the same two-second acknowledgement deadline used on normal close. Duplicate requests share one operation; reconnect is blocked until it finishes. AMP/OGP playback and tally continue.
+- Added `mosObj objAir=NOTREADY` on intentional disconnect and normal close for all non-deleted catalog objects, including objects outside active rundowns, so Octopus's object READY badge agrees with device availability. Preserve IDs, durations and preferences; persist availability revisions and suppress late READY publications.
+- Reconnect resets the disconnect guard, revalidates readiness from complete current inventory and republishes the catalog. Incomplete inventory cannot restore a saved READY flag. Pending deletion tombstones remain durable and replay on reconnect.
+- Validation: 55 focused MOS-service/controller, inventory-readiness, queue, IPC and notice tests; changed-file lint/format checks, production compilation and unpacked-package verification. No full regression suite or live playback test was run. Normal operating screens are unchanged.
 
 ### 4.1.3 — 2026-11-30
 

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MosEndpoint } from "../src/main/mos/mosEndpoint.js";
 import { MosService } from "../src/main/mos/mosService.js";
 import { MosAckQueue } from "../src/main/mos/mosAckQueue.js";
+import type { MosObjectCatalogService } from "../src/main/mos/mosObjectCatalog.js";
 import { getMosMessageBody, parseMosXml } from "../src/main/mos/mosXml.js";
 import type { AppSettings, MosMediaState } from "../src/shared/types.js";
 
@@ -632,7 +633,7 @@ describe("MosService object protocol", () => {
   });
 });
 
-describe("MOS normal-close readiness", () => {
+describe("MOS intentional-disconnect and normal-close readiness", () => {
   const services: MosService[] = [];
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
@@ -641,7 +642,7 @@ describe("MOS normal-close readiness", () => {
     vi.useRealTimers();
   });
 
-  function fixture(connected = true, writable = true) {
+  function fixture(connected = true, writable = true, mediaWritable = writable) {
     const at = "2026-11-30T00:00:00Z";
     const media: MosMediaState = {
       schemaVersion: 2,
@@ -670,8 +671,9 @@ describe("MOS normal-close readiness", () => {
     services.push(service);
     const internal = service as unknown as {
       connected: boolean;
-      endpoints: { rundownClient: MosEndpoint; rundownListener: MosEndpoint };
+      endpoints: { rundownClient: MosEndpoint; rundownListener: MosEndpoint; mediaClient: MosEndpoint; mediaListener: MosEndpoint };
       rundownQueue: MosAckQueue;
+      mediaQueue: MosAckQueue;
       applyRundownPayload: (type: string, data: unknown) => void;
     };
     const receive = (type: string, body: string) =>
@@ -686,12 +688,27 @@ describe("MOS normal-close readiness", () => {
     const socket = internal.endpoints.rundownClient;
     vi.spyOn(socket, "canSend").mockReturnValue(writable);
     vi.spyOn(internal.endpoints.rundownListener, "canSend").mockReturnValue(false);
+    const mediaSocket = internal.endpoints.mediaClient;
+    vi.spyOn(mediaSocket, "canSend").mockReturnValue(mediaWritable);
+    vi.spyOn(internal.endpoints.mediaListener, "canSend").mockReturnValue(false);
+    // Never open network sockets, including reconnect tests.
+    for (const endpoint of Object.values(internal.endpoints)) {
+      vi.spyOn(endpoint, "start").mockImplementation(() => {
+        endpoint.emit("status", { name: endpoint.name, state: "connected", lastMessage: "Test connection" });
+      });
+    }
     const sent: string[] = [];
     vi.spyOn(socket, "send").mockImplementation((xml) => {
       sent.push(xml);
       return true;
     });
+    const mediaSent: string[] = [];
+    vi.spyOn(mediaSocket, "send").mockImplementation((xml) => {
+      mediaSent.push(xml);
+      return true;
+    });
     internal.rundownQueue.setWritable(writable);
+    internal.mediaQueue.setWritable(mediaWritable);
     const input = { roID: "12", storyID: "s1", itemID: "1", objID: "shared", status: "READY" as const, itemChannel: "A" as const };
     const ack = (xml: string) => {
       const parsed = parseMosXml(xml) as { mos: { messageID: string | number; roElementStat: { roID: string | number } } };
@@ -701,10 +718,30 @@ describe("MOS normal-close readiness", () => {
         socket
       );
     };
-    return { service, sent, socket, input, ack, save, logger, media };
+    const mediaAck = (xml: string) => {
+      const parsed = parseMosXml(xml) as { mos: { messageID: string | number } };
+      mediaSocket.emit(
+        "message",
+        `<mos><messageID>${parsed.mos.messageID}</messageID><mosAck><status>ACK</status></mosAck></mos>`,
+        mediaSocket
+      );
+    };
+    const drain = async () => {
+      let mediaIndex = 0;
+      let itemIndex = 0;
+      while (mediaIndex < mediaSent.length || itemIndex < sent.length) {
+        if (mediaIndex < mediaSent.length) mediaAck(mediaSent[mediaIndex++]);
+        if (itemIndex < sent.length) {
+          const xml = sent[itemIndex++];
+          if (xml.includes("<roElementStat")) ack(xml);
+        }
+        await vi.advanceTimersByTimeAsync(20);
+      }
+    };
+    return { service, sent, socket, mediaSent, mediaSocket, input, ack, mediaAck, drain, save, logger, media };
   }
 
-  it("sends every active DEV use, preserves channels/catalog, and waits for matching acknowledgements", async () => {
+  it("sends every active DEV use and object NOTREADY, preserves duration/channel, and waits for both acknowledgement types", async () => {
     const f = fixture();
     f.service.publishItemStatus(f.input);
     const stale = f.sent[0];
@@ -718,10 +755,20 @@ describe("MOS normal-close readiness", () => {
     f.ack(stale);
     await vi.advanceTimersByTimeAsync(20);
     expect(done).toBe(false);
+    expect(f.mediaSent).toHaveLength(1);
+    expect(getMosMessageBody(parseMosXml(f.mediaSent[0]), "mosObj")).toMatchObject({
+      objID: "shared",
+      objAir: "NOTREADY",
+      objDur: 500,
+      objRev: 2
+    });
     for (let index = start; index < f.sent.length; index++) {
       f.ack(f.sent[index]);
       await vi.advanceTimersByTimeAsync(20);
     }
+    expect(done).toBe(false);
+    f.mediaAck(f.mediaSent[0]);
+    await vi.advanceTimersByTimeAsync(20);
     await closing;
     const updates = f.sent.slice(start).map((xml) => getMosMessageBody(parseMosXml(xml), "roElementStat"));
     expect(updates).toMatchObject([
@@ -729,8 +776,8 @@ describe("MOS normal-close readiness", () => {
       { roID: 12, storyID: "s2", status: "NOT READY", itemChannel: "" },
       { roID: 13, storyID: "background", status: "NOT READY" }
     ]);
-    expect(f.save).not.toHaveBeenCalled();
-    expect(f.service.getObject("shared")).toEqual(f.media.objects.shared);
+    expect(f.save).toHaveBeenCalledOnce();
+    expect(f.service.getObject("shared")).toMatchObject({ objAir: "NOTREADY", objDur: 500, objRev: 2 });
   });
 
   it("does not let synchronous runtime feedback replace final NOT READY", async () => {
@@ -742,6 +789,8 @@ describe("MOS normal-close readiness", () => {
       f.ack(f.sent[index]);
       await vi.advanceTimersByTimeAsync(20);
     }
+    f.mediaAck(f.mediaSent[0]);
+    await vi.advanceTimersByTimeAsync(20);
     await closing;
     expect(f.sent.map((xml) => getMosMessageBody(parseMosXml(xml), "roElementStat")?.status)).toEqual([
       "NOT READY",
@@ -762,19 +811,87 @@ describe("MOS normal-close readiness", () => {
     await closing;
     expect(f.logger.write).toHaveBeenCalledWith(
       "WARN",
-      "MOS shutdown item statuses",
-      expect.objectContaining({ items: 3, remaining: 3 }),
+      "MOS final availability updates",
+      expect.objectContaining({ items: 3, objects: 1, remaining: 4 }),
       "mos"
     );
+  });
+
+  it("marks catalog objects outside active rundowns unavailable too, without publishing deleted objects", async () => {
+    const f = fixture();
+    const catalog = (f.service as unknown as { catalog: MosObjectCatalogService }).catalog;
+    const unused = catalog.create("UNUSED", "test", 50, { objAir: "READY", objDur: 250 });
+    const deleted = catalog.create("DELETED", "test");
+    catalog.delete(deleted.objID, "test");
+    const closing = f.service.prepareForDisconnect();
+    expect(f.service.prepareForShutdown()).toBe(closing);
+    await f.drain();
+    await closing;
+    expect(f.mediaSent.map((xml) => getMosMessageBody(parseMosXml(xml), "mosObj"))).toMatchObject([
+      { objID: "shared", objAir: "NOTREADY", objDur: 500 },
+      { objID: unused.objID, objAir: "NOTREADY", objDur: 250 }
+    ]);
+    expect(f.service.getObject(deleted.objID)?.deleted).toBe(true);
+  });
+
+  it("keeps inventory callbacks from restoring READY while disconnected and restores validated readiness on every reconnect", async () => {
+    const f = fixture();
+    const inventory = {
+      complete: true,
+      loading: false,
+      frameRate: 25,
+      clips: [{ name: "CLIP", commandId: "CLIP", fullPath: "CLIP", folder: "IMPORTS", online: true, duration: "00:00:10:00" }]
+    };
+    f.service.updateInventorySnapshot(inventory);
+    const disconnect = f.service.prepareForDisconnect();
+    f.service.updateInventorySnapshot(inventory);
+    expect(f.service.getObject("shared")).toMatchObject({ objAir: "NOTREADY", objDur: 500, objRev: 2 });
+    await f.drain();
+    await disconnect;
+    f.service.disconnect();
+    f.service.updateInventorySnapshot(inventory);
+    expect(f.service.publishItemStatus(f.input)).toBe(false);
+    expect(f.service.getObject("shared")?.objAir).toBe("NOTREADY");
+
+    f.service.connect();
+    expect(f.service.getObject("shared")).toMatchObject({ objAir: "READY", objDur: 500, objRev: 3 });
+    expect(f.mediaSent.some((xml) => xml.includes("<objAir>READY</objAir>"))).toBe(true);
+    expect(f.service.publishItemStatus({ ...f.input, status: "CUE" })).toBe(true);
+
+    const secondDisconnect = f.service.prepareForDisconnect();
+    expect(secondDisconnect).not.toBe(disconnect);
+    await f.drain();
+    await secondDisconnect;
+    expect(f.service.getObject("shared")).toMatchObject({ objAir: "NOTREADY", objDur: 500, objRev: 4 });
+  });
+
+  it("does not restore a saved READY badge when reconnect inventory is incomplete", async () => {
+    const f = fixture();
+    f.service.disconnect();
+    f.service.connect();
+    expect(f.service.getObject("shared")).toMatchObject({ objAir: "NOTREADY", objDur: 500 });
+    expect(f.mediaSent.some((xml) => xml.includes("<objAir>READY</objAir>"))).toBe(false);
+    expect(f.mediaSent.some((xml) => xml.includes("<objAir>NOTREADY</objAir>"))).toBe(true);
+  });
+
+  it("updates objects even with no writable rundown socket and still waits for media ACK", async () => {
+    const f = fixture(true, false, true);
+    const closing = f.service.prepareForDisconnect();
+    expect(f.sent).toEqual([]);
+    expect(f.mediaSent).toHaveLength(1);
+    f.mediaAck(f.mediaSent[0]);
+    await vi.advanceTimersByTimeAsync(20);
+    await closing;
   });
 
   it("does not wait out the deadline after the rundown socket disappears", async () => {
     const f = fixture();
     const closing = f.service.prepareForShutdown();
     vi.mocked(f.socket.canSend).mockReturnValue(false);
+    vi.mocked(f.mediaSocket.canSend).mockReturnValue(false);
     await vi.advanceTimersByTimeAsync(20);
     await closing;
-    expect(f.logger.write).toHaveBeenCalledWith("WARN", "MOS shutdown item statuses", expect.anything(), "mos");
+    expect(f.logger.write).toHaveBeenCalledWith("WARN", "MOS final availability updates", expect.anything(), "mos");
   });
 
   it.each([
