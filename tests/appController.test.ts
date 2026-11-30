@@ -163,6 +163,7 @@ class FakeMos {
   publishItemStatus = vi.fn(() => true);
   updateInventorySnapshot = vi.fn();
   updateSettings = vi.fn();
+  prepareForShutdown = vi.fn(async () => undefined);
   shutdown = vi.fn();
 }
 
@@ -1064,5 +1065,34 @@ describe("AppController transport state", () => {
     amp.emit("message", "A", { code: "7f20", payloadHex: "008181810000000000000000000000" }, context);
     expect(amp.sent.some((message) => message.command === AMP.LOOP_ON)).toBe(false);
     expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: null, state: "idle" });
+  });
+
+  it("waits for MOS shutdown preparation before disconnecting MOS and reuses the close promise", async () => {
+    const mos = new FakeMos();
+    let finish: () => void = () => {};
+    mos.prepareForShutdown.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+    );
+    const { controller, amp } = createController({ playlist: [], selectedItemId: null, selectedFolder: "" }, { mos });
+    const disconnect = vi.spyOn(amp, "disconnect");
+    const closing = controller.shutdown();
+    expect(controller.shutdown()).toBe(closing);
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(mos.shutdown).not.toHaveBeenCalled();
+    finish();
+    await closing;
+    expect(mos.prepareForShutdown).toHaveBeenCalledOnce();
+    expect(mos.shutdown).toHaveBeenCalledOnce();
+  });
+
+  it("still completes shutdown if MOS shutdown preparation fails", async () => {
+    const mos = new FakeMos();
+    mos.prepareForShutdown.mockRejectedValue(new Error("no socket"));
+    const { controller, logger } = createController({ playlist: [], selectedItemId: null, selectedFolder: "" }, { mos });
+    await expect(controller.shutdown()).resolves.toBeUndefined();
+    expect(mos.shutdown).toHaveBeenCalledOnce();
+    expect(logger.write).toHaveBeenCalledWith("WARN", "MOS shutdown readiness failed", expect.anything(), "mos");
   });
 });

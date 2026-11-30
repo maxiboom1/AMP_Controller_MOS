@@ -123,13 +123,13 @@ export class NewsroomController {
     const channel = item.assignedChannel;
     const command = buildAmpStringCommand(item.commandId, AMP.LOAD_CLIP);
     if (this.amp.send(channel, command, `cue ${item.commandId}`)) {
-      this.setNewsroomStoryState(item.runtimeID, "cued");
       this.players[channel] = {
         ...this.players[channel],
         currentClip: item.clipName,
         loadedPath: item.commandId,
         state: "cued"
       };
+      this.setNewsroomStoryState(item.runtimeID, "cued");
       this.syncPlaylistChannelState(channel, "cued");
       this.loops.cue(channel, item.commandId, item.loop);
       this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
@@ -157,13 +157,13 @@ export class NewsroomController {
     }
 
     if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
-      this.setNewsroomStoryState(item.runtimeID, "playing");
       this.players[channel] = {
         ...this.players[channel],
         currentClip: item.clipName,
         loadedPath: item.commandId,
         state: "playing"
       };
+      this.setNewsroomStoryState(item.runtimeID, "playing");
       this.syncPlaylistChannelState(channel, "playing");
       this.requestDuration(channel, item.commandId);
       this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
@@ -548,14 +548,14 @@ export class NewsroomController {
 
     target.state = state;
     const targetChannel = target.assignedChannel;
+    let stoppedOwner: NewsroomItemRuntime | undefined;
     if (state !== "idle" && targetChannel) {
       const previousOwnerID = this.newsroomOwnerByChannel[targetChannel];
       if (previousOwnerID && previousOwnerID !== target.runtimeID) {
         const previousOwner = [...this.newsroomRuntime.values()].find((runtime) => runtime.runtimeID === previousOwnerID);
         if (previousOwner && previousOwner.state !== "idle") {
           previousOwner.state = "idle";
-          this.publishRuntimeStatus(previousOwner, "STOP");
-          this.publishRuntimeStatus(previousOwner);
+          stoppedOwner = previousOwner;
         }
       }
       this.newsroomOwnerByChannel[targetChannel] = target.runtimeID;
@@ -563,6 +563,12 @@ export class NewsroomController {
 
     if (state === "idle" && targetChannel && this.newsroomOwnerByChannel[targetChannel] === target.runtimeID) {
       this.newsroomOwnerByChannel[targetChannel] = null;
+    }
+    // Publishing MOS feedback synchronously notifies observers. The player, item
+    // and channel owner must already agree before any old or new status is sent.
+    if (stoppedOwner) {
+      this.publishRuntimeStatus(stoppedOwner, "STOP");
+      this.publishRuntimeStatus(stoppedOwner);
     }
     if (state === "idle") {
       this.publishRuntimeStatus(target, "STOP");

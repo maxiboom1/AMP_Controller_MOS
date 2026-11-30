@@ -85,9 +85,22 @@ and the existing revisioned AppUpdate stream keep incremental rendering.
 
 ## ITEM feedback
 
-The sequence below describes the implemented protocol contract. The user's
-reported missing live Octopus transport-state feedback is pending a separate
-investigation; the 4.1.1 UI fix does not change MOS transport logic.
+Octopus must accept Element statuses for this device. For test rundowns that are
+not marked ready to air, also enable **Accept status for slugs in not-ready
+rundowns**. The user confirmed that enabling this DEV setting made CUE/PLAY/STOP
+visible in the MOS column. An `roAck OK` alone does not prove Octopus retained
+the status when its acceptance settings exclude that rundown.
+
+From 4.1.2, successful cue/play commands commit the channel's player record,
+target item state and ownership before publishing any MOS status, including the
+previous owner's STOP/readiness during a handoff. `MosService` status publication
+can synchronously notify the controller through its diagnostic/status observers;
+those observers must see a coherent transition. Previously, the first CUE could
+be immediately replaced with READY when the observer saw the old loaded path;
+retrying succeeded because that path had then been updated. The same ordering
+could temporarily replace PLAY with CUE. Focused integration tests exercise the
+real AppController/MosService notification chain without connecting to hardware.
+The existing AMP transport, LoopController and 2.x presentation are unchanged.
 
 Every active cached rundown receives ITEM-only `roElementStat` with `roID`,
 `storyID`, `itemID`, `objID`, status and assigned `itemChannel`. The UI displays
@@ -100,6 +113,30 @@ The controller does not originate STORY/rundown statuses, `roReadyToAir`,
 `roItemStat`, column writes or on-air actions. Clearing a channel sends explicit
 `<itemChannel/>`. The tested Octopus build acknowledges it but can retain its old
 display label. No story replacement or legacy-column fallback is used to clear it.
+
+## Normal close
+
+After the operator accepts the existing exit confirmation, the controller begins
+shutdown once, stops AMP polling/loop work and disconnects its Tria clients without
+issuing stop/eject commands. Before closing MOS, it sends ITEM **NOT READY** for
+every valid use belonging to the configured MOS device across all active cached
+rundowns, including background rundowns and repeated uses of one object. Offline
+rundowns and other devices are excluded. The last published local channel is
+retained in each update.
+
+Queued obsolete rundown statuses are discarded so old CUE/PLAY/READY updates do
+not delay or overwrite the final state. While closing, ordinary playback feedback
+cannot publish CUE/PLAY/READY/STOP. The app waits up to two seconds for the final
+status queue to drain through matching acknowledgements, then disconnects MOS,
+flushes storage/logs and closes the window. Repeated close requests share the same
+shutdown work. An unavailable socket skips the wait; a lost connection or deadline
+is logged with the remaining count and never prevents exit indefinitely.
+
+These updates are per-item transport availability. They do not change persisted
+catalog `objAir`, duration, object revision, files or playlists, and they do not
+publish `mosObj` readiness changes. Normal startup resumes the existing readiness
+workflow. A crash, forced termination or network loss can prevent delivery of the
+last statuses; this mechanism does not provide crash detection.
 
 ## Persistence, diagnostics and validation
 

@@ -76,13 +76,15 @@ async function createWindow(): Promise<void> {
         message: "Exit?"
       })
       .then(async (result) => {
-        closeConfirmationOpen = false;
         if (result.response === 0) {
-          confirmedClose = true;
-          controller?.shutdown();
+          await controller?.shutdown();
           await logger.flush();
+          confirmedClose = true;
           mainWindow?.close();
         }
+      })
+      .finally(() => {
+        closeConfirmationOpen = false;
       });
   });
 
@@ -135,7 +137,7 @@ if (!hasSingleInstanceLock) {
   });
 
   app.on("window-all-closed", async () => {
-    controller?.shutdown();
+    await controller?.shutdown();
     await loggerInstance?.flush();
     if (process.platform !== "darwin") {
       app.quit();

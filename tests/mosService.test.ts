@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MosEndpoint } from "../src/main/mos/mosEndpoint.js";
 import { MosService } from "../src/main/mos/mosService.js";
 import { MosAckQueue } from "../src/main/mos/mosAckQueue.js";
-import { parseMosXml } from "../src/main/mos/mosXml.js";
+import { getMosMessageBody, parseMosXml } from "../src/main/mos/mosXml.js";
 import type { AppSettings, MosMediaState } from "../src/shared/types.js";
 
 const settings: AppSettings = {
@@ -628,5 +629,161 @@ describe("MosService object protocol", () => {
     expect(service.publishItemStatus(input)).toBe(false);
     internals.applyRundownPayload("roList", parseMosXml("<mos><roList><roID>12</roID><story><storyID>s</storyID></story></roList></mos>"));
     expect(service.publishItemStatus(input)).toBe(true);
+  });
+});
+
+describe("MOS normal-close readiness", () => {
+  const services: MosService[] = [];
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    services.splice(0).forEach((service) => service.shutdown());
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  function fixture(connected = true, writable = true) {
+    const at = "2026-11-30T00:00:00Z";
+    const media: MosMediaState = {
+      schemaVersion: 2,
+      objects: {
+        shared: {
+          objID: "shared",
+          objSlug: "CLIP",
+          objType: "VIDEO",
+          objTB: 50,
+          objRev: 1,
+          objDur: 500,
+          objAir: "READY",
+          status: "NEW",
+          createdBy: "test",
+          created: at,
+          changedBy: "test",
+          changed: at,
+          deleted: false
+        }
+      },
+      receipts: {}
+    };
+    const save = vi.fn((state: MosMediaState) => state);
+    const logger = { write: vi.fn(async () => undefined) };
+    const service = new MosService({ ...settings, mos: { ...settings.mos, mosID: "DEV" } }, logger as never, { load: () => media, save });
+    services.push(service);
+    const internal = service as unknown as {
+      connected: boolean;
+      endpoints: { rundownClient: MosEndpoint; rundownListener: MosEndpoint };
+      rundownQueue: MosAckQueue;
+      applyRundownPayload: (type: string, data: unknown) => void;
+    };
+    const receive = (type: string, body: string) =>
+      internal.applyRundownPayload(type, parseMosXml(`<mos><${type}>${body}</${type}></mos>`));
+    const item = (story: string, device = "DEV") =>
+      `<story><storyID>${story}</storyID><item><itemID>1</itemID><mosID>${device}</mosID><objID>shared</objID><objSlug>CLIP</objSlug></item></story>`;
+    receive("roList", `<roID>12</roID>${item("s1")}${item("s2")}${item("production", "ABSMOS")}`);
+    receive("roList", `<roID>13</roID>${item("background")}`);
+    receive("roList", `<roID>14</roID>${item("offline")}`);
+    receive("roDelete", "<roID>14</roID>");
+    internal.connected = connected;
+    const socket = internal.endpoints.rundownClient;
+    vi.spyOn(socket, "canSend").mockReturnValue(writable);
+    vi.spyOn(internal.endpoints.rundownListener, "canSend").mockReturnValue(false);
+    const sent: string[] = [];
+    vi.spyOn(socket, "send").mockImplementation((xml) => {
+      sent.push(xml);
+      return true;
+    });
+    internal.rundownQueue.setWritable(writable);
+    const input = { roID: "12", storyID: "s1", itemID: "1", objID: "shared", status: "READY" as const, itemChannel: "A" as const };
+    const ack = (xml: string) => {
+      const parsed = parseMosXml(xml) as { mos: { messageID: string | number; roElementStat: { roID: string | number } } };
+      socket.emit(
+        "message",
+        `<mos><messageID>${parsed.mos.messageID}</messageID><roAck><roID>${parsed.mos.roElementStat.roID}</roID><roStatus>OK</roStatus></roAck></mos>`,
+        socket
+      );
+    };
+    return { service, sent, socket, input, ack, save, logger, media };
+  }
+
+  it("sends every active DEV use, preserves channels/catalog, and waits for matching acknowledgements", async () => {
+    const f = fixture();
+    f.service.publishItemStatus(f.input);
+    const stale = f.sent[0];
+    const start = f.sent.length;
+    const closing = f.service.prepareForShutdown();
+    expect(f.service.prepareForShutdown()).toBe(closing);
+    let done = false;
+    void closing.then(() => {
+      done = true;
+    });
+    f.ack(stale);
+    await vi.advanceTimersByTimeAsync(20);
+    expect(done).toBe(false);
+    for (let index = start; index < f.sent.length; index++) {
+      f.ack(f.sent[index]);
+      await vi.advanceTimersByTimeAsync(20);
+    }
+    await closing;
+    const updates = f.sent.slice(start).map((xml) => getMosMessageBody(parseMosXml(xml), "roElementStat"));
+    expect(updates).toMatchObject([
+      { roID: 12, storyID: "s1", status: "NOT READY", itemChannel: "A" },
+      { roID: 12, storyID: "s2", status: "NOT READY", itemChannel: "" },
+      { roID: 13, storyID: "background", status: "NOT READY" }
+    ]);
+    expect(f.save).not.toHaveBeenCalled();
+    expect(f.service.getObject("shared")).toEqual(f.media.objects.shared);
+  });
+
+  it("does not let synchronous runtime feedback replace final NOT READY", async () => {
+    const f = fixture();
+    f.service.onStatus(() => f.service.publishItemStatus(f.input));
+    const closing = f.service.prepareForShutdown();
+    expect(f.service.publishItemStatus({ ...f.input, status: "PLAY" })).toBe(false);
+    for (let index = 0; index < f.sent.length; index++) {
+      f.ack(f.sent[index]);
+      await vi.advanceTimersByTimeAsync(20);
+    }
+    await closing;
+    expect(f.sent.map((xml) => getMosMessageBody(parseMosXml(xml), "roElementStat")?.status)).toEqual([
+      "NOT READY",
+      "NOT READY",
+      "NOT READY"
+    ]);
+  });
+
+  it("finishes within two seconds when acknowledgements do not arrive", async () => {
+    const f = fixture();
+    let done = false;
+    const closing = f.service.prepareForShutdown().then(() => {
+      done = true;
+    });
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await closing;
+    expect(f.logger.write).toHaveBeenCalledWith(
+      "WARN",
+      "MOS shutdown item statuses",
+      expect.objectContaining({ items: 3, remaining: 3 }),
+      "mos"
+    );
+  });
+
+  it("does not wait out the deadline after the rundown socket disappears", async () => {
+    const f = fixture();
+    const closing = f.service.prepareForShutdown();
+    vi.mocked(f.socket.canSend).mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(20);
+    await closing;
+    expect(f.logger.write).toHaveBeenCalledWith("WARN", "MOS shutdown item statuses", expect.anything(), "mos");
+  });
+
+  it.each([
+    [false, true],
+    [true, false]
+  ])("finishes immediately without a connected writable socket (%s, %s)", async (connected, writable) => {
+    const f = fixture(connected, writable);
+    await f.service.prepareForShutdown();
+    expect(f.sent).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

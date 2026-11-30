@@ -13,6 +13,7 @@ import type {
   MosStatus
 } from "../../shared/types.js";
 import { timecodeToFrames } from "../../shared/timecode.js";
+import { isChannelId } from "../../shared/channels.js";
 import type { AppLogger } from "../logger.js";
 import { MosAckQueue } from "./mosAckQueue.js";
 import { MosEndpoint } from "./mosEndpoint.js";
@@ -63,6 +64,8 @@ export class MosService {
   private rundownStoryCache = new Map<string, { roSlug: string; stories: MosRundownStory[] }>();
   private messageID = 1;
   private connected = false;
+  private closing = false;
+  private shutdownPreparation: Promise<void> | null = null;
   private pendingAutoRundownRequest = false;
   private catalog: MosObjectCatalogService;
   private mediaQueue: MosAckQueue;
@@ -291,6 +294,7 @@ export class MosService {
     status: "NOT READY" | "READY" | "CUE" | "PLAY" | "STOP";
     itemChannel: ChannelId | null;
   }): boolean {
+    if (this.closing && input.status !== "NOT READY") return false;
     if (!input.roID || !input.storyID || !input.itemID || !input.objID) {
       return false;
     }
@@ -360,8 +364,62 @@ export class MosService {
     return { objAir: "NOTREADY", objDur: 0 };
   }
 
+  prepareForShutdown(): Promise<void> {
+    if (this.shutdownPreparation) return this.shutdownPreparation;
+    this.closing = true;
+    this.shutdownPreparation = this.sendShutdownStatuses();
+    return this.shutdownPreparation;
+  }
+
+  private async sendShutdownStatuses(): Promise<void> {
+    if (!this.connected || !this.hasWritableRundownSocket()) return;
+    const updates = new Map<string, Parameters<MosService["publishItemStatus"]>[0]>();
+    for (const rundown of this.activeRundowns()) {
+      for (const story of rundown.stories) {
+        for (const item of story.items ?? []) {
+          if (
+            !story.storyID ||
+            !item.itemID ||
+            !item.objID ||
+            item.mosID.trim().toLowerCase() !== this.settings.mos.mosID.trim().toLowerCase()
+          )
+            continue;
+          const key = JSON.stringify([rundown.roID, story.storyID, item.itemID, item.objID]);
+          const previous = this.publishedElementState.get(key);
+          const channel: unknown = previous ? JSON.parse(previous)[1] : null;
+          updates.set(key, {
+            roID: rundown.roID,
+            storyID: story.storyID,
+            itemID: item.itemID,
+            objID: item.objID,
+            status: "NOT READY",
+            itemChannel: isChannelId(channel) ? channel : null
+          });
+        }
+      }
+    }
+    // Discard stale queued playback statuses; final per-use readiness wins on close.
+    this.rundownQueue.clear();
+    this.publishedElementState.clear();
+    for (const update of updates.values()) this.publishItemStatus(update);
+    const deadline = Date.now() + 2000;
+    let queue = this.rundownQueue.snapshot();
+    while ((queue.inFlight || queue.pending) && this.hasWritableRundownSocket() && Date.now() < deadline) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 20));
+      queue = this.rundownQueue.snapshot();
+    }
+    void this.logger.write(
+      queue.inFlight || queue.pending ? "WARN" : "INFO",
+      "MOS shutdown item statuses",
+      { items: updates.size, remaining: queue.pending + (queue.inFlight ? 1 : 0) },
+      "mos"
+    );
+  }
+
   shutdown(): void {
     this.disconnect();
+    this.mediaQueue.clear();
+    this.rundownQueue.clear();
   }
 
   snapshot(): MosStatus {

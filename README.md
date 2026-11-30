@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.1.1`
+Version: `4.1.2`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -133,13 +133,23 @@ Version 4.1.0 selectively adapts the **3.1.0** MOS-object workflow to the cleane
 
 Create a VIDEO object on the configured Octopus device using the exact Tria clip ID as its Name. The controller assigns an immutable object ID, rejects duplicate names, and publishes readiness only from a complete current inventory with a positive actual duration. Planned Octopus duration does not make missing media ready. The catalog is created by Octopus requests; Tria inventory is not automatically published as Media objects.
 
-Newsroom shows matching MOS object items from the selected rundown using the 2.x columns: Item, Story, Clip name, Loop, Cue/Play and Ch. Cue/Play shows the current CUED/PLAYING badge (blank while idle); Ch shows only the assigned channel or `-`. Cue/play and A-D assignment remain available through the existing shortcuts; repeating the assigned channel shortcut clears it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. The UI displays one selected rundown. The reported missing Octopus transport feedback is pending a separate MOS investigation.
+Newsroom shows matching MOS object items from the selected rundown using the 2.x columns: Item, Story, Clip name, Loop, Cue/Play and Ch. Cue/Play shows the current CUED/PLAYING badge (blank while idle); Ch shows only the assigned channel or `-`. Cue/play and A-D assignment remain available through the existing shortcuts; repeating the assigned channel shortcut clears it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. The UI displays one selected rundown. Player state and item ownership are committed before MOS feedback is published, so immediate status callbacks cannot replace a first CUE with READY or revert PLAY to CUE.
 
 Retired column-based state stays archived and is never converted to object assignments. Existing 3.x catalogs and real per-item preferences are reused, preserving immutable IDs, Manual playlists, DEV settings and runtime files. Use device-aware Media **Delete** so a later Content Sync cannot restore an object deleted only in Octopus. Octopus currently acknowledges an empty item channel without clearing its displayed label; local clearing still works.
+
+On a confirmed normal close, the controller sends ITEM-level **NOT READY** for its object uses across all active cached rundowns and waits up to two seconds for acknowledgements before disconnecting MOS. Existing channel labels and catalog media readiness are preserved. Delivery is best effort if the connection drops or acknowledgements time out; a crash or forced termination cannot guarantee this final update.
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
 ## Changelog
+
+### 4.1.2 — 2026-11-30
+
+- Fixed the first-cue CUE/READY reversal by updating the player, item and channel owner before publishing MOS status. Applied the same ordering to PLAY and previous-owner STOP/readiness feedback during channel handoffs.
+- Added ITEM-level NOT READY on confirmed normal close for this device's object uses across active rundowns, with a two-second acknowledgement deadline, stale-status queue cleanup and protection against late playback feedback. Catalog media readiness and channel labels are preserved.
+- Kept the 4.1.1 UI, AMP transport, cue/loop confirmation and MOS wire format unchanged.
+- Documented Octopus's ITEM/not-ready-rundown acceptance requirements and the Content transport field, `Statuses (obj.statusIds)`.
+- Validation: 48 focused MOS-controller, MOS-service, loop and shutdown tests, including real synchronous callbacks, first/repeat cue, play, channel handoffs, rejected loads, device/rundown scoping, final-status acknowledgements, timeout, disconnect and repeated close; changed-file lint/format checks, production compilation and unpacked package verification. No full regression suite or live playback test was run.
 
 ### 4.1.1 — 2026-11-30
 

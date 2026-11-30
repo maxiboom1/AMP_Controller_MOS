@@ -101,6 +101,7 @@ export class AppController {
   private inventoryIndex = new Map<string, InventoryClip>();
   private inventoryExactIndex = new Map<string, InventoryClip>();
   private shuttingDown = false;
+  private shutdownPromise: Promise<void> | null = null;
   private readingMos: MosStatus | null = null;
   private inventoryCaches = new Map<string, InventoryClip[]>();
   private inventoryRefreshTimer: NodeJS.Timeout | null = null;
@@ -299,6 +300,7 @@ export class AppController {
       this.broadcast();
     });
     this.mos?.onStatus(() => {
+      if (this.shuttingDown) return;
       this.newsroom.syncFromMos();
       this.broadcast();
     });
@@ -536,9 +538,10 @@ export class AppController {
     return this.newsroom.assignNewsroomStoryChannel(storyID, channelValue);
   }
 
-  shutdown(): void {
-    if (this.shuttingDown) return;
+  shutdown(): Promise<void> {
+    if (this.shuttingDown) return this.shutdownPromise ?? Promise.resolve();
     this.shuttingDown = true;
+    const mosPreparation = this.mos?.prepareForShutdown?.() ?? Promise.resolve();
     this.connectionRequested = false;
     this.loops.disconnect();
     this.openGear?.disconnect();
@@ -548,8 +551,15 @@ export class AppController {
     this.stopPolling();
     this.amp.disconnect();
     this.tally?.stop();
-    this.mos?.shutdown();
-    this.storage.flush?.();
+    this.shutdownPromise = mosPreparation
+      .catch((error: unknown) => {
+        void this.logger.write("WARN", "MOS shutdown readiness failed", { error: String(error) }, "mos");
+      })
+      .finally(() => {
+        this.mos?.shutdown();
+        this.storage.flush?.();
+      });
+    return this.shutdownPromise;
   }
 
   refreshInventory(): AppSnapshot {

@@ -1,6 +1,6 @@
 # Octopus configuration
 
-These settings support the MOS-object workflow in AMP Controller 4.1.0. Existing
+These settings support the MOS-object workflow in AMP Controller 4.1.2. Existing
 saved DEV settings take precedence over the repository's ABSMOS defaults.
 
 ## DEV identity and connections
@@ -48,6 +48,13 @@ Creating metadata does not create a media file on Tria.
 - Disable **Default objAir is READY**; enable **Use in-story objAir readiness**.
 - Use Name / `objSlug` as the Story Clips value.
 - Define MOS channels **A**, **B**, **C**, **D** in System Setup.
+- In **Status -> Accepts on-air status for**, enable **Element**, corresponding
+  to the controller's `roElementStat element="ITEM"` messages. Subelement is not
+  required for this workflow.
+- Enable **Accept status for slugs in not-ready rundowns** for DEV test rundowns
+  that are not marked ready to air. Otherwise Octopus may ACK a received status
+  without retaining it. The user confirmed this setting restored DEV's live MOS
+  column statuses on 2026-11-30.
 - Set the Meaning of **NOT READY**, **READY**, **CUE**, **PLAY**, **STOP** to **None**.
   PLAY must not mean On air: that meaning can gray earlier stories or advance
   Octopus presentation. Status colors remain an operator choice.
@@ -57,6 +64,27 @@ Tria inventory. An arbitrary planned duration in Octopus does not make missing
 media ready. The controller keeps readiness internally; its 2.x-style Cue/Play
 column shows only the current CUED/PLAYING state. Status is sent only for ITEMs, and only
 after an active rundown supplies the relevant identities.
+
+In the Octopus **MOS objects -> Story clips** settings, select **Status: Without
+device** (or include the device name if preferred). For the rundown **Content**
+form, the per-item transport component is **Statuses (`obj.statusIds`)** in
+`StoryContentMosObject`; **Status (`obj.clipStatus`)** uses a different property.
+**Ready (`obj.objAirReady`)** remains media readiness and need not change during
+playback. This distinction was verified against the installed Octopus 12.5.21
+client's Content-field lookup. The shared production form is not changed by the
+4.1.2 controller update.
+
+The controller's 4.1.2 fix prevents its own immediate status callbacks from
+overwriting a first CUE with READY. Two OK acknowledgements with different message
+IDs may correspond to two different statuses; compare their payloads before
+treating them as duplicate ACKs.
+
+On confirmed normal app close, 4.1.2 sends ITEM **NOT READY** for the configured
+device's uses in active cached rundowns and allows up to two seconds for ACKs.
+The catalog's media READY flag stays intact, so the separate green media-readiness
+badge can remain READY while the MOS transport label becomes NOT READY. No
+Octopus form or device setting is modified automatically. Final delivery cannot
+be guaranteed on a crash, forced termination or unavailable connection.
 
 Assign channels in the controller. Octopus assignments and legacy col17/col18
 values have no authority. Repeating an assigned A-D keyboard shortcut clears local state

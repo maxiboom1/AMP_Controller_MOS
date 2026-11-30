@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
+import { MosService } from "../src/main/mos/mosService.js";
+import { getMosMessageBody, parseMosXml } from "../src/main/mos/mosXml.js";
 import type {
   AppSettings,
   ChannelId,
@@ -198,7 +200,7 @@ function story(storyID: string, itemID: string, objID: string, objSlug: string, 
 
 function createController(
   options: {
-    mos?: FakeMos;
+    mos?: FakeMos | MosService;
     initialState?: PersistedState;
     itemState?: MosItemState;
     settings?: Partial<AppSettings>;
@@ -463,5 +465,96 @@ describe("AppController object-only newsroom", () => {
     runtime.syncChannelState("A", "idle");
     expect(mos.published).toContainEqual(expect.objectContaining({ roID: "12", itemID: "i1", status: "STOP" }));
     expect(mos.published).not.toContainEqual(expect.objectContaining({ itemID: "i2", status: "STOP" }));
+  });
+
+  describe("synchronous MOS status callbacks", () => {
+    const controllers: AppController[] = [];
+    afterEach(async () => {
+      await Promise.all(controllers.splice(0).map((controller) => controller.shutdown()));
+    });
+
+    function fixture(loadedPath = "", reuseObject = false) {
+      const objects = [object("o1", "CLIP_1"), object("o2", "CLIP_2")];
+      const mos = new MosService(settings, { write: vi.fn(async () => undefined) } as never, {
+        load: () => ({ schemaVersion: 2, objects: Object.fromEntries(objects.map((object) => [object.objID, object])), receipts: {} }),
+        save: (state) => state
+      });
+      const receive = mos as unknown as { applyRundownPayload: (type: string, parsed: unknown) => void };
+      receive.applyRundownPayload(
+        "roList",
+        parseMosXml(`<mos><roList><roID>12</roID><roSlug>Test</roSlug>
+        <story><storyID>s1</storyID><item><itemID>i1</itemID><mosID>ABSMOS</mosID><objID>o1</objID><objSlug>CLIP_1</objSlug></item></story>
+        <story><storyID>s2</storyID><item><itemID>i2</itemID><mosID>ABSMOS</mosID><objID>${reuseObject ? "o1" : "o2"}</objID><objSlug>${reuseObject ? "CLIP_1" : "CLIP_2"}</objSlug></item></story>
+      </roList></mos>`)
+      );
+      const { controller, amp } = createController({ mos });
+      controllers.push(controller);
+      installInventory(controller, "CLIP_1", "CLIP_2");
+      const players = (controller as unknown as { players: Record<ChannelId, ReturnType<typeof defaultPlayerState>> }).players;
+      players.A = { ...players.A, loadedPath, currentClip: loadedPath };
+      const rows = controller.snapshot().newsroom.items;
+      rows.forEach((row) => controller.assignNewsroomStoryChannel(row, "A"));
+      const cursor = () => Math.max(0, ...mos.snapshot().debugLog.map((entry) => Number(entry.messageID) || 0));
+      const updates = (after: number) =>
+        mos
+          .snapshot()
+          .debugLog.filter((entry) => entry.direction === "TX" && entry.messageType === "roElementStat" && Number(entry.messageID) > after)
+          .sort((a, b) => Number(a.messageID) - Number(b.messageID))
+          .map((entry) => getMosMessageBody(parseMosXml(entry.rawXml), "roElementStat"));
+      return { controller, amp, players, rows, cursor, updates };
+    }
+
+    it.each(["", "OTHER"])("keeps the first cue stable from previous loaded path %j and on retry", (loadedPath) => {
+      const f = fixture(loadedPath);
+      const start = f.cursor();
+      f.controller.cueNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toMatchObject([{ storyID: "s1", status: "CUE" }]);
+      expect(f.controller.snapshot().newsroom.items[0].state).toBe("cued");
+      expect(f.players.A).toMatchObject({ loadedPath: "CLIP_1", state: "cued" });
+      f.controller.cueNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toMatchObject([{ storyID: "s1", status: "CUE" }]);
+      expect(f.amp.sent.filter((entry) => entry.label === "cue CLIP_1")).toHaveLength(2);
+    });
+
+    it("publishes CUE then PLAY when playing an idle item without reverting to READY", () => {
+      const f = fixture("OTHER");
+      const start = f.cursor();
+      f.controller.playNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toMatchObject([
+        { storyID: "s1", status: "CUE" },
+        { storyID: "s1", status: "PLAY" }
+      ]);
+      expect(f.controller.snapshot().newsroom.items[0].state).toBe("playing");
+    });
+
+    it("publishes only PLAY when starting an already cued item", () => {
+      const f = fixture();
+      f.controller.cueNewsroomStory(f.rows[0]);
+      const start = f.cursor();
+      f.controller.playNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toMatchObject([{ storyID: "s1", status: "PLAY" }]);
+      expect(f.players.A.state).toBe("playing");
+    });
+
+    it.each([false, true])("commits the new owner before publishing the previous owner's STOP (reused object: %s)", (reuseObject) => {
+      const f = fixture("", reuseObject);
+      f.controller.playNewsroomStory(f.rows[0]);
+      const start = f.cursor();
+      f.controller.cueNewsroomStory(f.rows[1]);
+      const messages = f.updates(start);
+      expect(messages.filter((entry) => entry?.storyID === "s1")).toMatchObject([{ status: "STOP" }, { status: "READY" }]);
+      expect(messages.filter((entry) => entry?.storyID === "s2")).toMatchObject([{ status: "CUE" }]);
+      expect(f.controller.snapshot().newsroom.items.map((row) => row.state)).toEqual(["idle", "cued"]);
+    });
+
+    it("does not claim ownership or publish CUE when AMP rejects the load", () => {
+      const f = fixture("OTHER");
+      const start = f.cursor();
+      vi.spyOn(f.amp, "send").mockReturnValue(false);
+      f.controller.cueNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toEqual([]);
+      expect(f.controller.snapshot().newsroom.items[0].state).toBe("idle");
+      expect(f.players.A.loadedPath).toBe("OTHER");
+    });
   });
 });
