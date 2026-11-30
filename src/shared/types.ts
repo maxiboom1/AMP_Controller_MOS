@@ -276,6 +276,15 @@ export interface MosStatus {
   objects: MosObjectRecord[];
 }
 
+export type RepeatMode = 0 | 1 | 2 | 3 | 4;
+
+export interface OpenGearStatus {
+  state: ConnectionState;
+  ready: boolean;
+  endpoint: string;
+  lastInventoryAt: string | null;
+}
+
 export interface AppSnapshot {
   appVersion: string;
   settings: AppSettings;
@@ -285,7 +294,10 @@ export interface AppSnapshot {
     clips: InventoryClip[];
     selectedFolder: string;
     loading: boolean;
+    source?: "none" | "amp" | "opengear";
+    stale?: boolean;
   };
+  openGear?: OpenGearStatus;
   players: Record<ChannelId, PlayerState>;
   tally: TallyRuntimeState;
   mos: MosStatus;

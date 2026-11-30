@@ -145,16 +145,16 @@ export function SettingsDialog({
 
                 {advancedOpen && (
                   <div className="settings-grid advanced-grid">
-                    <label title="Lightweight AMP changed-ID check.">
-                      ID Change Poll ms
+                    <label title="Lightweight AMP changed-ID check, used only during AMP inventory fallback.">
+                      AMP ID Change Poll ms
                       <input
                         type="number"
                         value={settings.idChangePollMs}
                         onChange={(event) => onChange({ ...settings, idChangePollMs: Number(event.target.value) })}
                       />
                     </label>
-                    <label title="Full folder and clip refresh.">
-                      Full Inventory ms
+                    <label title="AMP fallback refresh interval. OGP verifies its full list every 30 seconds.">
+                      AMP Inventory ms
                       <input
                         type="number"
                         value={settings.inventoryFullRefreshMs}
@@ -400,7 +400,7 @@ export function SettingsDialog({
                     <p className="helper-text">General controller, renderer, and tally messages.</p>
                   </div>
                   <div className="settings-wide">
-                    <div className="settings-subhead">AMP logging</div>
+                    <div className="settings-subhead">AMP / OGP logging</div>
                     <div className="segmented-control">
                       {(["off", "normal", "debug"] as const).map((level) => (
                         <button
@@ -412,7 +412,9 @@ export function SettingsDialog({
                         </button>
                       ))}
                     </div>
-                    <p className="helper-text">Off removes AMP socket, command, response, and parsed-message traffic from the log.</p>
+                    <p className="helper-text">
+                      Off removes AMP and OGP socket, command, response, and parsed-message traffic from the log.
+                    </p>
                   </div>
                   <div className="settings-wide">
                     <div className="settings-subhead">MOS logging</div>

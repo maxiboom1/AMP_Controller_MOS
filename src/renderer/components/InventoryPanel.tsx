@@ -19,7 +19,10 @@ export function InventoryPanel({
   return (
     <section className="inventory-column" aria-label="Inventory">
       <div className="section-title">
-        <span>{title}</span>
+        <span title={snapshot.openGear?.endpoint}>
+          {title} {snapshot.inventory.source === "opengear" ? "· OGP" : snapshot.inventory.source === "amp" ? "· AMP" : ""}
+          {snapshot.inventory.stale ? " · stale" : ""}
+        </span>
         <div className="inventory-actions">
           <button className="icon-button" title="Refresh inventory" onClick={() => void window.tria.refreshInventory()}>
             <RefreshCcw size={16} />

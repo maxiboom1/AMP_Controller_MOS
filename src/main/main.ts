@@ -5,6 +5,7 @@ import { AmpClient } from "./amp/ampClient.js";
 import { AppController } from "./appController.js";
 import { AppLogger } from "./logger.js";
 import { MosService } from "./mos/mosService.js";
+import { OpenGearClient } from "./opengear/client.js";
 import { focusExistingWindow } from "./singleInstance.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
@@ -29,7 +30,7 @@ async function createWindow(): Promise<void> {
     load: () => storage.getMosMediaState(),
     save: (state) => storage.saveMosMediaState(state)
   });
-  controller = new AppController(storage, amp, logger, tally, mos);
+  controller = new AppController(storage, amp, logger, tally, mos, new OpenGearClient(logger));
   controller.installIpc();
   Menu.setApplicationMenu(null);
 

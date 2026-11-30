@@ -1,12 +1,13 @@
 # AMP Controller MOS
 
-Version: `3.0.6`
+Version: `3.1.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
 ## Features
 
 - Four-channel Tria AMP control for channels `A-D`.
+- OGP/openGear clip inventory on TCP 5254 with validated full lists, live updates, reconnects, stale-cache protection, and AMP fallback.
 - Manual rundown creation from Tria clip inventory.
 - Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
 - TSL tally listener with on-air warning support.
@@ -58,9 +59,10 @@ Current protocol questions for the Octopus team are recorded in [Questions to Oc
 Tria IP: 192.168.10.42
 Port: 3811
 Working folder: IMPORTS
+OGP inventory port: 5254 (automatic, same Tria IP)
 ```
 
-See [Tria AMP configuration and inventory diagnosis](docs/tria-amp-configuration.md) for the server-side RS422 options, Ross/Sony folder format, and the AMP-versus-openGear inventory difference between the 3.x branch and the earlier 2.x controller.
+See [Tria AMP configuration and inventory diagnosis](docs/tria-amp-configuration.md) for the server-side RS422 options, Ross/Sony folder format, OGP inventory lifecycle, and the earlier AMP-only inventory diagnosis.
 
 ## Development
 
@@ -102,6 +104,15 @@ npm run docs:check
 ```
 
 ## Changelog
+
+### 3.1.0 — 2026-11-30
+
+- Restores the 2.1.3 OGP/openGear protocol modules within the current 3.x MOS workflow. Inventory comes from the validated full `explorer.raw_clip_list` on TCP 5254; AMP 3811 continues transport, timecodes, and duration lookup.
+- Adds OGP initialization, partial-update full reads, compressed/fragmented frames, bounded decoding, 30-second full verification, timeout/reconnect handling, and AMP fallback. Cached clips remain stale during failure; an empty AMP fallback cannot erase a previously populated OGP baseline. A validated full OGP list can confirm removals.
+- Preserves exact Tria clip IDs and existing MOS DEV configuration, catalog, rundown ownership, and duration-based readiness. The inventory header identifies OGP/AMP and stale data; AMP/OGP logging follows the AMP selector.
+- Uses OGP repeat feedback for the matching loaded clip, retaining AMP playback/status handling. Connecting no longer automatically ejects channel media.
+- Compatible feature release (minor version): existing saved settings remain valid; OGP uses the configured Tria IP and fixed port 5254. No Tria or Octopus configuration change is required.
+- Validation: 143 tests, type checking, lint, formatting, and Windows x64 unpacked packaging. A metadata-only live OGP session returned 48 TEST clips on initialization and again at the 30-second full refresh, without errors or reconnects. Live playback was not exercised.
 
 ### 3.0.6 — 2026-11-30
 

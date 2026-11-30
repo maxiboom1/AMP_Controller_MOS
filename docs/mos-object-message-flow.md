@@ -33,6 +33,8 @@ Media exchange does not depend on rundown activation. An object created while it
 
 ## Inventory and readiness
 
+From 3.1.0, the controller supplies the configured Working folder from the complete OGP/openGear `explorer.raw_clip_list` on TCP 5254. AMP remains responsible for durations and transport, with inventory fallback when OGP is unavailable. Only a validated current baseline is published as complete; cached/stale, partial, timed-out reads and empty AMP fallback after a populated OGP baseline cannot trigger mass offline updates. See [Tria configuration](tria-amp-configuration.md#ogp-operation-in-310).
+
 The MOS service receives inventory snapshots with explicit `loading` and `complete` state. It never marks a cached object offline from an empty or incomplete refresh. Once a full snapshot completes, it resolves each persisted object's `objSlug` against the current TRIA inventory:
 
 - Missing clip or unknown duration: publish `mosObj UPDATED` with `objAir=NOTREADY`, plus ITEM `roElementStat` status `NOT READY`.
@@ -68,4 +70,4 @@ Octopus normally reuses the same immutable `objID` when a story containing an ob
 - On restart, the app restores the catalog and pending tombstones, waits for authoritative inventory before changing readiness, retries unacknowledged deletes, and reasserts active-rundown ITEM feedback.
 - `mosReqAll` is answered with `mosListAll` containing active persisted objects in this controller's catalog only.
 
-TRIA-only clips are not added to the Octopus Media list in 3.0.6. Inventory disappearance changes readiness after a complete refresh but does not delete MOS objects. Thumbnails/proxies and full TRIA-to-Octopus Media publication remain deferred.
+TRIA-only clips are not added to the Octopus Media list in 3.1.0. Inventory disappearance changes readiness after a complete refresh but does not delete MOS objects. Thumbnails/proxies and full TRIA-to-Octopus Media publication remain deferred.

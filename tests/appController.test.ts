@@ -80,6 +80,17 @@ class FakeAmp extends EventEmitter {
   }
 }
 
+class FakeOpenGear extends EventEmitter {
+  connect = vi.fn();
+  disconnect = vi.fn();
+  requestInventory = vi.fn();
+  requestRepeat = vi.fn();
+  full(paths: string[]): void {
+    this.emit("inventory", paths);
+    this.emit("status", { state: "connected", ready: true, endpoint: "host:5254", lastInventoryAt: "now" });
+  }
+}
+
 function emptyMosStatus(): MosStatus {
   const endpoint = { state: "disconnected" as const, lastMessage: "" };
   return {
@@ -188,6 +199,7 @@ function createController(
     initialState?: PersistedState;
     itemState?: MosItemState;
     settings?: Partial<AppSettings>;
+    openGear?: FakeOpenGear;
   } = {}
 ) {
   const mos = options.mos ?? new FakeMos();
@@ -203,7 +215,7 @@ function createController(
     saveMosItemState: (next: MosItemState) => (stored.itemState = next)
   };
   const logger = { setLevels: vi.fn(), write: vi.fn(async () => undefined), openFolder: vi.fn(async () => "") };
-  const controller = new AppController(storage as never, amp as never, logger as never, undefined, mos as never);
+  const controller = new AppController(storage as never, amp as never, logger as never, undefined, mos as never, options.openGear as never);
   return { controller, amp, mos, stored };
 }
 
@@ -398,5 +410,174 @@ describe("AppController manual playlist", () => {
       { label: "cue  TEST ", command: buildAmpStringCommand(" TEST ", AMP.LOAD_CLIP) },
       { label: "play TEST", command: AMP.PLAY }
     ]);
+  });
+});
+
+describe("3.x OGP inventory integration", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("prefers full OGP paths, preserves exact command IDs, and supplies the MOS baseline", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp, mos } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\ one ", "OTHER\\hidden"]);
+    expect(controller.snapshot().inventory).toMatchObject({ source: "opengear", stale: false, loading: false });
+    expect(controller.snapshot().inventory.clips.map((c) => c.commandId)).toEqual([" one "]);
+    expect(amp.sent.some((c) => c.command === AMP.LIST_FIRST_FOLDER)).toBe(false);
+    expect(amp.sent.some((c) => c.command === buildAmpStringCommand(" one ", AMP.ID_DURATION_REQUEST))).toBe(true);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(
+      expect.objectContaining({ complete: true, clips: expect.arrayContaining([expect.objectContaining({ commandId: " one " })]) })
+    );
+    controller.refreshInventory();
+    expect(openGear.requestInventory).toHaveBeenCalledOnce();
+    controller.shutdown();
+  });
+
+  it("waits for OGP initialization, falls back, then ignores late AMP replies after OGP recovers", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    vi.advanceTimersByTime(4999);
+    expect(amp.sent.some((c) => c.command === AMP.LIST_FIRST_FOLDER)).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(amp.sent.some((c) => c.command === AMP.LIST_FIRST_FOLDER)).toBe(true);
+    amp.emit("message", "A", { code: AMP.FOLDER_LIST_COMPLETE });
+    openGear.full(["IMPORTS\\VALID"]);
+    const before = controller.snapshot().inventory.clips;
+    amp.emit("message", "A", { code: AMP.ACK });
+    amp.emit("message", "A", { code: AMP.NO_MORE_ID });
+    amp.emit("message", "A", { code: AMP.IDS_CHANGED_LIST_RETURN, payloadHex: "00" });
+    expect(controller.snapshot().inventory.clips).toBe(before);
+    expect(controller.snapshot().inventory.source).toBe("opengear");
+    controller.shutdown();
+  });
+
+  it("keeps stale OGP clips when the fallback reports empty, accepts a validated OGP deletion", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp, mos } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\VALID"]);
+    openGear.emit("status", { state: "error", ready: false, endpoint: "host:5254", lastInventoryAt: "before" });
+    amp.emit("message", "A", { code: AMP.FOLDER_LIST_COMPLETE });
+    amp.emit("message", "A", { code: AMP.ACK });
+    amp.emit("message", "A", { code: AMP.NO_MORE_ID });
+    expect(controller.snapshot().inventory.clips).toHaveLength(1);
+    expect(controller.snapshot().inventory.stale).toBe(true);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(expect.objectContaining({ complete: false }));
+    openGear.full([]);
+    expect(controller.snapshot().inventory.clips).toEqual([]);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(expect.objectContaining({ complete: true, clips: [] }));
+    controller.shutdown();
+  });
+
+  it("does not accept late OGP data after disconnect or leave an AMP fallback running", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp, mos } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\VALID"]);
+    controller.disconnect();
+    const count = amp.sent.length;
+    openGear.full(["IMPORTS\\OBSOLETE"]);
+    vi.advanceTimersByTime(60000);
+    expect(amp.sent).toHaveLength(count);
+    expect(controller.snapshot().inventory.clips[0].name).toBe("VALID");
+    expect(controller.snapshot().inventory.stale).toBe(true);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(expect.objectContaining({ complete: false }));
+  });
+
+  it("times out incomplete AMP fallback without clearing cached clips", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, mos } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\VALID"]);
+    openGear.emit("status", { state: "error", ready: false });
+    vi.advanceTimersByTime(15000);
+    expect(controller.snapshot().inventory).toMatchObject({ loading: false, stale: true });
+    expect(controller.snapshot().inventory.clips).toHaveLength(1);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(expect.objectContaining({ complete: false }));
+    controller.shutdown();
+  });
+
+  it("connects without ejecting or issuing playback commands", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    amp.emit("status", Object.fromEntries(["A", "B", "C", "D"].map((channel) => [channel, { state: "connected", lastMessage: "ok" }])));
+    expect(amp.sent.some((c) => [AMP.EJECT, AMP.PLAY, AMP.PAUSE].includes(c.command as never))).toBe(false);
+    controller.shutdown();
+  });
+
+  it("uses channel repeat feedback only for the matching loaded clip", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\VALID"]);
+    amp.emit("message", "A", { code: AMP.ID_LOADED_RETURN, payloadHex: "000556414c4944" });
+    openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS\\OTHER", repeat: 1 });
+    expect(controller.snapshot().players.A.loop).toBe(false);
+    openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS\\VALID", repeat: 1 });
+    expect(controller.snapshot().players.A).toMatchObject({ loop: true, reportedLoop: true, loopSource: "reported" });
+    openGear.emit("repeat", { channel: "A", repeat: 0 });
+    expect(controller.snapshot().players.A.loop).toBe(false);
+    controller.shutdown();
+  });
+
+  it("filters a new working folder from the full OGP baseline without AMP enumeration", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\ONE", "TEST\\TWO"]);
+    controller.saveSettings({ ...controller.snapshot().settings, workingFolder: "TEST" });
+    expect(controller.snapshot().inventory.clips.map((c) => c.name)).toEqual(["TWO"]);
+    expect(amp.sent.some((c) => c.command === AMP.LIST_FIRST_FOLDER)).toBe(false);
+    controller.shutdown();
+  });
+  it("can complete a positive AMP fallback before OGP recovers", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp, mos } = createController({ openGear });
+    controller.connect();
+    vi.advanceTimersByTime(5000);
+    amp.emit("message", "A", { code: AMP.FOLDER_LIST_COMPLETE });
+    amp.emit("message", "A", { code: AMP.ACK });
+    amp.emit("message", "A", { code: AMP.ID_RETURN, payloadHex: "0003414d50" });
+    amp.emit("message", "A", { code: AMP.NO_MORE_ID });
+    expect(controller.snapshot().inventory).toMatchObject({ source: "amp", stale: false, loading: false });
+    expect(controller.snapshot().inventory.clips.map((c) => c.name)).toEqual(["AMP"]);
+    expect(mos.updateInventorySnapshot).toHaveBeenLastCalledWith(expect.objectContaining({ complete: true }));
+    controller.shutdown();
+    expect(openGear.disconnect).toHaveBeenCalled();
+  });
+
+  it("retains the cached OGP baseline across an explicit reconnect with empty AMP fallback", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\VALID"]);
+    controller.disconnect();
+    controller.connect();
+    vi.advanceTimersByTime(5000);
+    amp.emit("message", "A", { code: AMP.FOLDER_LIST_COMPLETE });
+    amp.emit("message", "A", { code: AMP.ACK });
+    amp.emit("message", "A", { code: AMP.NO_MORE_ID });
+    expect(controller.snapshot().inventory).toMatchObject({ stale: true, loading: false });
+    expect(controller.snapshot().inventory.clips.map((c) => c.name)).toEqual(["VALID"]);
+    controller.shutdown();
+  });
+
+  it("does not attribute an old folder's duration reply to the new OGP folder", () => {
+    const openGear = new FakeOpenGear();
+    const { controller, amp } = createController({ openGear });
+    controller.connect();
+    openGear.full(["IMPORTS\\SAME", "TEST\\SAME"]);
+    controller.saveSettings({ ...controller.snapshot().settings, workingFolder: "TEST" });
+    amp.emit("message", "A", { code: AMP.ID_DURATION_RETURN, payloadHex: "00100000" });
+    expect(controller.snapshot().inventory.clips[0].duration).toBeUndefined();
+    amp.emit("message", "A", { code: AMP.ID_DURATION_RETURN, payloadHex: "00200000" });
+    expect(controller.snapshot().inventory.clips[0].duration).toBe("00:00:20:00");
+    controller.shutdown();
   });
 });

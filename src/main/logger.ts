@@ -24,6 +24,10 @@ export class AppLogger {
     return this.logDir;
   }
 
+  get isAmpDebug(): boolean {
+    return this.levels.amp === "debug";
+  }
+
   setLevels(levels: LogLevels): void {
     this.levels = { ...levels };
   }
