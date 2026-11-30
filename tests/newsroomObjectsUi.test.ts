@@ -1,10 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NewsroomRundownTable } from "../src/renderer/components/NewsroomRundownTable.js";
-import type { AppSnapshot } from "../src/shared/types.js";
+import { NewsroomRow, NewsroomRundownTable } from "../src/renderer/components/NewsroomRundownTable.js";
+import type { AppSnapshot, NewsroomRundownItem } from "../src/shared/types.js";
 describe("object-backed Newsroom", () => {
-  it("renders object readiness and separate runtime rows with playback and local A-D controls", () => {
+  it("keeps object rows in the six-column 2.x layout with state-only transport and assigned channel", () => {
     const row = {
       runtimeID: "r1",
       storyID: "s1",
@@ -32,12 +32,45 @@ describe("object-backed Newsroom", () => {
     const html = renderToStaticMarkup(createElement(NewsroomRundownTable, { snapshot }));
     expect(html).toContain('data-item-id="r1"');
     expect(html).toContain('data-item-id="r2"');
-    expect(html).toContain("READY");
-    expect(html).toContain(">Cue</button>");
-    expect(html).toContain(">Play</button>");
-    expect(html).toContain('title="Assign B"');
-    expect(html).toContain('title="Clear assignment"');
+    expect([...html.matchAll(/<th>(.*?)<\/th>/g)].map((match) => match[1])).toEqual([
+      "Item",
+      "Story",
+      "Clip name",
+      "Loop",
+      "Cue/Play",
+      "Ch"
+    ]);
+    expect(html).toContain('<span class="channel-chip" title="Channel A">A</span>');
+    expect(html).toContain('<span class="channel-chip" title="No channel">-</span>');
+    expect(html).not.toContain(">Cue</button>");
+    expect(html).not.toContain(">Play</button>");
+    expect(html).not.toContain("Assign B");
+    expect(html).not.toContain("Clear assignment");
+    expect(html).not.toContain("READY");
+    expect(html).toContain('title="Refresh Tria inventory"');
     expect(html).not.toContain("Sync");
     expect(html).not.toContain("Read-only");
+  });
+
+  it.each(["idle", "cued", "playing"] as const)("shows only the current %s transport state", (state) => {
+    const item = {
+      runtimeID: "r1",
+      storyID: "s1",
+      itemID: "i1",
+      objID: "o1",
+      storySlug: "Opening",
+      clipName: "CLIP",
+      commandId: "CLIP",
+      online: true,
+      loop: false,
+      assignedChannel: "B",
+      state
+    } as NewsroomRundownItem;
+    const html = renderToStaticMarkup(createElement(NewsroomRow, { item, selected: true }));
+    if (state === "idle") expect(html).not.toContain("state-pill");
+    else expect(html).toContain(`<span class="state-pill ${state}">${state.toUpperCase()}</span>`);
+    expect(html).toContain('<span class="channel-chip" title="Channel B">B</span>');
+    expect(html).not.toContain("newsroom-playback");
+    expect(html).not.toContain("newsroom-channels");
   });
 });

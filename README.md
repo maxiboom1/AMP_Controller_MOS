@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.1.0`
+Version: `4.1.1`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -15,7 +15,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
 - Octopus MOS-object creation, update, device-aware deletion, Content Sync, and persistent request receipts.
-- Object-based Newsroom rows with readiness, ITEM playback status, local A-D assignments, loop preferences, and cue/play shortcuts.
+- Object-based Newsroom rows using the 2.x layout, transport-state badges, assigned-channel labels, loop preferences, and cue/play/assignment shortcuts.
 - Live Octopus `roReplace` renumber updates without manually reloading the rundown.
 - Controller-owned A-D assignments, loop preferences, and shortcuts for Manual playlists and individual MOS object uses.
 - Optional display of skipped Octopus stories as gray rows.
@@ -133,13 +133,19 @@ Version 4.1.0 selectively adapts the **3.1.0** MOS-object workflow to the cleane
 
 Create a VIDEO object on the configured Octopus device using the exact Tria clip ID as its Name. The controller assigns an immutable object ID, rejects duplicate names, and publishes readiness only from a complete current inventory with a positive actual duration. Planned Octopus duration does not make missing media ready. The catalog is created by Octopus requests; Tria inventory is not automatically published as Media objects.
 
-Newsroom shows matching MOS object items from the selected rundown, with story numbers/titles, Ready and MOS status, loop, cue/play and local A-D controls. Click the assigned channel again to clear it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. Status feedback covers all active cached rundowns; the UI displays one selected rundown.
+Newsroom shows matching MOS object items from the selected rundown using the 2.x columns: Item, Story, Clip name, Loop, Cue/Play and Ch. Cue/Play shows the current CUED/PLAYING badge (blank while idle); Ch shows only the assigned channel or `-`. Cue/play and A-D assignment remain available through the existing shortcuts; repeating the assigned channel shortcut clears it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. The UI displays one selected rundown. The reported missing Octopus transport feedback is pending a separate MOS investigation.
 
 Retired column-based state stays archived and is never converted to object assignments. Existing 3.x catalogs and real per-item preferences are reused, preserving immutable IDs, Manual playlists, DEV settings and runtime files. Use device-aware Media **Delete** so a later Content Sync cannot restore an object deleted only in Octopus. Octopus currently acknowledges an empty item channel without clearing its displayed label; local clearing still works.
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
 ## Changelog
+
+### 4.1.1 — 2026-11-30
+
+- Restored the 2.1.3 Newsroom presentation: six columns, original widths and colours, inventory refresh, current-state Cue/Play badge and single assigned-channel label. Removed Ready/MOS columns and inline cue/play/A-D action buttons.
+- Kept MOS-object identity, playback logic, loop controls and keyboard commands unchanged. The reported missing Octopus transport-state feedback remains for the next MOS investigation.
+- Validation: focused Newsroom rendering and keyboard tests, changed-file lint/format checks and production compilation. No full regression suite or live transport test was run.
 
 ### 4.1.0 — 2026-11-30
 

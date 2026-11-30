@@ -54,12 +54,12 @@ Creating metadata does not create a media file on Tria.
 
 Ready requires an online clip and positive actual duration from current complete
 Tria inventory. An arbitrary planned duration in Octopus does not make missing
-media ready. The controller Ready column shows catalog readiness; MOS shows the
-individual item's idle/CUE/PLAY lifecycle. Status is sent only for ITEMs, and only
+media ready. The controller keeps readiness internally; its 2.x-style Cue/Play
+column shows only the current CUED/PLAYING state. Status is sent only for ITEMs, and only
 after an active rundown supplies the relevant identities.
 
 Assign channels in the controller. Octopus assignments and legacy col17/col18
-values have no authority. Clicking an assigned A-D button again clears local state
+values have no authority. Repeating an assigned A-D keyboard shortcut clears local state
 and sends an empty item channel. The tested Octopus build ACKs this without
 clearing its displayed channel label; this remains a server-display limitation.
 

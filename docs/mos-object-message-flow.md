@@ -75,12 +75,19 @@ alone never claims an uncued MOS item. Direct player controls follow the current
 owner. This does not change Manual transport or on-air guard policy.
 
 The controller owns A-D assignment. Incoming Octopus `itemChannel` is ignored;
-clicking the selected local channel clears it. Per-use commands cross IPC with an
+repeating the selected channel's assignment shortcut clears it. Version 4.1.1
+restores the 2.x six-column presentation: transport state and assigned channel
+are labels, with cue/play and assignment operated through the existing shortcuts.
+The Ready/MOS columns and inline action buttons are removed. Per-use commands cross IPC with an
 explicit runtime target. Newsroom update patches use `runtimeID`; catalog patches
 use `objID`; incoming story collections remain keyed by `storyID`. Memoized rows
 and the existing revisioned AppUpdate stream keep incremental rendering.
 
 ## ITEM feedback
+
+The sequence below describes the implemented protocol contract. The user's
+reported missing live Octopus transport-state feedback is pending a separate
+investigation; the 4.1.1 UI fix does not change MOS transport logic.
 
 Every active cached rundown receives ITEM-only `roElementStat` with `roID`,
 `storyID`, `itemID`, `objID`, status and assigned `itemChannel`. The UI displays

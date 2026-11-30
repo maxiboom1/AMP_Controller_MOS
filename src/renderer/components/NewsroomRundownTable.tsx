@@ -1,8 +1,7 @@
-import { AlertTriangle } from "lucide-react";
+import { RefreshCcw } from "lucide-react";
 import { memo } from "react";
 import type { ReactElement } from "react";
 import type { AppSnapshot, NewsroomRundownItem } from "../../shared/types.js";
-import { CHANNELS } from "../../shared/channels.js";
 import { LoopButton } from "./LoopButton.js";
 import { classNames } from "../utils.js";
 
@@ -13,6 +12,9 @@ export const NewsroomRundownTable = memo(
       <section className="list-column" aria-label="Octopus rundown stories">
         <div className="section-title">
           <span>{title}</span>
+          <button className="icon-button" title="Refresh Tria inventory" onClick={() => void window.tria.refreshInventory()}>
+            <RefreshCcw size={16} />
+          </button>
         </div>
         <div className="newsroom-table-wrap">
           <table className="newsroom-table">
@@ -21,8 +23,6 @@ export const NewsroomRundownTable = memo(
                 <th>Item</th>
                 <th>Story</th>
                 <th>Clip name</th>
-                <th>Ready</th>
-                <th>MOS</th>
                 <th>Loop</th>
                 <th>Cue/Play</th>
                 <th>Ch</th>
@@ -30,21 +30,12 @@ export const NewsroomRundownTable = memo(
             </thead>
             <tbody>
               {snapshot.newsroom.items.length ? (
-                snapshot.newsroom.items.map((item) => {
-                  const object = snapshot.mos.objects.find((object) => object.objID === item.objID);
-                  const ready = Boolean(object?.objAir === "READY" && object.objDur > 0);
-                  return (
-                    <NewsroomRow
-                      key={item.runtimeID}
-                      item={item}
-                      ready={ready}
-                      selected={snapshot.newsroom.selectedStoryId === item.runtimeID}
-                    />
-                  );
-                })
+                snapshot.newsroom.items.map((item) => (
+                  <NewsroomRow key={item.runtimeID} item={item} selected={snapshot.newsroom.selectedStoryId === item.runtimeID} />
+                ))
               ) : (
                 <tr className="newsroom-table-empty">
-                  <td colSpan={8}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No MOS object items loaded"}</td>
+                  <td colSpan={6}>{snapshot.mos.loadingRundownId ? "Loading Octopus rundown" : "No MOS object items loaded"}</td>
                 </tr>
               )}
             </tbody>
@@ -55,23 +46,13 @@ export const NewsroomRundownTable = memo(
   },
   (a, b) =>
     a.snapshot.newsroom === b.snapshot.newsroom &&
-    a.snapshot.mos.objects === b.snapshot.mos.objects &&
     a.snapshot.mos.selectedRundownId === b.snapshot.mos.selectedRundownId &&
     a.snapshot.mos.selectedRundownSlug === b.snapshot.mos.selectedRundownSlug &&
     a.snapshot.mos.loadingRundownId === b.snapshot.mos.loadingRundownId
 );
 
-export const NewsroomRow = memo(function NewsroomRow({
-  item,
-  selected,
-  ready
-}: {
-  item: NewsroomRundownItem;
-  selected: boolean;
-  ready: boolean;
-}): ReactElement {
+export const NewsroomRow = memo(function NewsroomRow({ item, selected }: { item: NewsroomRundownItem; selected: boolean }): ReactElement {
   const target = { runtimeID: item.runtimeID, storyID: item.storyID, itemID: item.itemID, objID: item.objID };
-  const available = item.online && Boolean(item.assignedChannel);
   return (
     <tr
       data-item-id={item.runtimeID}
@@ -79,15 +60,12 @@ export const NewsroomRow = memo(function NewsroomRow({
       onClick={() => void window.tria.selectNewsroomStory(target)}
     >
       <td>{item.item || "-"}</td>
-      <td className="clip-cell" title={item.storySlug}>
+      <td className="clip-cell" title={item.validationWarning ? `${item.storySlug}\n${item.validationWarning}` : item.storySlug}>
         {item.storySlug || "-"}
-        {item.validationWarning && <AlertTriangle className="newsroom-validation-warning" size={14} aria-label={item.validationWarning} />}
       </td>
       <td className={classNames("clip-cell", item.online ? "online" : "offline")} title={item.clipName}>
         {item.clipName || "-"}
       </td>
-      <td className={ready ? "online" : "offline"}>{ready ? "READY" : "NOT READY"}</td>
-      <td>{item.state === "playing" ? "PLAY" : item.state === "cued" ? "CUE" : ready ? "READY" : "NOT READY"}</td>
       <td>
         <LoopButton
           key={JSON.stringify([item.assignedChannel, item.commandId])}
@@ -97,47 +75,11 @@ export const NewsroomRow = memo(function NewsroomRow({
           onChange={(enabled) => void window.tria.setNewsroomStoryLoop(target, enabled)}
         />
       </td>
+      <td>{item.state === "idle" ? null : <span className={classNames("state-pill", item.state)}>{item.state.toUpperCase()}</span>}</td>
       <td>
-        <div className="newsroom-playback">
-          <button
-            className="text-button"
-            disabled={!available}
-            onClick={(event) => {
-              event.stopPropagation();
-              void window.tria.cueNewsroomStory(target);
-            }}
-          >
-            Cue
-          </button>
-          <button
-            className="text-button"
-            disabled={!available}
-            onClick={(event) => {
-              event.stopPropagation();
-              void window.tria.playNewsroomStory(target);
-            }}
-          >
-            Play
-          </button>
-        </div>
-      </td>
-      <td>
-        <div className="newsroom-channels">
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel}
-              className={classNames("channel-chip", item.assignedChannel === channel && "selected")}
-              aria-pressed={item.assignedChannel === channel}
-              title={item.assignedChannel === channel ? "Clear assignment" : "Assign " + channel}
-              onClick={(event) => {
-                event.stopPropagation();
-                void window.tria.assignNewsroomStoryChannel(target, channel);
-              }}
-            >
-              {channel}
-            </button>
-          ))}
-        </div>
+        <span className="channel-chip" title={item.assignedChannel ? `Channel ${item.assignedChannel}` : "No channel"}>
+          {item.assignedChannel ?? "-"}
+        </span>
       </td>
     </tr>
   );

@@ -1,6 +1,6 @@
 {
   "name": "amp-controller-mos",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Electron controller for Ross Tria AMP playback with Octopus MOS newsroom integration",
   "main": "dist/main/main.js",
   "type": "module",
