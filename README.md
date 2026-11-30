@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `2.1.3`
+Version: `4.0.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -14,10 +14,10 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - TSL tally listener with on-air warning support.
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
-- Octopus-managed Newsroom playlist with Tria inventory matching and manual-like operator controls.
+- Read-only Octopus Newsroom rundown/story browsing, selection, and live updates.
 - Live Octopus `roReplace` renumber updates without manually reloading the rundown.
-- Per-rundown loop and operator channel assignments that survive lineup switches and app restarts.
-- Optional display of skipped Octopus stories as gray, fully operable rows.
+- Controller-owned A-D assignments, loop preferences, and shortcuts for Manual playlists.
+- Optional display of skipped Octopus stories as gray rows.
 - Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
 - Single-instance startup protection that restores and focuses the running app when it is launched again.
 - Advanced MOS console for raw XML inspection.
@@ -45,7 +45,7 @@ Working folder: IMPORTS
 
 ## Inventory and connections
 
-The Tria Connect/Disconnect button controls both AMP and openGear, including when only one protocol connects. AMP supplies transport, loaded IDs, timecodes and targeted duration queries. openGear supplies authoritative repeat-mode feedback and inventory through `explorer.raw_clip_list` after a full initialization handshake. The current implementation targets Tria's Sony folder mode and preserves exact AMP clip IDs, including spaces. openGear reconnects automatically; if AMP channels disconnect, use Disconnect followed by Connect to reconnect those channels.
+The Tria Connect/Disconnect button controls both AMP and openGear, including when only one protocol connects. AMP supplies transport, loaded IDs, timecodes and targeted duration queries. openGear supplies authoritative repeat-mode feedback and inventory through `explorer.raw_clip_list` after a full initialization handshake. The preserved 2.1.3 implementation retains exact AMP clip IDs, including spaces. openGear reconnects automatically; if AMP channels disconnect, use Disconnect followed by Connect to reconnect those channels.
 
 The OpenGear footer indicator is yellow while connecting/initializing, green after a complete valid list, red while unavailable/reconnecting, and neutral after intentional disconnection. Its tooltip shows the endpoint and last successful inventory update. If openGear is unavailable, the footer says **OpenGear unavailable; using AMP inventory every 30 seconds.** Recovery clears the warning only after a valid complete inventory arrives.
 
@@ -60,13 +60,13 @@ Internal defaults are fixed; no source selector or inventory timing controls are
 | Verification response deadline        | 5 seconds                                                |
 | AMP fallback enumeration on channel A | Immediately, then every 30 seconds; no overlapping scans |
 
-The last valid inventory is cached in memory per server and folder and survives reconnects to the same target. A failed, malformed or incomplete scan never clears it. If a source is unavailable, the list is marked cached/stale. A valid empty folder does clear the inventory. Renames appear as removal/addition; MOS clip references, stories, selection and operator preferences retain their meaning and are not renamed automatically.
+The last valid inventory is cached in memory per server and folder and survives reconnects to the same target. A failed, malformed or incomplete scan never clears it. If a source is unavailable, the list is marked cached/stale. A valid empty folder does clear the inventory. Renames appear as removal/addition; Newsroom stories and selection remain independent of clip inventory; manual playlist preferences retain their meaning.
 
-Use **Refresh inventory** in Manual mode or **Refresh Tria inventory** in the Newsroom header to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
+Use **Refresh inventory** in Manual mode to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
 
 ## Loop state and operator feedback
 
-Idle rows display their saved loop preference for the next cue. A cued/playing clip displays its channel's actual repeat state. The channel button and active inline buttons send AMP Loop On/Off; an idle row only saves its preference, never changing a different clip on its assigned channel. Inline icons, menu actions and keyboard shortcuts share this behavior.
+Manual playlist rows display their saved loop preference while idle for the next cue. A cued/playing clip displays its channel's actual repeat state. The channel button and active inline buttons send AMP Loop On/Off; an idle row only saves its preference, never changing a different clip on its assigned channel. Inline icons, menu actions and keyboard shortcuts share this behavior.
 
 OpenGear channel feedback takes precedence over AMP status. Explorer changes update channel and active-row displays, without overwriting saved row preferences. Tooltips identify Off, Loop, Loop To, Ping-Pong, Ping-Pong To or unknown state and its source. Player-panel loop buttons show a pending outline while commands await confirmation. Inline loop buttons report pending state through their tooltip and accessibility attributes, without a yellow border. An ACK alone is not success. Confirmation times out after two seconds. Cue-time preferences are applied after the matching loaded ID and Busy clearance, using the latest choice; obsolete work is cancelled on another cue/eject/disconnection and unconfirmed loads expire after five seconds.
 
@@ -74,7 +74,7 @@ Real inventory additions/removals appear in the status line. Bulk changes show c
 
 Footer indicators are ordered **OpenGear, MOS, AMP, TSL**. Settings uses the same compact indicators for its four MOS endpoints. The main-window MOS control manages the connection; the duplicate settings control has been removed. Checkboxes occupy individual rows, and shortcut bindings use 120 px input-first rows.
 
-Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
+Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
 
 ## Logging
 
@@ -125,7 +125,24 @@ Build a portable Windows EXE:
 npm run package
 ```
 
-## Version Notes
+## Newsroom baseline
+
+Version 4.0.0 starts directly from **2.1.3 (969c428)** on branch **version-4.0.0**. It removes the old Octopus custom-column workflow while retaining the 2.1.3 AMP/OGP, repeat confirmation, incremental rendering, Manual playlist and tally foundation. The 3.1.0 MOS-object implementation remains on its existing branch for the next checkpoint.
+
+Newsroom shows story numbers and titles, selection, skipped-story filtering and live rundown edits. It does not derive clip IDs from story titles or custom columns, route stories to channels, or provide story cue/play/loop controls. Manual playlist A-D assignments, shortcuts and channel transport controls remain available. MOS-object creation/catalog/playback integration is deferred until this baseline is reviewed.
+
+Retired configuration and operator overrides are archived before removal, preserving Manual playlists, DEV connection settings and other stored state. See [Newsroom baseline operation and architecture](docs/newsroom-baseline.md).
+
+## Changelog
+
+### 4.0.0 — 2026-11-30
+
+- Rebased the new development branch on the last 2.x release, 2.1.3 (969c428), preserving its AMP/OGP and repeat-confirmation foundation.
+- Removed custom-column extraction, col17/col18 routing and filtering, clip-name derivation, Octopus channel authority/overrides, channel writeback and sync timers, retired IPC/types/settings, and legacy Newsroom playback controls.
+- Retained MOS sockets, heartbeat handling, rundown discovery, live story edits, offline caches and a read-only story list. Manual operator A-D assignments and transport controls remain intact.
+- Archive the retired empty-story filter and per-story operator state before removing their active fields; preserve settings, Manual playlists and unrelated runtime data.
+- Validation: 143 offline tests, type checking, lint, formatting, rendered Manual-loop/read-only Newsroom checks, and Windows x64 unpacked packaging. Hardware playback and production configuration changes are outside this checkpoint.
+- Breaking change: column-driven Newsroom playback is retired. The 3.1.0 MOS-object mechanism is a separate next checkpoint.
 
 ### 2.1.3
 

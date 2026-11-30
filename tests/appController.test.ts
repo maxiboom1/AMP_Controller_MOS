@@ -1,17 +1,10 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
+import { normalizeRundownStory } from "../src/main/mos/mosRundownParser.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
-import type {
-  AppSettings,
-  AppUpdate,
-  ChannelId,
-  MosStatus,
-  NewsroomOperatorState,
-  OpenGearStatus,
-  PersistedState
-} from "../src/shared/types.js";
+import type { AppSettings, AppUpdate, ChannelId, MosStatus, OpenGearStatus, PersistedState } from "../src/shared/types.js";
 import type { AmpCommandContext } from "../src/main/amp/ampClient.js";
 
 const updates = vi.hoisted(() => [] as AppUpdate[]);
@@ -32,7 +25,6 @@ const settings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
-  showEmptyStories: false,
   showSkippedStories: false,
   transportPollMs: 500,
   frameRate: 25,
@@ -134,10 +126,6 @@ function emptyMosStatus(): MosStatus {
 class FakeMos {
   status = emptyMosStatus();
   private listeners = new Set<() => void>();
-  private roAckListeners = new Set<(ack: { messageID: string; roID: string | null }) => void>();
-  replaceRequests: Array<{ storyID: string; channel: ChannelId; messageID: string }> = [];
-  replaceShouldSend = true;
-  private messageID = 100;
 
   snapshot(): MosStatus {
     return {
@@ -153,20 +141,9 @@ class FakeMos {
     return () => this.listeners.delete(listener);
   }
 
-  onRoAck(listener: (ack: { messageID: string; roID: string | null }) => void): () => void {
-    this.roAckListeners.add(listener);
-    return () => this.roAckListeners.delete(listener);
-  }
-
   emitStatus(): void {
     for (const listener of this.listeners) {
       listener();
-    }
-  }
-
-  emitRoAck(messageID: string): void {
-    for (const listener of this.roAckListeners) {
-      listener({ messageID, roID: this.status.selectedRundownId });
     }
   }
 
@@ -182,11 +159,6 @@ class FakeMos {
     this.status.availableRundowns = this.status.availableRundowns.filter((entry) => entry.roID !== roID);
     return true;
   });
-  replaceStoryChannel = vi.fn((story: { storyID: string }, channel: ChannelId) => {
-    const messageID = String(this.messageID++);
-    this.replaceRequests.push({ storyID: story.storyID, channel, messageID });
-    return { sent: this.replaceShouldSend, messageID: this.replaceShouldSend ? messageID : "", roID: this.status.selectedRundownId };
-  });
   updateSettings = vi.fn();
   shutdown = vi.fn();
 }
@@ -198,7 +170,7 @@ function createController(
     tally?: FakeTally;
     mos?: FakeMos;
     openGear?: FakeOpenGear;
-    stored?: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState };
+    stored?: { state: PersistedState };
   } = {}
 ): {
   controller: AppController;
@@ -206,7 +178,7 @@ function createController(
   logger: { setLevel: ReturnType<typeof vi.fn>; write: ReturnType<typeof vi.fn> };
   tally?: FakeTally;
   mos?: FakeMos;
-  stored: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState };
+  stored: { state: PersistedState };
 } {
   const amp = new FakeAmp();
   const currentSettings = {
@@ -221,18 +193,13 @@ function createController(
       ...options.settings?.tallyChannelIds
     }
   };
-  const stored = options.stored ?? { state, newsroomOperatorState: {} };
+  const stored = options.stored ?? { state };
   const storage = {
     getSettings: () => currentSettings,
     saveSettings: (next: AppSettings) => next,
     getState: () => stored.state,
     saveState: (next: PersistedState) => {
       stored.state = next;
-      return next;
-    },
-    getNewsroomOperatorState: () => stored.newsroomOperatorState,
-    saveNewsroomOperatorState: (next: NewsroomOperatorState) => {
-      stored.newsroomOperatorState = next;
       return next;
     }
   };
@@ -303,12 +270,10 @@ describe("openGear inventory integration", () => {
     controller.cueItem("missing");
   }
 
-  it("synchronizes active Manual/Newsroom loop displays without overwriting preferences or unrelated rows", () => {
+  it("synchronizes active Manual loop displays without overwriting preferences or unrelated rows", () => {
     const openGear = new FakeOpenGear(),
       mos = new FakeMos();
-    mos.status.rundownStories = [
-      { storyID: "s1", storySlug: "Test", storyNum: "1", skipped: false, mosClipName: "TEST", mosVtrChannel: "A", raw: {} }
-    ];
+    mos.status.rundownStories = [{ storyID: "s1", storySlug: "Test", storyNum: "1", skipped: false, raw: {} }];
     const item = (id: string) => ({
       id,
       clipName: id,
@@ -338,14 +303,11 @@ describe("openGear inventory integration", () => {
     reply(amp, AMP.ACK, undefined, amp.sent.at(-1)!.context);
     openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS/TEST", repeat: 1 });
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 1, loopPending: false } });
-    controller.setNewsroomStoryLoop("s1", true);
     reply(amp, AMP.ACK, undefined, amp.sent.at(-1)!.context);
     openGear.emit("repeat", { channel: "A", clipPath: "IMPORTS/TEST", repeat: 0 });
     expect(controller.snapshot().state.playlist[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 0 } });
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ loop: true, loopFeedback: { repeatMode: 0 } });
     expect(stored.state.playlist[0].loop).toBe(true);
     expect(stored.state.playlist[0].loopFeedback).toBeUndefined();
-    expect(stored.newsroomOperatorState["12"].s1.loop).toBe(true);
     vi.advanceTimersByTime(16);
     updates.length = 0;
     reply(amp, "7404", "01000000", {});
@@ -457,31 +419,26 @@ describe("openGear inventory integration", () => {
     expect(openGear.requestInventory).toHaveBeenCalledOnce();
     expect(amp.sent.at(-1)!.label).toBe("duration same");
   });
-
-  it("preserves stories, preferences and selection through rename/import/delete and only patches affected stories", () => {
+  it("keeps read-only stories and selection independent of inventory rename/import/delete", () => {
     const openGear = new FakeOpenGear();
     const mos = new FakeMos();
-    mos.status.rundownStories = ["one", "two"].map((name) => ({ storyID: name, storySlug: name, mosClipName: name, raw: {} }));
+    mos.status.rundownStories = ["one", "two"].map((name) => ({ storyID: name, storySlug: name, storyNum: name, skipped: false, raw: {} }));
     const { controller } = createController(state, { openGear, mos });
     controller.connect();
-    openGear.inventory(["IMPORTS\\one", "IMPORTS\\two"]);
+    openGear.inventory(["IMPORTS/one", "IMPORTS/two"]);
     controller.selectNewsroomStory("one");
-    controller.setNewsroomStoryLoop("one", true);
     vi.advanceTimersByTime(16);
     updates.length = 0;
-    openGear.inventory(["IMPORTS\\renamed", "IMPORTS\\two", "IMPORTS\\new"]);
+    const before = controller.snapshot().newsroom;
+    openGear.inventory(["IMPORTS/renamed", "IMPORTS/two", "IMPORTS/new"]);
     vi.advanceTimersByTime(16);
-    expect(updates.flatMap((update) => update.newsroom?.items?.upsert ?? []).map((item) => item.storyID)).toEqual(["one"]);
-    expect(controller.snapshot().newsroom).toMatchObject({
-      selectedStoryId: "one",
-      items: [
-        { storyID: "one", clipName: "one", loop: true, online: false },
-        { storyID: "two", online: true }
-      ]
-    });
+    expect(updates.every((update) => !update.newsroom?.items)).toBe(true);
+    expect(controller.snapshot().newsroom).toBe(before);
+    expect(before.selectedStoryId).toBe("one");
     openGear.inventory([]);
     vi.advanceTimersByTime(16);
     expect(controller.snapshot().inventory).toMatchObject({ clips: [], stale: false });
+    expect(controller.snapshot().newsroom).toBe(before);
   });
 
   it("publishes timecode-only patches without inventory/rundown data and selection without replacing rows", () => {
@@ -620,211 +577,14 @@ describe("AppController transport state", () => {
     expect(amp.sent).toEqual([]);
     expect(controller.snapshot().status).toMatchObject({ level: "warn" });
   });
-
-  it("derives newsroom rows from Octopus VTR fields and Tria inventory", () => {
+  it("filters only skipped state and keeps shown stories read-only", () => {
     const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "7",
-        mosVtrChannel: "A",
-        mosClipName: "PATIAH noMUSIC new-",
-        raw: {}
-      },
-      {
-        storyID: "s2",
-        storySlug: "Missing",
-        storyNum: "8",
-        mosVtrChannel: "B",
-        mosClipName: "MISSING",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "IMPORTS/PATIAH noMUSIC new-",
-        name: "PATIAH noMUSIC new-",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/PATIAH noMUSIC new-",
-        commandId: "PATIAH noMUSIC new-",
-        online: true
-      }
-    ];
-
-    expect(controller.snapshot().newsroom.items).toMatchObject([
-      {
-        storyID: "s1",
-        item: "7",
-        clipName: "PATIAH noMUSIC new-",
-        online: true,
-        assignedChannel: "A",
-        channelSynced: true
-      },
-      {
-        storyID: "s2",
-        item: "8",
-        clipName: "MISSING",
-        online: false,
-        assignedChannel: "B"
-      }
-    ]);
-  });
-
-  it("filters empty newsroom stories unless the setting is enabled", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      { storyID: "s1", storySlug: "With VTR", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} },
-      { storyID: "s2", storySlug: "Empty", storyNum: "2", mosVtrChannel: "B", raw: {} }
-    ];
-    const defaultController = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos }).controller;
-    const showingController = createController(
-      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
-      { mos, settings: { showEmptyStories: true } }
-    ).controller;
-
-    expect(defaultController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1"]);
-    expect(showingController.snapshot().newsroom.items.map((item) => item.storyID)).toEqual(["s1", "s2"]);
-  });
-
-  it("hides skipped stories by default and shows them as operable rows when enabled", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "skip",
-        storySlug: "Opening Jingle",
-        storyNum: "2",
-        skipped: true,
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: { storySlug: "Opening Jingle [SKIP]" }
-      }
-    ];
-    const hidden = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos }).controller;
-    const { controller: shown, amp } = createController(
-      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
-      { mos, settings: { showSkippedStories: true } }
-    );
-    const internals = shown as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "clip",
-        name: "CLIP_ONE",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/CLIP_ONE",
-        commandId: "CLIP_ONE",
-        online: true
-      }
-    ];
-
+    mos.status.rundownStories = [{ storyID: "skip", storySlug: "Skipped", storyNum: "1", skipped: true, raw: {} }];
+    const empty = { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] };
+    const hidden = createController(empty, { mos }).controller;
+    const shown = createController(empty, { mos, settings: { showSkippedStories: true } }).controller;
     expect(hidden.snapshot().newsroom.items).toEqual([]);
-    expect(shown.snapshot().newsroom.items).toMatchObject([{ storyID: "skip", storySlug: "Opening Jingle", skipped: true }]);
-
-    shown.playNewsroomStory("skip");
-    expect(
-      amp.sent
-        .filter((entry) => entry.context.scope !== "loop-cue")
-        .map((entry) => entry.label)
-        .slice(0, 2)
-    ).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
-  });
-
-  it("keeps the skipped and empty story filters independent", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [{ storyID: "skip-empty", storySlug: "Skipped empty", storyNum: "1", skipped: true, raw: {} }];
-    const skippedOnly = createController(
-      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
-      { mos, settings: { showSkippedStories: true } }
-    ).controller;
-    const both = createController(
-      { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
-      { mos, settings: { showSkippedStories: true, showEmptyStories: true } }
-    ).controller;
-
-    expect(skippedOnly.snapshot().newsroom.items).toEqual([]);
-    expect(both.snapshot().newsroom.items).toMatchObject([{ storyID: "skip-empty", skipped: true }]);
-  });
-
-  it("preserves loop and channel overrides by rundown across switches and restarts", () => {
-    const story = {
-      storyID: "shared",
-      storySlug: "Story",
-      storyNum: "1",
-      skipped: false,
-      mosVtrChannel: "A",
-      mosClipName: "CLIP_ONE",
-      raw: {}
-    };
-    const mos = new FakeMos();
-    mos.status.selectedRundownId = "A";
-    mos.status.selectedRundownSlug = "Rundown A";
-    mos.status.rundownStories = [story];
-    const first = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    first.controller.assignNewsroomStoryChannel("shared", "B");
-    first.controller.setNewsroomStoryLoop("shared", true);
-    expect(first.stored.newsroomOperatorState).toEqual({
-      A: { shared: { loop: true, operatorChannel: "B" } }
-    });
-
-    mos.status.selectedRundownId = "B";
-    mos.status.selectedRundownSlug = "Rundown B";
-    mos.status.rundownStories = [{ ...story, mosVtrChannel: "C" }];
-    mos.emitStatus();
-    expect(first.controller.snapshot().newsroom.items[0]).toMatchObject({
-      storyID: "shared",
-      loop: false,
-      assignedChannel: "C",
-      operatorChannel: null
-    });
-
-    mos.status.selectedRundownId = "A";
-    mos.status.selectedRundownSlug = "Rundown A";
-    mos.status.rundownStories = [story];
-    mos.emitStatus();
-    expect(first.controller.snapshot().newsroom.items[0]).toMatchObject({
-      storyID: "shared",
-      loop: true,
-      assignedChannel: "B",
-      newsroomChannel: "A",
-      operatorChannel: "B"
-    });
-
-    const restartedMos = new FakeMos();
-    restartedMos.status.selectedRundownId = "A";
-    restartedMos.status.selectedRundownSlug = "Rundown A";
-    restartedMos.status.rundownStories = [story];
-    const restarted = createController(first.stored.state, { mos: restartedMos, stored: first.stored }).controller;
-    expect(restarted.snapshot().newsroom.items[0]).toMatchObject({
-      loop: true,
-      assignedChannel: "B",
-      operatorChannel: "B"
-    });
-  });
-
-  it("prunes persisted story preferences after an authoritative story removal", () => {
-    const mos = new FakeMos();
-    mos.status.selectedRundownId = "A";
-    mos.status.rundownStories = [
-      {
-        storyID: "removed",
-        storySlug: "Removed",
-        storyNum: "1",
-        skipped: false,
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const result = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    result.controller.setNewsroomStoryLoop("removed", true);
-    expect(result.stored.newsroomOperatorState.A).toHaveProperty("removed");
-
-    mos.status.rundownStories = [];
-    mos.emitStatus();
-    expect(result.stored.newsroomOperatorState).not.toHaveProperty("A");
+    expect(shown.snapshot().newsroom.items).toEqual([{ storyID: "skip", storySlug: "Skipped", item: "1", skipped: true }]);
   });
 
   it("removes only offline Octopus rundowns on operator request", () => {
@@ -833,414 +593,18 @@ describe("AppController transport state", () => {
       { roID: "online", roSlug: "Online", receivedAt: "2026-07-11T10:00:00.000Z", online: true },
       { roID: "offline", roSlug: "Offline", receivedAt: "2026-07-11T10:00:00.000Z", online: false }
     ];
-    const stored: { state: PersistedState; newsroomOperatorState: NewsroomOperatorState } = {
-      state: { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] },
-      newsroomOperatorState: { offline: { story: { loop: true, operatorChannel: "A" as const } } }
+    const stored: { state: PersistedState } = {
+      state: { selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }
     };
     const { controller } = createController(stored.state, { mos, stored });
 
     controller.removeOfflineMosRundown("online");
     expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online", "offline"]);
-    expect(stored.newsroomOperatorState).toHaveProperty("offline");
     expect(controller.snapshot().status).toMatchObject({ level: "warn" });
 
     controller.removeOfflineMosRundown("offline");
     expect(mos.status.availableRundowns.map((rundown) => rundown.roID)).toEqual(["online"]);
-    expect(stored.newsroomOperatorState).not.toHaveProperty("offline");
     expect(controller.snapshot().status).toMatchObject({ level: "info" });
-  });
-
-  it("ignores invalid Octopus channel mappings", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      { storyID: "s1", storySlug: "Invalid", storyNum: "1", mosVtrChannel: "w", mosClipName: "CLIP_ONE", raw: {} }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: null,
-      newsroomChannel: null,
-      operatorChannel: null,
-      channelSynced: true
-    });
-  });
-
-  it("clears an idle newsroom mapping when Octopus sends an invalid channel", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      { storyID: "s1", storySlug: "Invalid later", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ assignedChannel: "A", newsroomChannel: "A" });
-
-    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "w" }];
-    mos.emitStatus();
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: null,
-      newsroomChannel: null,
-      operatorChannel: null,
-      channelSynced: true
-    });
-  });
-
-  it("cues and plays an online newsroom story", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "IMPORTS/CLIP_ONE",
-        name: "CLIP_ONE",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/CLIP_ONE",
-        commandId: "CLIP_ONE",
-        online: true
-      }
-    ];
-
-    controller.playNewsroomStory("s1");
-
-    expect(
-      amp.sent
-        .filter((entry) => entry.context.scope !== "loop-cue")
-        .map((entry) => entry.label)
-        .slice(0, 2)
-    ).toEqual(["cue CLIP_ONE", "play CLIP_ONE"]);
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ state: "playing" });
-  });
-
-  it.each([" Logo to Green_V2", "Logo to Green_V2 "])(
-    "uses the exact Tria inventory ID when a newsroom clip has boundary spaces (%j)",
-    (exactCommandId) => {
-      const mos = new FakeMos();
-      mos.status.rundownStories = [
-        {
-          storyID: "s1",
-          storySlug: "Story",
-          storyNum: "1",
-          mosVtrChannel: "A",
-          mosClipName: "Logo to Green_V2",
-          raw: {}
-        }
-      ];
-      const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-      const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-      internals.inventory.clips = [
-        {
-          id: `IMPORTS/${exactCommandId}`,
-          name: exactCommandId,
-          folder: "IMPORTS",
-          fullPath: `IMPORTS/${exactCommandId}`,
-          commandId: exactCommandId,
-          online: true
-        }
-      ];
-
-      expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-        clipName: "Logo to Green_V2",
-        commandId: exactCommandId,
-        online: true
-      });
-
-      controller.playNewsroomStory("s1");
-
-      expect(amp.sent[0]).toMatchObject({
-        channel: "A",
-        label: `cue ${exactCommandId}`,
-        command: buildAmpStringCommand(exactCommandId, AMP.LOAD_CLIP)
-      });
-      expect(amp.sent.find((entry) => entry.label === `duration ${exactCommandId}`)).toMatchObject({
-        channel: "A",
-        label: `duration ${exactCommandId}`,
-        command: buildAmpStringCommand(exactCommandId, AMP.ID_DURATION_REQUEST)
-      });
-    }
-  );
-
-  it("inhibits newsroom cue when the Octopus clip is offline", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "MISSING",
-        raw: {}
-      }
-    ];
-    const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    controller.cueNewsroomStory("s1");
-
-    expect(amp.sent).toEqual([]);
-    expect(controller.snapshot().status).toMatchObject({ level: "warn" });
-  });
-
-  it("keeps operator channel overrides active after Octopus changes idle mapping", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    controller.assignNewsroomStoryChannel("s1", "B");
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "B",
-      newsroomChannel: "A",
-      operatorChannel: "B",
-      channelSynced: false
-    });
-
-    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "C" }];
-    mos.emitStatus();
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "B",
-      newsroomChannel: "C",
-      operatorChannel: "B",
-      channelSynced: false
-    });
-  });
-
-  it("defers Octopus channel changes while a newsroom story is cued", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "IMPORTS/CLIP_ONE",
-        name: "CLIP_ONE",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/CLIP_ONE",
-        commandId: "CLIP_ONE",
-        online: true
-      }
-    ];
-
-    controller.cueNewsroomStory("s1");
-    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "B" }];
-    mos.emitStatus();
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "A",
-      newsroomChannel: "B",
-      pendingNewsroomChannel: "B",
-      channelSynced: false,
-      state: "cued"
-    });
-
-    controller.ejectChannel("A");
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "B",
-      newsroomChannel: "B",
-      channelSynced: true,
-      state: "idle"
-    });
-    expect(controller.snapshot().newsroom.items[0]).not.toHaveProperty("pendingNewsroomChannel");
-  });
-
-  it("keeps operator override after idle when Octopus changes an active story", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "IMPORTS/CLIP_ONE",
-        name: "CLIP_ONE",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/CLIP_ONE",
-        commandId: "CLIP_ONE",
-        online: true
-      }
-    ];
-
-    controller.assignNewsroomStoryChannel("s1", "B");
-    controller.cueNewsroomStory("s1");
-    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "C" }];
-    mos.emitStatus();
-    controller.ejectChannel("B");
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "B",
-      newsroomChannel: "C",
-      operatorChannel: "B",
-      channelSynced: false,
-      state: "idle"
-    });
-
-    controller.syncNewsroomStoryChannel("s1");
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "C",
-      newsroomChannel: "C",
-      operatorChannel: null,
-      channelSynced: true,
-      state: "idle"
-    });
-  });
-
-  it("updates story fields from Octopus while preserving operator channel override", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Old story",
-        storyNum: "1",
-        mosVtrChannel: "A",
-        mosClipName: "OLD_CLIP",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      {
-        id: "IMPORTS/NEW_CLIP",
-        name: "NEW_CLIP",
-        folder: "IMPORTS",
-        fullPath: "IMPORTS/NEW_CLIP",
-        commandId: "NEW_CLIP",
-        online: true
-      }
-    ];
-
-    controller.assignNewsroomStoryChannel("s1", "B");
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "New story",
-        storyNum: "9",
-        mosVtrChannel: "C",
-        mosClipName: "NEW_CLIP",
-        raw: {}
-      }
-    ];
-    mos.emitStatus();
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      storySlug: "New story",
-      item: "9",
-      clipName: "NEW_CLIP",
-      online: true,
-      assignedChannel: "B",
-      newsroomChannel: "C",
-      operatorChannel: "B",
-      channelSynced: false
-    });
-  });
-
-  it("restores an idle newsroom channel override to the latest Octopus mapping", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "B",
-        mosClipName: "CLIP_ONE",
-        raw: { storyID: "s1", storySlug: "Story" }
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    controller.assignNewsroomStoryChannel("s1", "C");
-    controller.syncNewsroomStoryChannel("s1");
-
-    expect(mos.replaceRequests).toEqual([]);
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "B",
-      newsroomChannel: "B",
-      operatorChannel: null,
-      channelSyncState: "idle",
-      channelSynced: true
-    });
-  });
-
-  it("restores override to a newer Octopus mapping saved during manual override", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      {
-        storyID: "s1",
-        storySlug: "Story",
-        storyNum: "1",
-        mosVtrChannel: "B",
-        mosClipName: "CLIP_ONE",
-        raw: {}
-      }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-
-    controller.assignNewsroomStoryChannel("s1", "C");
-    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], mosVtrChannel: "A" }];
-    mos.emitStatus();
-    controller.syncNewsroomStoryChannel("s1");
-
-    expect(controller.snapshot().newsroom.items[0]).toMatchObject({
-      assignedChannel: "A",
-      newsroomChannel: "A",
-      operatorChannel: null,
-      channelSynced: true
-    });
-  });
-
-  it("blocks channel sync while a newsroom story is cued", () => {
-    const mos = new FakeMos();
-    mos.status.rundownStories = [
-      { storyID: "s1", storySlug: "Story", storyNum: "1", mosVtrChannel: "A", mosClipName: "CLIP_ONE", raw: {} }
-    ];
-    const { controller } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos });
-    const internals = controller as unknown as { inventory: { clips: Array<Record<string, unknown>> } };
-    internals.inventory.clips = [
-      { id: "IMPORTS/CLIP_ONE", name: "CLIP_ONE", folder: "IMPORTS", fullPath: "IMPORTS/CLIP_ONE", commandId: "CLIP_ONE", online: true }
-    ];
-
-    controller.assignNewsroomStoryChannel("s1", "B");
-    controller.cueNewsroomStory("s1");
-    controller.syncNewsroomStoryChannel("s1");
-
-    expect(mos.replaceRequests).toEqual([]);
-    expect(controller.snapshot().status).toMatchObject({ level: "warn" });
   });
 
   it("eject clears channel playlist states", () => {
@@ -1644,5 +1008,47 @@ describe("AppController transport state", () => {
     debug.amp.emit("message", "A", { code: AMP.ACK, kind: "ack", raw: "1001" });
 
     expect(debug.logger.write).toHaveBeenCalledWith("INFO", "Parsed AMP 1001 on A", expect.objectContaining({ raw: "1001" }));
+  });
+  it("ignores custom columns, story-title clip matches and legacy cached fields without issuing commands", () => {
+    const mos = new FakeMos(),
+      openGear = new FakeOpenGear();
+    const story = (channel: string, clip: string) =>
+      normalizeRundownStory({
+        storyID: "s1",
+        storySlug: "MATCH",
+        storyNum: "1",
+        mosExternalMetadata: { mosPayload: { octext_payloadStoryExtra: { cols: { col17: channel, col18: clip } } } }
+      })!;
+    mos.status.rundownStories = [story("A", "MATCH"), normalizeRundownStory({ storyID: "empty", storySlug: "No clip" })!];
+    const { controller, amp } = createController({ selectedFolder: "IMPORTS", selectedItemId: null, playlist: [] }, { mos, openGear });
+    controller.connect();
+    openGear.inventory(["IMPORTS/MATCH"]);
+    controller.selectNewsroomStory("s1");
+    vi.advanceTimersByTime(16);
+    const before = controller.snapshot().newsroom;
+    amp.sent.length = 0;
+    mos.status.rundownStories = [
+      { ...story("D", "DIFFERENT"), mosVtrChannel: "C", mosClipName: "MATCH" } as never,
+      mos.status.rundownStories[1]
+    ];
+    mos.emitStatus();
+    vi.advanceTimersByTime(16);
+    expect(controller.snapshot().newsroom).toBe(before);
+    expect(before.items).toEqual([
+      { storyID: "s1", storySlug: "MATCH", item: "1", skipped: false },
+      { storyID: "empty", storySlug: "No clip", item: "", skipped: false }
+    ]);
+    expect(amp.sent).toEqual([]);
+    for (const name of [
+      "cueNewsroomStory",
+      "playNewsroomStory",
+      "setNewsroomStoryLoop",
+      "assignNewsroomStoryChannel",
+      "syncNewsroomStoryChannel"
+    ])
+      expect(controller).not.toHaveProperty(name);
+    mos.status.rundownStories = [{ ...mos.status.rundownStories[0], storyNum: "9", storySlug: "Renamed" }];
+    mos.emitStatus();
+    expect(controller.snapshot().newsroom).toMatchObject({ selectedStoryId: "s1", items: [{ item: "9", storySlug: "Renamed" }] });
   });
 });

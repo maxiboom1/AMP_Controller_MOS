@@ -11,8 +11,7 @@ const root = createRoot(document.getElementById("root")!);
 const commands: { kind: string; enabled: boolean }[] = [];
 const noop = (): void => {};
 window.tria = {
-  setLoop: async (_id, enabled) => commands.push({ kind: "Manual", enabled }),
-  setNewsroomStoryLoop: async (_id, enabled) => commands.push({ kind: "Newsroom", enabled })
+  setLoop: async (_id, enabled) => commands.push({ kind: "Manual", enabled })
 } as unknown as AppApi;
 
 interface Fixture {
@@ -41,19 +40,7 @@ function render({ preference, feedback, clip = "CLIP", channel = "A", hidden = f
       ]
     },
     mos: {},
-    newsroom: {
-      items: [
-        {
-          storyID: "row",
-          clipName: clip,
-          commandId: clip,
-          loop: preference,
-          loopFeedback: feedback,
-          assignedChannel: channel,
-          state: "idle"
-        }
-      ]
-    }
+    newsroom: { selectedStoryId: "row", items: [{ storyID: "row", storySlug: "Story", item: "1", skipped: false }] }
   } as unknown as AppSnapshot;
   flushSync(() =>
     root.render(

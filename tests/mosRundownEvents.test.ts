@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MosRundownStory } from "../src/shared/types.js";
 import { applyRundownEvent, type MosRundownEventState } from "../src/main/mos/mosRundownEvents.js";
-import { buildRoStoryReplace, parseMosXml } from "../src/main/mos/mosXml.js";
+import { parseMosXml } from "../src/main/mos/mosXml.js";
 
 const baseStories: MosRundownStory[] = [
   { storyID: "a", storySlug: "A", storyNum: "1", skipped: false, raw: { storyID: "a", storySlug: "A" } },
@@ -140,7 +140,7 @@ describe("MOS rundown event updates", () => {
     );
 
     expect(result.rundownStories.map((story) => story.storySlug)).toEqual(["A", "333", "C"]);
-    expect(result.rundownStories[1]).toMatchObject({ mosVtrChannel: "A", metadataColumns: { col17: "A" } });
+    expect(result.rundownStories[1]).not.toHaveProperty("mosVtrChannel");
   });
 
   it("updates a story from the direct roStorySend shape used by Octopus", () => {
@@ -154,26 +154,6 @@ describe("MOS rundown event updates", () => {
 
     expect(result.rundownStories[1]).toMatchObject({ storyID: "b", storySlug: "B RENAMED", storyNum: "8" });
     expect(result.rundownStories[1].raw).not.toHaveProperty("roID");
-    const outbound = parseMosXml(
-      buildRoStoryReplace(
-        {
-          enabled: true,
-          mosID: "ABSMOS",
-          ncsID: "OCTOPUS",
-          octopusIp: "127.0.0.1",
-          localHost: "127.0.0.1",
-          mediaPort: 10540,
-          rundownPort: 10541,
-          reconnectMs: 1000,
-          replyToHeartbeats: true
-        },
-        "12",
-        result.rundownStories[1],
-        "A",
-        10
-      )
-    ) as { mos: { roStoryReplace: { story: Record<string, unknown> } } };
-    expect(outbound.mos.roStoryReplace.story).not.toHaveProperty("roID");
   });
 
   it("retains compatibility with nested roStorySend stories", () => {
@@ -228,7 +208,7 @@ describe("MOS rundown event updates", () => {
     );
 
     expect(result.rundownStories.map((story) => story.storyID)).toEqual(["a", "x", "b", "c"]);
-    expect(result.rundownStories[1]).toMatchObject({ storySlug: "bbb", mosVtrChannel: "B" });
+    expect(result.rundownStories[1]).toMatchObject({ storySlug: "bbb" });
   });
 
   it("deletes a story from Octopus roStoryDelete", () => {

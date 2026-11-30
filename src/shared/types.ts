@@ -41,7 +41,6 @@ export interface AppSettings {
   port: number;
   shortcuts: ShortcutSettings;
   workingFolder: string;
-  showEmptyStories: boolean;
   showSkippedStories: boolean;
   transportPollMs: number;
   frameRate: number;
@@ -107,13 +106,6 @@ export interface PersistedState {
   selectedFolder: string;
 }
 
-export interface NewsroomOperatorPreference {
-  loop: boolean;
-  operatorChannel: ChannelId | null;
-}
-
-export type NewsroomOperatorState = Record<string, Record<string, NewsroomOperatorPreference>>;
-
 export interface StatusMessage {
   level: "info" | "warn" | "error";
   text: string;
@@ -167,9 +159,6 @@ export interface MosRundownStory {
   storySlug: string;
   storyNum: string;
   skipped: boolean;
-  mosVtrChannel?: string;
-  mosClipName?: string;
-  metadataColumns?: Record<string, string>;
   raw: unknown;
 }
 
@@ -178,18 +167,6 @@ export interface NewsroomRundownItem {
   storySlug: string;
   skipped: boolean;
   item: string;
-  clipName: string;
-  commandId: string;
-  online: boolean;
-  loop: boolean;
-  assignedChannel: ChannelId | null;
-  newsroomChannel: ChannelId | null;
-  operatorChannel: ChannelId | null;
-  pendingNewsroomChannel?: ChannelId;
-  channelSynced: boolean;
-  channelSyncState: "idle" | "syncing" | "error";
-  state: CuePlayState;
-  loopFeedback?: LoopFeedback;
 }
 
 export interface NewsroomRuntimeSnapshot {
@@ -291,11 +268,6 @@ export interface AppApi {
   loadMosRundown: (roID: string) => Promise<void>;
   removeOfflineMosRundown: (roID: string) => Promise<void>;
   selectNewsroomStory: (storyID: string) => Promise<void>;
-  cueNewsroomStory: (storyID: string) => Promise<void>;
-  playNewsroomStory: (storyID: string) => Promise<void>;
-  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => Promise<void>;
-  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) => Promise<void>;
-  syncNewsroomStoryChannel: (storyID: string) => Promise<void>;
   refreshInventory: () => Promise<void>;
   setInventoryFolder: (folder: string) => Promise<void>;
   selectPlaylistItem: (itemId: string) => Promise<void>;

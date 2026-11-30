@@ -1,12 +1,10 @@
 import Store from "electron-store";
-import type { AppSettings, NewsroomOperatorState, PersistedState } from "../shared/types.js";
-import { isChannelId } from "../shared/channels.js";
+import type { AppSettings, PersistedState } from "../shared/types.js";
 
 export const defaultSettings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
-  showEmptyStories: false,
   showSkippedStories: false,
   transportPollMs: 500,
   frameRate: 25,
@@ -52,22 +50,49 @@ export const defaultState: PersistedState = {
 interface StoreShape {
   settings: AppSettings;
   state: PersistedState;
-  newsroomOperatorState: NewsroomOperatorState;
+  newsroomOperatorState?: unknown;
+  retiredOctopusWorkflow?: RetiredOctopusRecord[];
+}
+
+interface RetiredOctopusRecord {
+  archivedAt: string;
+  settings?: Record<string, unknown>;
+  newsroomOperatorState?: unknown;
 }
 
 export class AppStorage {
   private lastStateText = "";
-  private lastNewsroomText = "";
   private pendingState: PersistedState | null = null;
   private stateTimer: NodeJS.Timeout | null = null;
   private store = new Store<StoreShape>({
     name: "tria-controller",
     defaults: {
       settings: defaultSettings,
-      state: defaultState,
-      newsroomOperatorState: {}
+      state: defaultState
     }
   });
+
+  constructor() {
+    const stored = this.store.get("settings") as unknown as Record<string, unknown>;
+    const hasEmptyFilter = Object.prototype.hasOwnProperty.call(stored, "showEmptyStories");
+    const hasOperatorState = this.store.has("newsroomOperatorState");
+    if (!hasEmptyFilter && !hasOperatorState) return;
+
+    const record: RetiredOctopusRecord = {
+      archivedAt: new Date().toISOString(),
+      ...(hasEmptyFilter ? { settings: { showEmptyStories: stored.showEmptyStories } } : {}),
+      ...(hasOperatorState ? { newsroomOperatorState: this.store.get("newsroomOperatorState") } : {})
+    };
+    // Persist the original retired fields before removing anything. Failure leaves them active on disk.
+    const previous = this.store.get("retiredOctopusWorkflow");
+    this.store.set("retiredOctopusWorkflow", [...(Array.isArray(previous) ? previous : []), record]);
+    if (hasEmptyFilter) {
+      const next = { ...stored };
+      delete next.showEmptyStories;
+      this.store.set("settings", next as unknown as AppSettings);
+    }
+    if (hasOperatorState) this.store.delete("newsroomOperatorState");
+  }
 
   getSettings(): AppSettings {
     const storedSettings = currentSettings(this.store.get("settings"));
@@ -106,7 +131,6 @@ export class AppStorage {
       ...defaultSettings,
       ...settings,
       port: Number(settings.port) || defaultSettings.port,
-      showEmptyStories: settings.showEmptyStories === true,
       showSkippedStories: settings.showSkippedStories === true,
       transportPollMs: Math.max(250, Number(settings.transportPollMs) || defaultSettings.transportPollMs),
       frameRate: Math.max(1, Number(settings.frameRate) || defaultSettings.frameRate),
@@ -170,20 +194,6 @@ export class AppStorage {
       this.pendingState = null;
     }
   }
-
-  getNewsroomOperatorState(): NewsroomOperatorState {
-    return sanitizeNewsroomOperatorState(this.store.get("newsroomOperatorState"));
-  }
-
-  saveNewsroomOperatorState(state: NewsroomOperatorState): NewsroomOperatorState {
-    const next = sanitizeNewsroomOperatorState(state);
-    const text = JSON.stringify(next);
-    if (text !== this.lastNewsroomText) {
-      this.store.set("newsroomOperatorState", next);
-      this.lastNewsroomText = text;
-    }
-    return next;
-  }
 }
 
 /** Only supported settings cross the storage boundary; retired polling values are ignored. */
@@ -193,38 +203,4 @@ function currentSettings(settings: AppSettings): AppSettings {
       .filter((key) => key in settings)
       .map((key) => [key, settings[key as keyof AppSettings]])
   ) as unknown as AppSettings;
-}
-
-export function sanitizeNewsroomOperatorState(value: unknown): NewsroomOperatorState {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return {};
-  }
-
-  const next: NewsroomOperatorState = {};
-  for (const [rawRoID, rawStories] of Object.entries(value)) {
-    const roID = rawRoID.trim();
-    if (!roID || !rawStories || typeof rawStories !== "object" || Array.isArray(rawStories)) {
-      continue;
-    }
-
-    const stories: NewsroomOperatorState[string] = {};
-    for (const [rawStoryID, rawPreference] of Object.entries(rawStories)) {
-      const storyID = rawStoryID.trim();
-      if (!storyID || !rawPreference || typeof rawPreference !== "object" || Array.isArray(rawPreference)) {
-        continue;
-      }
-
-      const preference = rawPreference as { loop?: unknown; operatorChannel?: unknown };
-      const loop = preference.loop === true;
-      const operatorChannel = isChannelId(preference.operatorChannel) ? preference.operatorChannel : null;
-      if (loop || operatorChannel) {
-        stories[storyID] = { loop, operatorChannel };
-      }
-    }
-
-    if (Object.keys(stories).length > 0) {
-      next[roID] = stories;
-    }
-  }
-  return next;
 }

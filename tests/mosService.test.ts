@@ -7,7 +7,6 @@ const settings: AppSettings = {
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
-  showEmptyStories: false,
   showSkippedStories: false,
   transportPollMs: 500,
   frameRate: 25,

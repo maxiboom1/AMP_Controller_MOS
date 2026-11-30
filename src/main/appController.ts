@@ -10,10 +10,7 @@ import type {
   ChannelId,
   InventoryClip,
   InventoryFolder,
-  MosRundownStory,
   MosStatus,
-  NewsroomOperatorState,
-  NewsroomRundownItem,
   PersistedState,
   PlayerState,
   StatusMessage,
@@ -48,21 +45,6 @@ import { LoopController } from "./loopController.js";
 import type { ChannelRepeatUpdate } from "./opengear/repeat.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
-
-interface NewsroomStoryRuntime {
-  roID: string;
-  storyID: string;
-  loop: boolean;
-  newsroomChannel: ChannelId | null;
-  operatorChannel: ChannelId | null;
-  protectedChannel: ChannelId | null;
-  pendingNewsroomChannel: ChannelId | null;
-  pendingNewsroomClear: boolean;
-  localSyncedNewsroomChannel: ChannelId | null;
-  staleNewsroomChannel: ChannelId | null;
-  channelSyncState: NewsroomRundownItem["channelSyncState"];
-  state: PlayerState["state"];
-}
 
 export class AppController {
   private settings: AppSettings;
@@ -113,7 +95,6 @@ export class AppController {
   private revision = 0;
   private newsroomDirty = true;
   private newsroomCache: AppSnapshot["newsroom"] | null = null;
-  private newsroomItemCache = new Map<string, { inputs: unknown[]; item: NewsroomRundownItem }>();
   private inventoryIndexSource: InventoryClip[] | null = null;
   private inventoryIndex = new Map<string, InventoryClip>();
   private inventoryExactIndex = new Map<string, InventoryClip>();
@@ -156,10 +137,6 @@ export class AppController {
   private inventoryBaseline = false;
   private reportedConnectionText = "";
   private newsroomSelectedStoryId: string | null = null;
-  private newsroomOperatorState: NewsroomOperatorState = {};
-  private newsroomRuntime = new Map<string, NewsroomStoryRuntime>();
-  private newsroomSyncByMessageID = new Map<string, string>();
-  private newsroomSyncTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(
     private storage: AppStorage,
@@ -200,7 +177,6 @@ export class AppController {
       ...this.state,
       playlist: removeDuplicateClipNames(this.state.playlist)
     });
-    this.newsroomOperatorState = this.storage.getNewsroomOperatorState?.() ?? {};
     this.inventory.selectedFolder = this.settings.workingFolder || this.state.selectedFolder;
 
     this.amp.on("status", (summary) => {
@@ -303,10 +279,8 @@ export class AppController {
       this.broadcast();
     });
     this.mos?.onStatus(() => {
-      this.syncNewsroomFromMos();
       this.broadcast();
     });
-    this.mos?.onRoAck((ack) => this.handleMosRoAck(ack.messageID));
     this.syncTallyListener();
   }
 
@@ -515,156 +489,13 @@ export class AppController {
   removeOfflineMosRundown(roID: unknown): AppSnapshot {
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
     const removed = safeRoID ? (this.mos?.removeOfflineRundown(safeRoID) ?? false) : false;
-    if (removed) {
-      this.removeNewsroomRundownState(safeRoID);
-    }
+
     this.setStatus(removed ? "info" : "warn", removed ? `Offline rundown removed: ${safeRoID}` : "Offline rundown remove failed");
     return this.snapshotAndBroadcast();
   }
-
-  selectNewsroomStory(storyID: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    this.syncNewsroomFromMos();
-    if (safeStoryID && this.findNewsroomStory(safeStoryID)) {
-      this.newsroomSelectedStoryId = safeStoryID;
-    }
-    return this.snapshotAndBroadcast();
-  }
-
-  cueNewsroomStory(storyID: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    this.syncNewsroomFromMos();
-    const story = this.findNewsroomStory(safeStoryID);
-    const item = story ? this.newsroomItemForStory(story) : null;
-    const inhibited = this.getNewsroomInhibitReason(item);
-    if (inhibited) {
-      this.setStatus("warn", inhibited);
-      return this.snapshotAndBroadcast();
-    }
-    if (!item || !item.assignedChannel) {
-      return this.snapshotAndBroadcast();
-    }
-
-    const channel = item.assignedChannel;
-    const command = buildAmpStringCommand(item.commandId, AMP.LOAD_CLIP);
-    if (this.amp.send(channel, command, `cue ${item.commandId}`)) {
-      this.setNewsroomStoryState(item.storyID, "cued");
-      this.players[channel] = {
-        ...this.players[channel],
-        currentClip: item.clipName,
-        loadedPath: item.commandId,
-        state: "cued"
-      };
-      this.syncPlaylistChannelState(channel, "cued");
-      this.loops.cue(channel, this.players[channel].loadedPath, item.loop);
-      this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
-    }
-
-    return this.snapshotAndBroadcast();
-  }
-
-  playNewsroomStory(storyID: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    this.syncNewsroomFromMos();
-    const story = this.findNewsroomStory(safeStoryID);
-    const item = story ? this.newsroomItemForStory(story) : null;
-    const inhibited = this.getNewsroomInhibitReason(item);
-    if (inhibited) {
-      this.setStatus("warn", inhibited);
-      return this.snapshotAndBroadcast();
-    }
-    if (!item || !item.assignedChannel) {
-      return this.snapshotAndBroadcast();
-    }
-
-    const channel = item.assignedChannel;
-    if (item.state === "idle") {
-      this.cueNewsroomStory(safeStoryID);
-    }
-
-    if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
-      this.setNewsroomStoryState(item.storyID, "playing");
-      this.players[channel] = {
-        ...this.players[channel],
-        currentClip: item.clipName,
-        loadedPath: item.commandId,
-        state: "playing"
-      };
-      this.syncPlaylistChannelState(channel, "playing");
-      this.requestDuration(channel, item.commandId);
-      this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
-    }
-
-    return this.snapshotAndBroadcast();
-  }
-
-  setNewsroomStoryLoop(storyID: unknown, enabled: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    this.syncNewsroomFromMos();
-    const runtime = this.runtimeForStoryID(safeStoryID);
-    if (runtime) {
-      runtime.loop = enabled === true;
-      this.persistNewsroomPreference(runtime);
-    }
-    const story = this.findNewsroomStory(safeStoryID);
-    const item = story ? this.newsroomItemForStory(story) : null;
-    if (item?.assignedChannel && this.activeLoopFeedback(item.assignedChannel, item.commandId))
-      this.loops.request(item.assignedChannel, enabled === true);
-    const label = story?.mosClipName || story?.storySlug || safeStoryID;
-    if (!item?.loopFeedback) this.setStatus("info", `Loop ${enabled === true ? "on" : "off"} saved for ${label}`);
-    return this.snapshotAndBroadcast();
-  }
-
-  assignNewsroomStoryChannel(storyID: unknown, channelValue: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    const channel = this.requireChannel(channelValue, "Newsroom channel assignment");
-    if (!channel) {
-      return this.snapshotAndBroadcast();
-    }
-
-    this.syncNewsroomFromMos();
-    const runtime = this.runtimeForStoryID(safeStoryID);
-    const story = this.findNewsroomStory(safeStoryID);
-    if (runtime && story) {
-      runtime.operatorChannel = runtime.operatorChannel === channel ? null : channel;
-      runtime.protectedChannel = null;
-      runtime.pendingNewsroomChannel = null;
-      runtime.pendingNewsroomClear = false;
-      runtime.channelSyncState = "idle";
-      this.persistNewsroomPreference(runtime);
-      this.newsroomSelectedStoryId = safeStoryID;
-      const assignedChannel = this.assignedNewsroomChannel(runtime);
-      this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} assigned to ${assignedChannel ?? "-"}`);
-    }
-    return this.snapshotAndBroadcast();
-  }
-
-  syncNewsroomStoryChannel(storyID: unknown): AppSnapshot {
-    const safeStoryID = this.safeStoryID(storyID);
-    this.syncNewsroomFromMos();
-    const story = this.findNewsroomStory(safeStoryID);
-    const runtime = this.runtimeForStoryID(safeStoryID);
-    if (!story || !runtime) {
-      this.setStatus("warn", "Channel sync ignored: newsroom story not found");
-      return this.snapshotAndBroadcast();
-    }
-    if (runtime.state !== "idle") {
-      this.setStatus("warn", "Channel sync blocked while clip is cued/playing");
-      return this.snapshotAndBroadcast();
-    }
-    if (!runtime.operatorChannel) {
-      this.setStatus("info", "Channel already synced with Octopus");
-      return this.snapshotAndBroadcast();
-    }
-
-    const newsroomChannel = runtime.newsroomChannel;
-    runtime.operatorChannel = null;
-    runtime.protectedChannel = null;
-    runtime.pendingNewsroomChannel = null;
-    runtime.pendingNewsroomClear = false;
-    runtime.channelSyncState = "idle";
-    this.persistNewsroomPreference(runtime);
-    this.setStatus("info", `${story.mosClipName || story.storySlug || safeStoryID} restored to Octopus channel ${newsroomChannel ?? "-"}`);
+  selectNewsroomStory(value: unknown): AppSnapshot {
+    const storyID = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+    if (this.currentMosSnapshot()?.rundownStories.some((story) => story.storyID === storyID)) this.newsroomSelectedStoryId = storyID;
     return this.snapshotAndBroadcast();
   }
 
@@ -678,7 +509,6 @@ export class AppController {
     if (this.inventoryStartTimer) clearTimeout(this.inventoryStartTimer);
     if (this.publishTimer) clearTimeout(this.publishTimer);
     this.stopPolling();
-    this.clearNewsroomSyncTimers();
     this.amp.disconnect();
     this.tally?.stop();
     this.mos?.shutdown();
@@ -889,7 +719,6 @@ export class AppController {
         loadedPath: commandId,
         state: "cued"
       };
-      this.syncNewsroomChannelState(channel, "cued");
       this.loops.cue(channel, this.players[channel].loadedPath, item.loop);
       this.setStatus("info", `Cue sent: ${item.clipName} on ${channel}`);
     }
@@ -925,7 +754,6 @@ export class AppController {
         loadedPath: this.commandIdForItem(item),
         state: "playing"
       };
-      this.syncNewsroomChannelState(channel, "playing");
       this.requestDuration(channel, this.commandIdForItem(item));
       this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
     }
@@ -991,7 +819,6 @@ export class AppController {
         ...this.state,
         playlist: this.state.playlist.map((item) => (item.assignedChannel === channel ? { ...item, state: "idle" } : item))
       });
-      this.syncNewsroomChannelState(channel, "idle");
       this.setStatus("info", `Ejected ${channel}`);
     }
     return this.snapshotAndBroadcast();
@@ -1064,291 +891,19 @@ export class AppController {
       lastRundownError: ""
     };
   }
-
   private newsroomSnapshot(): AppSnapshot["newsroom"] {
     if (!this.newsroomDirty && this.newsroomCache) return this.newsroomCache;
-    this.syncNewsroomFromMos();
-    const items = this.visibleNewsroomStories().flatMap((story) => {
-      const item = this.newsroomItemForStory(story);
-      return item ? [item] : [];
-    });
-    const selectedStoryId =
-      this.newsroomSelectedStoryId && items.some((item) => item.storyID === this.newsroomSelectedStoryId)
-        ? this.newsroomSelectedStoryId
-        : null;
-
+    const items = (this.currentMosSnapshot()?.rundownStories ?? [])
+      .filter((story) => this.settings.showSkippedStories || !story.skipped)
+      .map((story) => ({ storyID: story.storyID, storySlug: story.storySlug, skipped: story.skipped, item: story.storyNum }));
+    const selectedStoryId = items.some((item) => item.storyID === this.newsroomSelectedStoryId) ? this.newsroomSelectedStoryId : null;
+    this.newsroomSelectedStoryId = selectedStoryId;
     this.newsroomDirty = false;
     this.newsroomCache = shareEqual(this.newsroomCache ?? undefined, { selectedStoryId, items });
     return this.newsroomCache;
   }
 
-  private syncNewsroomFromMos(): void {
-    const mosStatus = this.currentMosSnapshot();
-    const roID = mosStatus?.selectedRundownId.trim() ?? "";
-    const stories = mosStatus?.rundownStories ?? [];
-    if (!roID) {
-      return;
-    }
-
-    const storyIDs = new Set(stories.flatMap((story) => (story.storyID ? [story.storyID] : [])));
-    const loadingSelectedRundown = mosStatus?.loadingRundownId === roID;
-
-    if (!loadingSelectedRundown) {
-      for (const [key, runtime] of this.newsroomRuntime) {
-        if (runtime.roID === roID && !storyIDs.has(runtime.storyID)) {
-          this.clearNewsroomSyncTimeout(key);
-          this.newsroomRuntime.delete(key);
-          this.newsroomItemCache.delete(key);
-        }
-      }
-      this.pruneNewsroomPreferences(roID, storyIDs);
-    }
-
-    if (this.newsroomSelectedStoryId && !storyIDs.has(this.newsroomSelectedStoryId)) {
-      this.newsroomSelectedStoryId = null;
-    }
-
-    for (const story of stories) {
-      if (!story.storyID) {
-        continue;
-      }
-
-      const runtime = this.runtimeForStory(story);
-      if (!runtime) {
-        continue;
-      }
-      const newsroomChannel = this.effectiveNewsroomChannel(story, runtime);
-      const newsroomChanged = runtime.newsroomChannel !== newsroomChannel;
-
-      if (newsroomChanged) {
-        const currentAssignedChannel = this.assignedNewsroomChannel(runtime);
-        runtime.newsroomChannel = newsroomChannel;
-
-        if (runtime.operatorChannel) {
-          runtime.protectedChannel = null;
-          runtime.pendingNewsroomChannel = null;
-          runtime.pendingNewsroomClear = false;
-          if (runtime.channelSyncState !== "syncing") {
-            runtime.channelSyncState = "idle";
-          }
-          continue;
-        }
-
-        if (runtime.state === "idle") {
-          runtime.protectedChannel = null;
-          runtime.pendingNewsroomChannel = null;
-          runtime.pendingNewsroomClear = false;
-          runtime.channelSyncState = "idle";
-        } else if (currentAssignedChannel !== newsroomChannel) {
-          runtime.protectedChannel = currentAssignedChannel;
-          runtime.pendingNewsroomChannel = newsroomChannel;
-          runtime.pendingNewsroomClear = newsroomChannel === null;
-        } else {
-          runtime.protectedChannel = null;
-          runtime.pendingNewsroomChannel = null;
-          runtime.pendingNewsroomClear = false;
-          runtime.channelSyncState = "idle";
-        }
-      }
-
-      if (!runtime.operatorChannel && runtime.state === "idle") {
-        this.applyIdleNewsroomChannel(runtime);
-      }
-      this.reconcileNewsroomRuntimeState(story, runtime);
-    }
-  }
-
-  private newsroomStories(): MosRundownStory[] {
-    return this.currentMosSnapshot()?.rundownStories ?? [];
-  }
-
-  private visibleNewsroomStories(): MosRundownStory[] {
-    const stories = this.newsroomStories();
-    return stories.filter(
-      (story) =>
-        (this.settings.showEmptyStories || Boolean(story.mosClipName?.trim())) && (this.settings.showSkippedStories || !story.skipped)
-    );
-  }
-
-  private newsroomItemForStory(story: MosRundownStory): NewsroomRundownItem | null {
-    if (!story.storyID) {
-      return null;
-    }
-
-    const runtime = this.runtimeForStory(story);
-    if (!runtime) {
-      return null;
-    }
-
-    const clipName = story.mosClipName ?? "";
-    const clip = this.findInventoryClipForNewsroom(clipName);
-    const cacheKey = this.newsroomRuntimeKey(runtime.roID, story.storyID);
-    const inputs = [
-      story.storyID,
-      story.storySlug,
-      story.skipped,
-      story.storyNum,
-      clipName,
-      clip?.online,
-      clip?.commandId,
-      ...Object.values(runtime),
-      ...Object.values(this.activeLoopFeedback(this.assignedNewsroomChannel(runtime), clip?.commandId ?? clipName) ?? {})
-    ];
-    const cached = this.newsroomItemCache.get(cacheKey);
-    if (cached && inputs.length === cached.inputs.length && inputs.every((value, index) => value === cached.inputs[index]))
-      return cached.item;
-    const online = Boolean(clip?.online);
-    const commandId = clip?.commandId ?? normalizeClipCommandId(clipName);
-    const assignedChannel = this.assignedNewsroomChannel(runtime);
-    const pendingNewsroomChannel = runtime.pendingNewsroomChannel ?? undefined;
-    const channelSynced = Boolean(
-      !pendingNewsroomChannel &&
-      !runtime.pendingNewsroomClear &&
-      !runtime.operatorChannel &&
-      !runtime.protectedChannel &&
-      assignedChannel === runtime.newsroomChannel
-    );
-
-    const item: NewsroomRundownItem = {
-      storyID: story.storyID,
-      storySlug: story.storySlug,
-      skipped: story.skipped === true,
-      item: story.storyNum,
-      clipName,
-      commandId,
-      online,
-      loop: runtime.loop,
-      loopFeedback: this.activeLoopFeedback(assignedChannel, commandId),
-      assignedChannel,
-      newsroomChannel: runtime.newsroomChannel,
-      operatorChannel: runtime.operatorChannel,
-      ...(pendingNewsroomChannel ? { pendingNewsroomChannel } : {}),
-      channelSynced,
-      channelSyncState: runtime.channelSyncState,
-      state: runtime.state
-    };
-    this.newsroomItemCache.set(cacheKey, { inputs, item });
-    return item;
-  }
-
-  private runtimeForStory(story: MosRundownStory): NewsroomStoryRuntime | null {
-    const roID = this.currentNewsroomRundownId();
-    if (!roID || !story.storyID) {
-      return null;
-    }
-    const key = this.newsroomRuntimeKey(roID, story.storyID);
-    const existing = this.newsroomRuntime.get(key);
-    if (existing) {
-      return existing;
-    }
-
-    const mosChannel = this.normalizeMosChannel(story.mosVtrChannel);
-    const preference = this.newsroomOperatorState[roID]?.[story.storyID];
-    const runtime: NewsroomStoryRuntime = {
-      roID,
-      storyID: story.storyID,
-      loop: preference?.loop ?? false,
-      newsroomChannel: mosChannel,
-      operatorChannel: preference?.operatorChannel ?? null,
-      protectedChannel: null,
-      pendingNewsroomChannel: null,
-      pendingNewsroomClear: false,
-      localSyncedNewsroomChannel: null,
-      staleNewsroomChannel: null,
-      channelSyncState: "idle",
-      state: "idle"
-    };
-    this.newsroomRuntime.set(key, runtime);
-    return runtime;
-  }
-
-  private runtimeForStoryID(storyID: string): NewsroomStoryRuntime | null {
-    const story = this.findNewsroomStory(storyID);
-    return story ? this.runtimeForStory(story) : null;
-  }
-
-  private currentNewsroomRundownId(): string {
-    return this.currentMosSnapshot()?.selectedRundownId.trim() ?? "";
-  }
-
-  private newsroomRuntimeKey(roID: string, storyID: string): string {
-    return JSON.stringify([roID, storyID]);
-  }
-
-  private persistNewsroomPreference(runtime: NewsroomStoryRuntime): void {
-    const next: NewsroomOperatorState = { ...this.newsroomOperatorState };
-    const stories = { ...(next[runtime.roID] ?? {}) };
-    if (runtime.loop || runtime.operatorChannel) {
-      stories[runtime.storyID] = {
-        loop: runtime.loop,
-        operatorChannel: runtime.operatorChannel
-      };
-    } else {
-      delete stories[runtime.storyID];
-    }
-
-    if (Object.keys(stories).length > 0) {
-      next[runtime.roID] = stories;
-    } else {
-      delete next[runtime.roID];
-    }
-    this.newsroomOperatorState = this.storage.saveNewsroomOperatorState?.(next) ?? next;
-  }
-
-  private pruneNewsroomPreferences(roID: string, storyIDs: Set<string>): void {
-    const existing = this.newsroomOperatorState[roID];
-    if (!existing) {
-      return;
-    }
-
-    const stories = Object.fromEntries(Object.entries(existing).filter(([storyID]) => storyIDs.has(storyID)));
-    if (Object.keys(stories).length === Object.keys(existing).length) {
-      return;
-    }
-
-    const next: NewsroomOperatorState = { ...this.newsroomOperatorState };
-    if (Object.keys(stories).length > 0) {
-      next[roID] = stories;
-    } else {
-      delete next[roID];
-    }
-    this.newsroomOperatorState = this.storage.saveNewsroomOperatorState?.(next) ?? next;
-  }
-
-  private removeNewsroomRundownState(roID: string): void {
-    const next: NewsroomOperatorState = { ...this.newsroomOperatorState };
-    delete next[roID];
-    this.newsroomOperatorState = this.storage.saveNewsroomOperatorState?.(next) ?? next;
-    for (const [key, runtime] of this.newsroomRuntime) {
-      if (runtime.roID === roID) {
-        this.clearNewsroomSyncTimeout(key);
-        this.newsroomRuntime.delete(key);
-      }
-    }
-  }
-
-  private reconcileNewsroomRuntimeState(story: MosRundownStory, runtime: NewsroomStoryRuntime): void {
-    const channel = this.assignedNewsroomChannel(runtime);
-    const player = channel ? this.players[channel] : null;
-    const commandId = normalizeClipCommandId(
-      this.findInventoryClipForNewsroom(story.mosClipName ?? "")?.commandId ?? story.mosClipName ?? ""
-    );
-    if (player && player.loadedPath && commandId && commandIdsMatch(commandId, player.loadedPath)) {
-      runtime.state = player.state;
-      return;
-    }
-
-    runtime.state = "idle";
-    if (!runtime.operatorChannel) {
-      this.applyIdleNewsroomChannel(runtime);
-    }
-  }
-
-  private findNewsroomStory(storyID: string): MosRundownStory | null {
-    return this.newsroomStories().find((story) => story.storyID === storyID) ?? null;
-  }
-
-  private findInventoryClipForNewsroom(clipName: string): InventoryClip | null {
+  private findInventoryClip(clipName: string): InventoryClip | null {
     const commandId = normalizeClipCommandId(clipName);
     if (!commandId) {
       return null;
@@ -1368,7 +923,7 @@ export class AppController {
   }
 
   private exactCommandIdFor(value: string): string {
-    const inventoryCommandId = this.findInventoryClipForNewsroom(value)?.commandId;
+    const inventoryCommandId = this.findInventoryClip(value)?.commandId;
     if (inventoryCommandId) {
       return inventoryCommandId;
     }
@@ -1376,104 +931,6 @@ export class AppController {
       return "";
     }
     return /[\\/]/.test(value) ? normalizeClipCommandId(value) : value;
-  }
-
-  private normalizeMosChannel(value: string | undefined): ChannelId | null {
-    const channel = value?.trim().toUpperCase();
-    return isChannelId(channel) ? channel : null;
-  }
-
-  private assignedNewsroomChannel(runtime: NewsroomStoryRuntime): ChannelId | null {
-    return runtime.operatorChannel ?? runtime.protectedChannel ?? runtime.newsroomChannel;
-  }
-
-  private applyIdleNewsroomChannel(runtime: NewsroomStoryRuntime): void {
-    runtime.protectedChannel = null;
-    runtime.pendingNewsroomChannel = null;
-    runtime.pendingNewsroomClear = false;
-    runtime.channelSyncState = "idle";
-  }
-
-  private effectiveNewsroomChannel(story: MosRundownStory, runtime: NewsroomStoryRuntime): ChannelId | null {
-    const incoming = this.normalizeMosChannel(story.mosVtrChannel);
-    if (!runtime.localSyncedNewsroomChannel) {
-      return incoming;
-    }
-
-    if (incoming === runtime.localSyncedNewsroomChannel) {
-      runtime.localSyncedNewsroomChannel = null;
-      runtime.staleNewsroomChannel = null;
-      return incoming;
-    }
-
-    if (incoming === runtime.staleNewsroomChannel) {
-      return runtime.localSyncedNewsroomChannel;
-    }
-
-    runtime.localSyncedNewsroomChannel = null;
-    runtime.staleNewsroomChannel = null;
-    return incoming;
-  }
-
-  private safeStoryID(value: unknown): string {
-    return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
-  }
-
-  private handleMosRoAck(messageID: string): void {
-    const runtimeKey = this.newsroomSyncByMessageID.get(messageID);
-    if (!runtimeKey) {
-      return;
-    }
-
-    this.newsroomSyncByMessageID.delete(messageID);
-    this.clearNewsroomSyncTimeout(runtimeKey);
-    const runtime = this.newsroomRuntime.get(runtimeKey);
-    if (runtime?.operatorChannel) {
-      const syncedChannel = runtime.operatorChannel;
-      runtime.staleNewsroomChannel = runtime.newsroomChannel;
-      runtime.localSyncedNewsroomChannel = syncedChannel;
-      runtime.newsroomChannel = syncedChannel;
-      runtime.operatorChannel = null;
-      runtime.protectedChannel = null;
-      runtime.pendingNewsroomChannel = null;
-      runtime.pendingNewsroomClear = false;
-      runtime.channelSyncState = "idle";
-      this.persistNewsroomPreference(runtime);
-      this.setStatus("info", `Octopus channel synced: ${syncedChannel}`);
-      this.broadcast();
-    }
-  }
-
-  private startNewsroomSyncTimeout(storyID: string, messageID: string): void {
-    const runtimeKey = this.newsroomRuntimeKey(this.currentNewsroomRundownId(), storyID);
-    this.clearNewsroomSyncTimeout(runtimeKey);
-    const timer = setTimeout(() => {
-      this.newsroomSyncByMessageID.delete(messageID);
-      this.newsroomSyncTimers.delete(runtimeKey);
-      const runtime = this.newsroomRuntime.get(runtimeKey);
-      if (runtime?.channelSyncState === "syncing") {
-        runtime.channelSyncState = "error";
-        this.setStatus("warn", "Octopus channel sync timed out");
-        this.broadcast();
-      }
-    }, 5000);
-    this.newsroomSyncTimers.set(runtimeKey, timer);
-  }
-
-  private clearNewsroomSyncTimeout(runtimeKey: string): void {
-    const timer = this.newsroomSyncTimers.get(runtimeKey);
-    if (timer) {
-      clearTimeout(timer);
-      this.newsroomSyncTimers.delete(runtimeKey);
-    }
-  }
-
-  private clearNewsroomSyncTimers(): void {
-    for (const timer of this.newsroomSyncTimers.values()) {
-      clearTimeout(timer);
-    }
-    this.newsroomSyncTimers.clear();
-    this.newsroomSyncByMessageID.clear();
   }
 
   private requireChannel(value: unknown, action: string): ChannelId | null {
@@ -1769,53 +1226,6 @@ export class AppController {
         return item.state === state ? item : { ...item, state };
       })
     });
-    this.syncNewsroomChannelState(channel, state);
-  }
-
-  private syncNewsroomChannelState(channel: ChannelId, state: PlayerState["state"]): void {
-    const loadedPath = this.players[channel].loadedPath;
-    for (const story of this.newsroomStories()) {
-      const runtime = this.runtimeForStory(story);
-      if (!runtime || this.assignedNewsroomChannel(runtime) !== channel) {
-        continue;
-      }
-
-      const commandId = normalizeClipCommandId(
-        this.findInventoryClipForNewsroom(story.mosClipName ?? "")?.commandId ?? story.mosClipName ?? ""
-      );
-      if (!loadedPath || !commandId || !commandIdsMatch(commandId, loadedPath)) {
-        runtime.state = "idle";
-        if (!runtime.operatorChannel) {
-          this.applyIdleNewsroomChannel(runtime);
-        } else {
-          runtime.channelSyncState = "idle";
-        }
-        continue;
-      }
-
-      runtime.state = state;
-    }
-  }
-
-  private setNewsroomStoryState(storyID: string, state: PlayerState["state"]): void {
-    const target = this.runtimeForStoryID(storyID);
-    if (!target) {
-      return;
-    }
-
-    target.state = state;
-    const targetChannel = this.assignedNewsroomChannel(target);
-    if (state !== "idle" && targetChannel) {
-      for (const runtime of this.newsroomRuntime.values()) {
-        if (runtime !== target && this.assignedNewsroomChannel(runtime) === targetChannel && runtime.state !== "idle") {
-          runtime.state = "idle";
-        }
-      }
-    }
-
-    if (state === "idle" && !target.operatorChannel) {
-      this.applyIdleNewsroomChannel(target);
-    }
   }
 
   private requestDuration(channel: ChannelId, commandId: string): void {
@@ -2024,25 +1434,6 @@ export class AppController {
   private getInhibitReason(item: (typeof this.state.playlist)[number] | undefined): string | null {
     if (!item) {
       return "No clip selected";
-    }
-    if (!item.online) {
-      return `Cue/play inhibited: ${item.clipName} is offline`;
-    }
-    if (!item.assignedChannel) {
-      return `Cue/play inhibited: ${item.clipName} has no channel assignment`;
-    }
-    if (!this.amp.isConnected(item.assignedChannel)) {
-      return `Cue/play inhibited: channel ${item.assignedChannel} is not connected`;
-    }
-    return null;
-  }
-
-  private getNewsroomInhibitReason(item: NewsroomRundownItem | null): string | null {
-    if (!item) {
-      return "No newsroom story selected";
-    }
-    if (!item.clipName.trim()) {
-      return "Cue/play inhibited: Octopus VTR ID is empty";
     }
     if (!item.online) {
       return `Cue/play inhibited: ${item.clipName} is offline`;

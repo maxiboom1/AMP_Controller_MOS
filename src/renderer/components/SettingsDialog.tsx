@@ -226,14 +226,7 @@ export function SettingsDialog({
                     />
                     Reply to heartbeats
                   </label>
-                  <label className="settings-check">
-                    <input
-                      type="checkbox"
-                      checked={settings.showEmptyStories}
-                      onChange={(event) => onChange({ ...settings, showEmptyStories: event.target.checked })}
-                    />
-                    Show empty stories
-                  </label>
+
                   <label className="settings-check">
                     <input
                       type="checkbox"

@@ -56,7 +56,6 @@ export function sanitizeSettings(value: unknown): AppSettings {
     triaIp: stringValue(input.triaIp, defaultSettings.triaIp).trim() || defaultSettings.triaIp,
     port: numberValue(input.port, defaultSettings.port),
     workingFolder: stringValue(input.workingFolder, defaultSettings.workingFolder).trim(),
-    showEmptyStories: input.showEmptyStories === true,
     showSkippedStories: input.showSkippedStories === true,
     transportPollMs: numberValue(input.transportPollMs, defaultSettings.transportPollMs),
     frameRate: numberValue(input.frameRate, defaultSettings.frameRate),

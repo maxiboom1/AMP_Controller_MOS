@@ -13,11 +13,6 @@ export interface AppIpcController {
   loadMosRundown: (roID: unknown) => AppSnapshot;
   removeOfflineMosRundown: (roID: unknown) => AppSnapshot;
   selectNewsroomStory: (storyID: unknown) => AppSnapshot;
-  cueNewsroomStory: (storyID: unknown) => AppSnapshot;
-  playNewsroomStory: (storyID: unknown) => AppSnapshot;
-  setNewsroomStoryLoop: (storyID: unknown, enabled: unknown) => AppSnapshot;
-  assignNewsroomStoryChannel: (storyID: unknown, channel: unknown) => AppSnapshot;
-  syncNewsroomStoryChannel: (storyID: unknown) => AppSnapshot;
   refreshInventory: () => AppSnapshot;
   setInventoryFolder: (folder: unknown) => AppSnapshot;
   selectPlaylistItem: (itemId: unknown) => AppSnapshot;
@@ -52,15 +47,6 @@ export function installAppIpc(controller: AppIpcController): void {
   handle("app:loadMosRundown", async (_event, roID: unknown) => controller.loadMosRundown(roID));
   handle("app:removeOfflineMosRundown", async (_event, roID: unknown) => controller.removeOfflineMosRundown(roID));
   handle("app:selectNewsroomStory", async (_event, storyID: unknown) => controller.selectNewsroomStory(storyID));
-  handle("app:cueNewsroomStory", async (_event, storyID: unknown) => controller.cueNewsroomStory(storyID));
-  handle("app:playNewsroomStory", async (_event, storyID: unknown) => controller.playNewsroomStory(storyID));
-  handle("app:setNewsroomStoryLoop", async (_event, storyID: unknown, enabled: unknown) =>
-    controller.setNewsroomStoryLoop(storyID, enabled)
-  );
-  handle("app:assignNewsroomStoryChannel", async (_event, storyID: unknown, channel: unknown) =>
-    controller.assignNewsroomStoryChannel(storyID, channel)
-  );
-  handle("app:syncNewsroomStoryChannel", async (_event, storyID: unknown) => controller.syncNewsroomStoryChannel(storyID));
   handle("app:refreshInventory", async () => controller.refreshInventory());
   handle("app:setInventoryFolder", async (_event, folder: unknown) => controller.setInventoryFolder(folder));
   handle("app:saveState", async (_event, state: unknown) => controller.saveState(state));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizePersistedState, sanitizeSettings } from "../src/main/ipcValidation.js";
-import { defaultSettings, sanitizeNewsroomOperatorState } from "../src/main/storage.js";
+import { defaultSettings } from "../src/main/storage.js";
 
 describe("IPC validation", () => {
   it("sanitizes malformed settings without trusting renderer input", () => {
@@ -152,22 +152,5 @@ describe("IPC validation", () => {
         ]
       }).playlist[0].commandId
     ).toBe(" Logo to Green_V2 ");
-  });
-
-  it("sanitizes persisted newsroom operator preferences", () => {
-    expect(
-      sanitizeNewsroomOperatorState({
-        " 12 ": {
-          " story ": { loop: true, operatorChannel: "B" },
-          invalidChannel: { loop: false, operatorChannel: "Z" },
-          empty: { loop: false, operatorChannel: null }
-        },
-        broken: "not-an-object"
-      })
-    ).toEqual({
-      "12": {
-        story: { loop: true, operatorChannel: "B" }
-      }
-    });
   });
 });

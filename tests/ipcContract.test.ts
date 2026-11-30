@@ -14,11 +14,7 @@ const expectedChannels = [
   "app:loadMosRundown",
   "app:removeOfflineMosRundown",
   "app:selectNewsroomStory",
-  "app:cueNewsroomStory",
-  "app:playNewsroomStory",
-  "app:setNewsroomStoryLoop",
-  "app:assignNewsroomStoryChannel",
-  "app:syncNewsroomStoryChannel",
+
   "app:refreshInventory",
   "app:setInventoryFolder",
   "app:saveState",

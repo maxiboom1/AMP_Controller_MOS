@@ -12,12 +12,6 @@ const api: AppApi = {
   loadMosRundown: (roID: string) => ipcRenderer.invoke("app:loadMosRundown", roID),
   removeOfflineMosRundown: (roID: string) => ipcRenderer.invoke("app:removeOfflineMosRundown", roID),
   selectNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:selectNewsroomStory", storyID),
-  cueNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:cueNewsroomStory", storyID),
-  playNewsroomStory: (storyID: string) => ipcRenderer.invoke("app:playNewsroomStory", storyID),
-  setNewsroomStoryLoop: (storyID: string, enabled: boolean) => ipcRenderer.invoke("app:setNewsroomStoryLoop", storyID, enabled),
-  assignNewsroomStoryChannel: (storyID: string, channel: ChannelId) =>
-    ipcRenderer.invoke("app:assignNewsroomStoryChannel", storyID, channel),
-  syncNewsroomStoryChannel: (storyID: string) => ipcRenderer.invoke("app:syncNewsroomStoryChannel", storyID),
   refreshInventory: () => ipcRenderer.invoke("app:refreshInventory"),
   setInventoryFolder: (folder: string) => ipcRenderer.invoke("app:setInventoryFolder", folder),
   selectPlaylistItem: (itemId: string) => ipcRenderer.invoke("app:selectPlaylistItem", itemId),
