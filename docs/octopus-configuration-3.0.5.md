@@ -15,15 +15,20 @@ For DEV, use `mosID=DEV`, local host `192.168.10.25`, media port `10530`, and ru
 
 Enable **Allow MOS object create**, **Use MOS object create**, and **Default MOS object create**. Disable **Autocreate** and leave the object naming pattern empty because the operator enters an arbitrary TRIA clip ID.
 
-Verified DEV workflow:
+The story pencil menu also requires **Script toolbar -> Config -> Advanced -> Using plugin-less MOS create**. This is separate from the MOS device's Placeholders tab. If the checkbox is disabled with a lock icon, use the **Admin** button to edit the administrator-controlled setting. This affects script menus across Octopus; existing per-device **Create** media rights still apply. Do not change user rights to solve a hidden menu when the user can already create on DEV through Media.
+
+The [Octopus Script Config guide](octopus-portal/user/UserGuide/user-guide-scripts/index.html#advanced) describes this option for devices without an ActiveX/HTML5 plugin. The [Media Rights guide](octopus-portal/admin/AdminGuide/admin-guide-users-and-user-groups/index.html) explicitly names it as the visibility control for Create and Autocreate in scripts.
+
+Verified native DEV menu path:
 
 1. Edit the story VIDEO/VTR element.
-2. Use pencil -> **Browse** -> **Action / New**.
-3. Choose DEV.
-4. Enter the exact TRIA clip ID and a duration, then press OK.
-5. Wait for the object to appear in Media, then select **Use** to attach it to the story.
+2. Use pencil -> **Create on DEV**.
+3. Confirm DEV is selected in the MOS object dialog.
+4. Enter the exact TRIA clip ID and a duration, then press OK to create the object for the element.
 
-The **Object (auto) create shortcut number** was saved as `2` for DEV, but the tested client still showed only XPression in the pencil creation menu, even after reopening the story. A nonempty naming pattern and enabling automatic creation also did not expose DEV; those temporary settings were restored. Do not treat the direct **Create on DEV** workflow as verified. Refresh the Octopus client and recheck; if still absent, ask Octopus which client-side condition controls native placeholder actions. Do not restart a shared production MOSAgent to investigate a menu without first establishing its device scope.
+On 2026-11-30 the script setting was found disabled and administrator-locked. Enabling it immediately exposed **Create on DEV** in MOS-TEST's pencil menu. Selecting the action opened the native dialog with DEV preselected; the verification dialog was canceled without creating/replacing an object. A client restart alone had not exposed the action. The DEV placeholder shortcut remains `2`; a shortcut number, naming pattern, or Autocreate setting alone does not enable the menu.
+
+The previously verified alternate path is pencil -> **Browse** -> **Action / New** -> DEV. After creating an object in Media, select **Use** to attach it. No production MOSAgent restart is needed for the script-menu setting.
 
 Reuse an existing object through Name search or Browse. Active normalized clip IDs are unique and a duplicate create is rejected.
 

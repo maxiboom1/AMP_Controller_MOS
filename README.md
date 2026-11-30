@@ -103,6 +103,7 @@ npm run docs:check
 
 ### 3.0.6 — 2026-11-30
 
+- Configuration/documentation follow-up: the Octopus pencil menu requires **Script Config -> Advanced -> Using plugin-less MOS create**. Enabled the administrator-controlled option and verified **Create on DEV** opens the native DEV dialog in MOS-TEST. No controller code/version change was needed.
 - Uses the configured MOS ID when parsing full rundowns, story edits, element actions, and background rundown caches. DEV items now reach the Newsroom playlist while items belonging to other devices remain excluded.
 - Documents heartbeat replies and MOS Debug logging for diagnosing Octopus placeholder creation. A live DEV test completed the `mosObjCreate` → ACK → `mosObj` → ACK exchange after heartbeat replies were enabled.
 - Validation: 121 tests, type checking, lint, formatting, the 399-file documentation mirror, and Windows x64 unpacked packaging passed. Live MOS-TEST attachment produced a visible DEV row and acknowledged NOT READY feedback. Production playback was not exercised.

@@ -11,11 +11,12 @@ AMP Controller MOS 3.0.6 uses MOS objects as the only bridge between Octopus sto
 - Object Name / `objSlug` is the editable TRIA clip ID shown in Story Clips.
 - Channels `A`, `B`, `C`, and `D` must exist in Octopus System Setup.
 - `allowMosObjCreate`, `useMosObjCreate`, and `defaultMosObjCreate` must be enabled. Autocreate must be disabled and the creation naming pattern left empty.
+- Enable **Script Config -> Advanced -> Using plugin-less MOS create** for the native pencil action when the device has no ActiveX/HTML5 plugin. The user's per-device Create media right is also required. This script setting can be locked by the administrator; the MOS device's creation settings and shortcut number do not override it.
 - The meaning of every ABSMOS status (`NOT READY`, `READY`, `CUE`, `PLAY`, and `STOP`) must be `None`. Status colors can still be configured. In particular, `PLAY` must not have an on-air meaning, or Octopus may gray earlier stories and advance its rundown presentation.
 
 ## Placeholder creation
 
-1. An Octopus user creates a VIDEO placeholder on the configured device and enters the TRIA clip ID as its Name / `objSlug`. The verified DEV path is Story VIDEO/VTR element -> pencil -> **Browse** -> **Action / New**, select DEV, enter name and duration, then OK. After creation, select **Use** to attach the object to the story. The direct pencil **Create on DEV** path is not yet verified in the current Octopus client; configuring a placeholder shortcut number alone did not expose it.
+1. An Octopus user creates a VIDEO placeholder on the configured device and enters the TRIA clip ID as its Name / `objSlug`. With plugin-less MOS creation enabled in Script Config, Story VIDEO/VTR element -> pencil -> **Create on DEV** opens the native MOS object dialog with DEV preselected. This menu/dialog path was verified on 2026-11-30. The alternate path is pencil -> **Browse** -> **Action / New**, select DEV, enter name and duration, then OK. After creation in Media, select **Use** to attach the object to the story.
 2. Octopus sends `mosObjCreate` on the media connection.
 3. The app normalizes the clip ID and rejects an active duplicate with a `mosAck` NACK.
 4. For an accepted request, the app creates an immutable `objID` in the form `ABSMOS-<uuid>`, persists the object, and replies with `mosAck`.
