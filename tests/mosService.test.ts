@@ -49,6 +49,38 @@ const settings: AppSettings = {
 };
 
 describe("MosService offline rundown cache", () => {
+  it("retains only configured DEV items through full refreshes and selected/background story updates", () => {
+    const service = new MosService({ ...settings, mos: { ...settings.mos, mosID: "DEV" } }, { write: vi.fn(async () => undefined) });
+    const internals = service as unknown as {
+      applyRundownPayload: (messageType: string, parsed: unknown) => void;
+    };
+    const story = (slug: string) => `<story><storyID>a</storyID><storySlug>${slug}</storySlug>
+      <item><itemID>dev</itemID><mosID>DEV</mosID><objID>dev-object</objID><objSlug>DEV_CLIP</objSlug></item>
+      <item><itemID>production</itemID><mosID>ABSMOS</mosID><objID>other-object</objID></item></story>`;
+    const receive = (type: string, body: string) =>
+      internals.applyRundownPayload(type, parseMosXml(`<mos><${type}>${body}</${type}></mos>`));
+    const expectDev = (slug: string) => {
+      expect(service.snapshot().rundownStories[0]).toMatchObject({ storySlug: slug, items: [{ itemID: "dev", objID: "dev-object" }] });
+      expect(service.snapshot().rundownStories[0].items).toHaveLength(1);
+    };
+
+    receive("roList", `<roID>12</roID>${story("Initial")}`);
+    expectDev("Initial");
+    receive("roReplace", `<roID>12</roID>${story("Refreshed")}`);
+    expectDev("Refreshed");
+    receive("roStorySend", `<roID>12</roID>${story("Edited")}`);
+    expectDev("Edited");
+    receive("roDelete", "<roID>12</roID>");
+    receive("roList", `<roID>13</roID><story><storyID>b</storyID></story>`);
+    expect(service.snapshot().selectedRundownId).toBe("13");
+    receive("roStorySend", `<roID>12</roID>${story("Background send")}`);
+    receive("roStoryReplace", `<roID>12</roID>${story("Background replace")}`);
+    receive("roDelete", "<roID>12</roID>");
+    expect(service.loadRundown("12")).toBe(true);
+    expectDev("Background replace");
+    service.shutdown();
+  });
+
   it("restores an offline rundown from cached stories instead of requesting it", () => {
     const service = new MosService(settings, { write: vi.fn(async () => undefined) });
     const internals = service as unknown as {

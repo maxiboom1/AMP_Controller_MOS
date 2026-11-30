@@ -1,10 +1,11 @@
-# ABSMOS Object-Only Message Flow
+# MOS Object-Only Message Flow
 
-AMP Controller MOS 3.0.5 uses MOS objects as the only bridge between Octopus stories and TRIA clips. Story custom fields are not read or written.
+AMP Controller MOS 3.0.6 uses MOS objects as the only bridge between Octopus stories and TRIA clips. Story custom fields are not read or written.
 
 ## Required Octopus configuration
 
-- The device IDs must be `mosID=ABSMOS` and `ncsID=OCTOPUS`.
+- The device IDs must match the controller settings: for example `mosID=DEV` and `ncsID=OCTOPUS` for development. ABSMOS remains the default configuration.
+- Enable the controller's **Reply to heartbeats**. An unanswered Octopus heartbeat can delay subsequent messages until the connection times out/reconnects.
 - Placeholder creation must be enabled for public `VIDEO` objects.
 - `Default objAir is READY` must be disabled.
 - Object Name / `objSlug` is the editable TRIA clip ID shown in Story Clips.
@@ -14,7 +15,7 @@ AMP Controller MOS 3.0.5 uses MOS objects as the only bridge between Octopus sto
 
 ## Placeholder creation
 
-1. An Octopus user creates an ABSMOS VIDEO placeholder and enters the TRIA clip ID as its Name / `objSlug`. The shortest native path is Story VIDEO/VTR element -> pencil or Name suggestion -> **Create on ABSMOS** -> enter clip ID -> OK.
+1. An Octopus user creates a VIDEO placeholder on the configured device and enters the TRIA clip ID as its Name / `objSlug`. The verified DEV path is Story VIDEO/VTR element -> pencil -> **Browse** -> **Action / New**, select DEV, enter name and duration, then OK. After creation, select **Use** to attach the object to the story. The direct pencil **Create on DEV** path is not yet verified in the current Octopus client; configuring a placeholder shortcut number alone did not expose it.
 2. Octopus sends `mosObjCreate` on the media connection.
 3. The app normalizes the clip ID and rejects an active duplicate with a `mosAck` NACK.
 4. For an accepted request, the app creates an immutable `objID` in the form `ABSMOS-<uuid>`, persists the object, and replies with `mosAck`.
@@ -23,7 +24,7 @@ AMP Controller MOS 3.0.5 uses MOS objects as the only bridge between Octopus sto
 
 ## Rundown intake
 
-Octopus sends rundown messages on the upper connection. The app parses only story items whose `mosID` is `ABSMOS`. Stories with no matching object items produce no controller rows. Each matching item gets an independent runtime identity based on `(roID, storyID, itemID, objID)`, so multiple objects in one story and duplicated uses of one object can be controlled independently.
+Octopus sends rundown messages on the upper connection. The app parses only story items whose `mosID` matches the configured controller MOS ID (case insensitive). This applies to full rundowns, story edits, element actions, and background cached rundowns. Before 3.0.6, intake incorrectly filtered every device against ABSMOS, hiding DEV items. Stories with no matching object items produce no controller rows. Each matching item gets an independent runtime identity based on `(roID, storyID, itemID, objID)`, so multiple objects in one story and duplicated uses of one object can be controlled independently.
 
 Incoming `itemChannel` values are ignored. The controller owns A-D assignment and republishes its assignment after rundown refreshes or reconnects. An unassigned item is sent with an explicit empty `<itemChannel/>`, but the tested Octopus build ACKs this message without clearing its last displayed channel. The supported clearing mechanism remains an [open question for Octopus](questions-to-octopus.md).
 
@@ -64,6 +65,6 @@ Octopus normally reuses the same immutable `objID` when a story containing an ob
 - Removing a story reference does not delete the reusable Media object. It remains until an operator performs device-aware Delete.
 - **Delete in Octopus only** is unsafe for routine cleanup because no request reaches the app; a later Content Sync can restore the still-cached object.
 - On restart, the app restores the catalog and pending tombstones, waits for authoritative inventory before changing readiness, retries unacknowledged deletes, and reasserts active-rundown ITEM feedback.
-- `mosReqAll` is answered with `mosListAll` containing active persisted ABSMOS objects only.
+- `mosReqAll` is answered with `mosListAll` containing active persisted objects in this controller's catalog only.
 
-TRIA-only clips are not added to the Octopus Media list in 3.0.5. Inventory disappearance changes readiness after a complete refresh but does not delete MOS objects. Thumbnails/proxies and full TRIA-to-Octopus Media publication remain deferred.
+TRIA-only clips are not added to the Octopus Media list in 3.0.6. Inventory disappearance changes readiness after a complete refresh but does not delete MOS objects. Thumbnails/proxies and full TRIA-to-Octopus Media publication remain deferred.

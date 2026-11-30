@@ -20,6 +20,29 @@ function state(): MosRundownEventState {
 }
 
 describe("MOS rundown event updates", () => {
+  it.each(["roStorySend", "roStoryReplace", "roStoryInsert", "roStoryAppend", "roElementAction INSERT", "roElementAction REPLACE"])(
+    "preserves DEV items and excludes production items in %s",
+    (event) => {
+      const [type, operation] = event.split(" ");
+      const story = `<story><storyID>a</storyID><storySlug>DEV edit</storySlug><storyBody>
+        <storyItem><itemID>dev</itemID><mosID>dev</mosID><objID>o1</objID></storyItem>
+        <storyItem><itemID>other</itemID><mosID>ABSMOS</mosID><objID>o2</objID></storyItem>
+      </storyBody></story>`;
+      const body = operation ? `<element_source>${story}</element_source>` : story;
+      const result = applyRundownEvent(
+        state(),
+        type,
+        parseMosXml(`<mos><${type}${operation ? ` operation="${operation}"` : ""}><roID>12</roID>${body}</${type}></mos>`),
+        undefined,
+        "DEV"
+      );
+      expect(result.applied).toBe(true);
+      expect(result.rundownStories.find((story) => story.storyID === "a")?.items).toEqual([
+        expect.objectContaining({ itemID: "dev", mosID: "dev", objID: "o1" })
+      ]);
+    }
+  );
+
   it("updates a selected rundown slug from roMetadataReplace", () => {
     const result = applyRundownEvent(
       state(),

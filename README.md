@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `3.0.5`
+Version: `3.0.6`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -19,7 +19,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Exact TRIA clip-ID playback even when inventory names contain leading or trailing spaces.
 - Single-instance startup protection that restores and focuses the running app when it is launched again.
 - Advanced MOS console for raw XML inspection.
-- ABSMOS object-only workflow with placeholder creation, object catalog/content sync, item-level status, duration, and channel feedback.
+- Object-only workflow for the configured MOS device (including DEV), with placeholder creation, object catalog/content sync, item-level status, duration, and channel feedback.
 - Independent runtime control for duplicated stories and reused MOS objects.
 - Immediate MOS-object readiness from the complete TRIA inventory, with prioritized duration lookup when needed.
 - Crash-safe Octopus object create/update/delete receipts and acknowledged deletion compaction.
@@ -48,7 +48,7 @@ Before using the ABSMOS device:
 - Verify MOS channels `A`, `B`, `C`, and `D` exist in Octopus System Setup.
 
 See [Object-only MOS message flow](docs/mos-object-message-flow.md) for the creation, rundown, feedback, duplication, persistence, and deferred Media-list behavior.
-See [Octopus 3.0.5 configuration](docs/octopus-configuration-3.0.5.md) for the required device settings and operator workflow.
+See [Octopus configuration](docs/octopus-configuration-3.0.5.md) for the required device settings and operator workflow.
 The authenticated portal is available offline at [docs/octopus-portal/INDEX.md](docs/octopus-portal/INDEX.md).
 Current protocol questions for the Octopus team are recorded in [Questions to Octopus](docs/questions-to-octopus.md).
 
@@ -99,7 +99,13 @@ npm run docs:mirror
 npm run docs:check
 ```
 
-## Version Notes
+## Changelog
+
+### 3.0.6 — 2026-11-30
+
+- Uses the configured MOS ID when parsing full rundowns, story edits, element actions, and background rundown caches. DEV items now reach the Newsroom playlist while items belonging to other devices remain excluded.
+- Documents heartbeat replies and MOS Debug logging for diagnosing Octopus placeholder creation. A live DEV test completed the `mosObjCreate` → ACK → `mosObj` → ACK exchange after heartbeat replies were enabled.
+- Validation: 121 tests, type checking, lint, formatting, the 399-file documentation mirror, and Windows x64 unpacked packaging passed. Live MOS-TEST attachment produced a visible DEV row and acknowledged NOT READY feedback. Production playback was not exercised.
 
 ### 3.0.5
 

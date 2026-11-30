@@ -472,7 +472,10 @@ export class MosService {
     }
 
     if (messageType === "roList" || messageType === "roReplace") {
-      const result = messageType === "roList" ? parseRundownStories(parsed) : parseRundownReplace(parsed);
+      const result =
+        messageType === "roList"
+          ? parseRundownStories(parsed, this.settings.mos.mosID)
+          : parseRundownReplace(parsed, this.settings.mos.mosID);
       if (!result.isFullRundown) {
         return;
       }
@@ -525,7 +528,7 @@ export class MosService {
     }
 
     if (messageType === "roStorySend") {
-      const storySend = parseRundownStorySend(parsed);
+      const storySend = parseRundownStorySend(parsed, this.settings.mos.mosID);
       if (storySend.error) {
         this.status.lastRundownError = storySend.error;
         void this.logger.write("WARN", "MOS roStorySend could not update rundown state", { error: storySend.error }, "mos");
@@ -558,7 +561,9 @@ export class MosService {
           loadingRundownId: ""
         },
         messageType,
-        parsed
+        parsed,
+        undefined,
+        this.settings.mos.mosID
       );
       if (cachedResult.applied && !cachedResult.error) {
         this.status.availableRundowns = cachedResult.availableRundowns;
@@ -580,7 +585,9 @@ export class MosService {
         loadingRundownId: this.status.loadingRundownId
       },
       messageType,
-      parsed
+      parsed,
+      undefined,
+      this.settings.mos.mosID
     );
 
     if (result.error) {
