@@ -141,6 +141,11 @@ The MOS Disconnect toggle and confirmed normal close first send ITEM-level **NOT
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
+## Planned UI work
+
+See [4.2.0 requirements](docs/ui-4.2.0-requirements.md). Currently in
+channel-widget design exploration only; the application remains 4.1.4.
+
 ## Changelog
 
 ### 4.1.4 — 2026-11-30
