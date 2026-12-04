@@ -1,0 +1,45 @@
+{
+  "targetVersion": "4.2.0",
+  "capturedDate": "2026-12-04",
+  "status": "preview-only",
+  "channelDesign": {
+    "preview": { "state": "Playing", "channel": "C", "connection": "Connected" },
+    "frame": {
+      "width": 360,
+      "height": 224,
+      "padding": 10,
+      "gap": 16,
+      "background": "#2f2e34",
+      "playingBackground": "#26332e",
+      "border": "#212121"
+    },
+    "header": { "height": 24, "size": 20, "color": "#ffffff", "weight": "400" },
+    "clip": { "size": 16, "color": "#eeeeee" },
+    "time": {
+      "size": 15,
+      "weight": "400",
+      "labelSize": 11,
+      "color": "#4BB83F",
+      "labelColor": "#b7b6bd",
+      "background": "#1a1a1a",
+      "opacity": 25,
+      "border": "#45434a",
+      "paddingX": 8,
+      "paddingY": 5,
+      "radius": 4,
+      "gap": 8
+    },
+    "slider": { "track": "#636169", "fill": "#257954", "thumb": "#eeeeee", "height": 4, "thumbSize": 13, "areaHeight": 25, "position": 0 },
+    "buttons": {
+      "width": 33,
+      "height": 26,
+      "gap": 4,
+      "background": "#25252a",
+      "color": "#d5d5d5",
+      "primary": "#257954",
+      "border": "#3a3a3a",
+      "radius": 4,
+      "eject": "#dc8383"
+    }
+  }
+}

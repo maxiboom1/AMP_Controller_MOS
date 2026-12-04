@@ -4,6 +4,9 @@ Captured from the operator's request on 2026-12-02. This is a design checkpoint,
 not an implemented or released version. The current runnable application remains
 4.1.4. Begin with an adjustable channel-widget preview; do not implement the
 application layout or connect the proposed slider to AMP during this checkpoint.
+On 2026-12-04 the operator requested retaining their selected channel values,
+reducing TC font weight, and extending the adjustable preview to the full UI.
+This remains a design-only checkpoint.
 
 ## Overall layout, for later implementation
 
@@ -44,11 +47,12 @@ application layout or connect the proposed slider to AMP during this checkpoint.
 
 Expose component-specific design controls for preview state (No clip/Cued/Playing),
 channel letter, connection state, colors, backgrounds, text sizes/weights, padding,
-spacing, dimensions, timecode background opacity and slider appearance. Show one
-channel at a time with the app's current dark theme and realistic clip text.
+spacing, dimensions, timecode background opacity and slider appearance. Show the
+app's current dark theme and realistic clip text in both the focused channel
+preview and a full-window preview with all four channels.
 Changes in the preview are design choices, not writes to the application profile.
 
-Initial proposals, awaiting the operator's styling choices:
+Initial proposals from 2026-12-02 (superseded by the selected values below):
 
 | Property                               | Initial proposal                                    |
 | -------------------------------------- | --------------------------------------------------- |
@@ -66,3 +70,39 @@ Initial proposals, awaiting the operator's styling choices:
 The interactive conversation preview is deliberately outside the application's
 source/build and has no network or device connection. Confirm the design through
 iteration before implementing 4.2.0; retain the established MOS/AMP/OGP foundation.
+
+## Selected values retained on 2026-12-04
+
+The operator's submitted choices are recorded in
+[ui-4.2.0-design-values.json](ui-4.2.0-design-values.json). Retain every submitted
+value; the only requested follow-up change is reducing TC/REM font weight from
+600 to **400 (regular)**, with an adjustable weight control added to both previews.
+
+- Preview sample: channel C, Playing, Connected.
+- Channel frame: 360 px wide, 224 px minimum height, 10 px equal padding and
+  **16 px section spacing**; existing idle/cued and playing background colors.
+- Channel header: **24 px** high; 20 px white letter with **400 regular weight**.
+- Clip name: 16 px, #eeeeee.
+- TC/REM: 15 px, **#4BB83F**, **400 regular weight**; 11 px labels, 25% background
+  opacity, 8/5 px horizontal/vertical padding, **4 px radius**, 8 px field gap.
+- Slider: 4 px rail, **13 px thumb**, **25 px block height**, position 0; retained
+  track/fill/thumb colors. It remains appearance only.
+- Transport buttons: **33 × 26 px**, **4 px gap**, retained colors and 4 px radius.
+
+## Full-window preview
+
+Carry those shared channel styles across A–D. Include the app bar, the single
+shared section bar, appropriate Manual/Newsroom playlist headers and sample rows,
+inventory/MOS rundown sidebar, and footer indicators. Offer host design controls
+for preview mode, pane dimensions, bar heights and colors, table rows/selections,
+sidebar and footer styling. Preview-only selection of rows and modes stays local.
+
+There is no Manual/Newsroom switch in the top bar; mode selection in this design
+exercise is a preview control outside the depicted application. Its eventual
+in-app placement is still undecided. The Newsroom lineup-name/refresh strip is
+removed from the middle header; the source/sidebar refresh stays in the right
+section. At desktop width the three header sections align with the three content
+panes under one continuous bottom border. Smaller conversation widths reflow the
+preview to keep controls and text readable, without changing selected desktop
+dimensions. Refresh, transport, connection and slider controls do not contact
+devices. No production UI, executable, settings or playback logic is changed.
