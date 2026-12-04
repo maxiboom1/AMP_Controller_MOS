@@ -20,6 +20,7 @@ export interface SeekWire {
   write(channel: ChannelId, field: "speed" | "position", value: number): void;
   read(channel: ChannelId): void;
   changed(): void;
+  refreshMetadata?(channel: ChannelId): void;
 }
 /** One bounded transaction per channel; a write/ACK alone never completes a seek. */
 export class OpenGearSeek {
@@ -78,6 +79,20 @@ export class OpenGearSeek {
       positionSerial: update.position !== undefined ? serial : (previous?.positionSerial ?? 0)
     };
     this.feedback.set(update.channel, f);
+    if (
+      previous?.clipPath !== f.clipPath ||
+      previous?.maximum !== f.maximum ||
+      previous?.writablePosition !== f.writablePosition ||
+      previous?.writableSpeed !== f.writableSpeed
+    )
+      this.wire.changed();
+    if (
+      (clipChanged || previous?.clipPath === undefined) &&
+      update.clipPath !== undefined &&
+      (update.maximum === undefined || update.writablePosition === undefined || update.writableSpeed === undefined)
+    ) {
+      this.wire.refreshMetadata?.(update.channel);
+    }
     const pending = this.pending.get(update.channel);
     if (!pending) return;
     if (update.clipPath !== undefined && !positionClipMatches(update.clipPath, pending.clip))

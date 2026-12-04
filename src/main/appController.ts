@@ -1135,6 +1135,8 @@ export class AppController {
       throw new Error("List changed; reopen Auto-assign");
     const rows = request.mode === "manual" ? this.state.playlist : this.newsroom.snapshot().items.map((i) => ({ ...i, id: i.runtimeID }));
     if (request.token !== assignmentToken(rows)) throw new Error("List changed; reopen Auto-assign");
+    const selected = request.mode === "manual" ? this.state.selectedItemId : this.newsroom.snapshot().selectedStoryId;
+    if (request.startFromSelected && request.selectedItemId !== selected) throw new Error("Selection changed; reopen Auto-assign");
     const changes = planAssignments(rows, request);
     if (request.mode === "manual")
       this.saveState({

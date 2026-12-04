@@ -22,7 +22,9 @@ export function AutoAssignDialog({
     fillEmptyOnly: false,
     skipCued: true,
     skipPlaying: true,
-    excludeText: ""
+    excludeText: "",
+    startFromSelected: false,
+    selectedItemId: context.mode === "manual" ? snapshot.state.selectedItemId : snapshot.newsroom.selectedStoryId
   }));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -80,6 +82,16 @@ export function AutoAssignDialog({
             onChange={(e) => setRequest({ ...request, excludeText: e.target.value })}
           />
         </label>
+        <label className="auto-assign-option">
+          <input
+            type="checkbox"
+            checked={request.startFromSelected === true}
+            disabled={!request.selectedItemId}
+            onChange={(e) => setRequest({ ...request, startFromSelected: e.target.checked })}
+          />
+          Start from selected line
+        </label>
+        {!request.selectedItemId && <p className="helper-text">Select a line first to start assignment from that line.</p>}
         <p className="helper-text">Cycle in A–D order through the selected pool. {count} assignments will change.</p>
         {error && <p role="alert">{error}</p>}
         <div className="auto-assign-actions">

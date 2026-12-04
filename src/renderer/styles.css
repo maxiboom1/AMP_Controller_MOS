@@ -23,6 +23,19 @@ input {
 button {
   color: inherit;
 }
+/* Focus stays functional without leaving a selection ring after pointer actions. */
+button:not(.pending):focus,
+button:not(.pending):focus-visible,
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+.developer-style-editor :is(button, input, select, textarea):focus,
+.developer-style-editor :is(button, input, select, textarea):focus-visible {
+  outline: none;
+}
 
 .boot {
   height: 100%;
@@ -510,12 +523,12 @@ button {
   font-size: 11px;
   pointer-events: none;
 }
-.mini-icon.auto-hold {
-  color: #dc8383;
+.auto-hold {
+  cursor: pointer;
+  padding: 0;
 }
-.mini-icon.auto-hold.active {
-  background: #1d3a37;
-  border-color: #257954;
+.auto-hold.active svg {
+  color: #dc8383;
 }
 .assignment-gear {
   display: inline-flex;
@@ -674,16 +687,17 @@ button {
 }
 
 .rundown-table tbody tr {
+  --row-background: var(--ui-list-background);
   height: var(--ui-list-height);
   border-bottom: var(--ui-list-border-width) solid var(--ui-list-border);
-  background: var(--ui-list-background);
+  background: var(--row-background);
   cursor: default;
   font-size: var(--ui-list-size);
   color: var(--ui-list-color);
 }
 
-.rundown-table tbody tr:hover:not(.selected) {
-  background: #28282c;
+.rundown-table tbody tr:hover:not(.selected):not(.playing-highlight) {
+  background: color-mix(in srgb, var(--row-background) 90%, white);
 }
 
 .rundown-table tr.selected {
@@ -696,12 +710,9 @@ button {
 }
 
 .rundown-table tr.short-clip {
-  background: #3c3519;
+  --row-background: #3c3519;
+  background: var(--row-background);
   color: #fff2b4;
-}
-
-.rundown-table tr.short-clip:hover:not(.selected) {
-  background: #473e1c;
 }
 
 .rundown-table tr.short-clip.selected {
@@ -710,8 +721,9 @@ button {
 }
 
 .rundown-table tr.offline {
+  --row-background: #2b1f22;
   color: #d37d7d;
-  background: #2b1f22;
+  background: var(--row-background);
 }
 
 .rundown-table tr.on-air-guarded {
@@ -1056,8 +1068,9 @@ button {
 }
 
 .newsroom-table tbody tr {
+  --row-background: var(--ui-list-background);
   height: var(--ui-list-height);
-  background: var(--ui-list-background);
+  background: var(--row-background);
   cursor: default;
   border-bottom: var(--ui-list-border-width) solid var(--ui-list-border);
   color: var(--ui-list-color);
@@ -1067,13 +1080,13 @@ button {
   height: var(--ui-list-height);
 }
 
-.newsroom-table tbody tr:hover:not(.selected) {
-  background: #28282c;
+.newsroom-table tbody tr:hover:not(.selected):not(.playing-highlight) {
+  background: color-mix(in srgb, var(--row-background) 90%, white);
 }
 
-.newsroom-table tbody tr.skipped,
-.newsroom-table tbody tr.skipped:hover:not(.selected) {
-  background: #343434;
+.newsroom-table tbody tr.skipped {
+  --row-background: #343434;
+  background: var(--row-background);
   color: #929292;
 }
 
@@ -1608,11 +1621,6 @@ button {
   color: #eeeeee;
 }
 
-.settings-grid input:focus,
-.shortcut-grid input:focus {
-  outline: 1px solid #257954;
-}
-
 .modal-actions {
   justify-content: flex-end;
   padding: 12px 14px 14px;
@@ -1732,11 +1740,6 @@ button {
 .loop-toggle.unknown:not(.pending) {
   opacity: 0.55;
 }
-.loop-toggle:focus-visible {
-  outline: 2px solid #31ce8a;
-  outline-offset: 2px;
-}
-
 .player-controls .icon-button.primary {
   background: var(--ui-button-primary);
   color: #ffffff;

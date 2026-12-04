@@ -47,7 +47,8 @@ export const defaultSettings: AppSettings = {
     channelPlayA: "F1",
     channelPlayB: "F2",
     channelPlayC: "F3",
-    channelPlayD: "F4"
+    channelPlayD: "F4",
+    autoOff: "KeyO"
   }
 };
 

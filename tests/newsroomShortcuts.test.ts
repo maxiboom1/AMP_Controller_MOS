@@ -23,6 +23,31 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("keyboard mode boundary", () => {
+  it.each(["manual", "newsroom"] as const)("toggles the selected %s Auto off preference in both directions without transport", (mode) => {
+    const listeners: Array<(e: unknown) => void> = [];
+    const setAutoCueHold = vi.fn();
+    vi.stubGlobal("window", {
+      tria: { setAutoCueHold },
+      addEventListener: (_name: string, fn: (e: unknown) => void) => listeners.push(fn)
+    });
+    for (const hold of [false, true]) {
+      const snapshot = {
+        settings: defaultSettings,
+        state: { selectedItemId: "manual", playlist: [{ id: "manual", autoCueHold: hold }] },
+        newsroom: { selectedStoryId: "mos", items: [{ runtimeID: "mos", autoCueHold: hold }] }
+      } as AppSnapshot;
+      if (mode === "manual") usePlaylistShortcuts(snapshot, vi.fn(), vi.fn());
+      else useNewsroomShortcuts(snapshot);
+      listeners.at(-1)!({ code: "KeyO", target: null, preventDefault: vi.fn() });
+    }
+    expect(setAutoCueHold.mock.calls).toEqual([
+      [mode, mode === "manual" ? "manual" : "mos", true],
+      [mode, mode === "manual" ? "manual" : "mos", false]
+    ]);
+    vi.mocked(document.querySelector).mockReturnValue({} as never);
+    listeners.at(-1)!({ code: "KeyO", target: null });
+    expect(setAutoCueHold).toHaveBeenCalledTimes(2);
+  });
   it("routes channel Play independently of selection and suppresses modal/edit/repeat dispatch", () => {
     let listener: (event: unknown) => void = () => {};
     const playChannel = vi.fn();

@@ -47,7 +47,7 @@ export function channelPositions(message: OpenGearMessage): PositionFeedback[] {
   if (message.type === "device") {
     const rows = object(object(p.params)?.["_d_mira.channel"])?.value;
     if (Array.isArray(rows)) rows.forEach((v, i) => add(i, v));
-  } else if (message.type === "value" && p.oid === "mira.channel") {
+  } else if ((message.type === "value" || message.type === "param") && p.oid === "mira.channel") {
     if (p.element === true && typeof p.index === "number") add(p.index, p.value);
     else if (Array.isArray(p.value)) p.value.forEach((v, i) => add(i, v));
   } else if ((message.type === "value" || message.type === "param") && typeof p.oid === "string") {

@@ -39,7 +39,7 @@ describe("object-backed Newsroom", () => {
       "Story",
       "Clip name",
       "Loop",
-      "Auto",
+      "Auto off",
       "Cue/Play",
       "Ch"
     ]);

@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.5.0`
+Version: `4.5.1`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -78,7 +78,7 @@ Channels use plain A–D letters followed by larger **PLAYING**, **CUED** and **
 
 The factory appearance uses the operator's selected styling: 332 px Channels, 300 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Four equal channel rows always fit the available height. Spacing reduces first; unusually large styling scales down only when necessary to keep content and transport controls visible. The footer owns one continuous bottom-workspace divider, and both side sections have vertical separators in the second bar.
 
-Drag the vertical pane boundaries or the handles between named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. A boundary changes its two neighboring widths while the trailing edge stays fixed. Widths save automatically; Manual and Newsroom preferences are independent. All columns fit inside the list pane, including after sidebar resizing; there is no horizontal scrollbar. Pane boundaries reserve at least 442 px for the list. Full-name hover text remains available for truncated entries.
+Drag the vertical pane boundaries or the handles between named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. A boundary changes its two neighboring widths while the trailing edge stays fixed. Widths save automatically; Manual and Newsroom preferences are independent. All columns fit inside the list pane, including after sidebar resizing; there is no horizontal scrollbar. Pane boundaries reserve at least 458 px for the list. Full-name hover text remains available for truncated entries.
 
 The app starts in **Newsroom**. Until selection, the list shows **Select a rundown** across its full width; loading and selected-empty rundowns have separate messages.
 
@@ -96,7 +96,7 @@ Real inventory additions/removals appear in the status line. Bulk changes show c
 
 Footer indicators are ordered **OpenGear, MOS, AMP, TSL**. Settings uses the same compact indicators for its four MOS endpoints. The main-window MOS control manages the connection; the duplicate settings control has been removed. Checkboxes occupy individual rows, and shortcut bindings use 120 px input-first rows.
 
-Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. Inline icons remain visually steady during cue confirmation; their green keyboard-focus outline is retained. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
+Inline loop indicators hold their last settled state while a command is pending, then update once feedback has stayed unchanged for 600 ms. This suppresses transient cue/feedback flicker in Manual and Newsroom rows. Inline icons remain visually steady during cue confirmation; focusing controls leaves no selection ring. Idle preferences and player-panel feedback remain immediate; clicks and shortcuts always use the latest actual feedback. Changing a row's clip or channel cancels its old display timer.
 
 ## Logging
 
@@ -177,6 +177,14 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.5.1 — 2026-12-05
+
+- Kept playing-item color stable on hover in both modes. Other unselected rows brighten their own background instead of changing hue; selected rows and warning priorities remain intact. Removed focus selection rings from buttons, dropdowns and text inputs while retaining functional focus and operational pending/warning indications.
+- Renamed the column to **Auto off**, matched its off/on button background, border and size to Loop, and made only the enabled square red. Added configurable **O** (`KeyO`) for toggling Auto off on the selected Manual/Newsroom item, preserving existing shortcut assignments.
+- Added **Start from selected line** to CH auto-assignment. Rows above the selection stay unchanged; filtering/protections still consume no assignment slots. Missing or changed selections reject the batch rather than falling back to the top.
+- Fixed the non-draggable slider after loading another clip: invalidate old clip-bound positioning metadata, request a fresh coherent OGP channel-table descriptor, and publish capability changes. Refreshes are coalesced on clip change, with no new periodic polling. Unknown metadata remains read-only; stop/position commands and their confirmation behavior are unchanged.
+- Validation: 110 focused assignment, shortcut, object UI, controller and OGP checks, TypeScript, scoped lint/format, production/unpacked verification and isolated real-renderer checks of hover colors, focus, Loop/Auto off parity, shortcut toggling, selection-scoped assignment, slider re-enable/drag and contained seven-column/four-channel layouts. Read-only Tria probes verified the native descriptor response shape. No live transport commands or full regression cycle were used for this patch.
 
 ### 4.5.0 — 2026-12-05
 

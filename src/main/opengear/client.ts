@@ -18,7 +18,8 @@ export class OpenGearClient extends EventEmitter {
       this.send("value", { oid: `mira.channel.${CHANNELS.indexOf(channel)}.${field}`, value, element: false });
     },
     read: (channel) => this.requestPosition(channel),
-    changed: () => this.emit("seekChanged")
+    changed: () => this.emit("seekChanged"),
+    refreshMetadata: () => this.requestPositionMetadata()
   });
   canSeek(channel: ChannelId, clip: string, durationFrames: number): boolean {
     return this.status.state === "connected" && this.seeking.available(channel, clip, durationFrames);
@@ -42,6 +43,7 @@ export class OpenGearClient extends EventEmitter {
   private pendingSince = 0;
   private lastRequest = 0;
   private fullReadPending = false;
+  private positionMetadataPending = false;
   private status: OpenGearStatus = { state: "disconnected", ready: false, endpoint: "", lastInventoryAt: null };
 
   constructor(private logger: AppLogger) {
@@ -58,6 +60,7 @@ export class OpenGearClient extends EventEmitter {
     this.open();
   }
   disconnect(notify = true): void {
+    this.positionMetadataPending = false;
     this.seeking.reset();
     if (notify && this.wanted) this.event("opengear.disconnected");
     this.wanted = false;
@@ -83,6 +86,12 @@ export class OpenGearClient extends EventEmitter {
     if (!this.socket || this.socket.connecting || this.socket.destroyed) return;
     // Tria answers the indexed array read; a bare mira.channel.0 request is silent.
     this.send("value-request", { oid: "mira.channel", element: true, index: CHANNELS.indexOf(channel) });
+  }
+  private requestPositionMetadata(): void {
+    if (!this.socket || this.socket.connecting || this.socket.destroyed || this.positionMetadataPending) return;
+    this.positionMetadataPending = true;
+    // A whole-table descriptor binds each clip ID to its current native length.
+    this.send("param-request", { oid: "mira.channel" });
   }
   private open(): void {
     const generation = ++this.generation;
@@ -118,6 +127,7 @@ export class OpenGearClient extends EventEmitter {
               if (generation !== this.generation) return;
               if (this.logger.isDebug) void this.logger.write("RX", "opengear.received", { wireBase64: frame.toString("base64"), message });
               if (!message) return;
+              if (message.type === "param" && message.payload?.oid === "mira.channel") this.positionMetadataPending = false;
               for (const update of channelRepeats(message)) this.emit("repeat", update);
               for (const update of channelPositions(message)) this.seeking.update(update);
               const paths = inventoryPaths(message);
@@ -179,6 +189,7 @@ export class OpenGearClient extends EventEmitter {
     this.socket?.write(wire);
   }
   private fail(): void {
+    this.positionMetadataPending = false;
     this.seeking.reset();
     this.generation++;
     this.clearTimers();

@@ -56,7 +56,8 @@ export function SettingsDialog({
     ["channelPlayA", "Play channel A"],
     ["channelPlayB", "Play channel B"],
     ["channelPlayC", "Play channel C"],
-    ["channelPlayD", "Play channel D"]
+    ["channelPlayD", "Play channel D"],
+    ["autoOff", "Auto off"]
   ];
   const updateTallyChannel = (channel: ChannelId, value: number): void => {
     onChange({

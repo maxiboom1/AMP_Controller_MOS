@@ -95,9 +95,15 @@ export function usePlaylistShortcuts(
       }
 
       const assignment = CHANNELS.map(
+        // Assignment and Auto off act on the selected list item, never a player.
         (channel) => [shortcuts[`assign${channel}` as keyof typeof shortcuts], channel] as [string, ChannelId]
       );
       const match = assignment.find(([shortcut]) => shortcut === code);
+      if (code === shortcuts.autoOff && selectedId) {
+        event.preventDefault();
+        const item = snapshot.state.playlist.find((entry) => entry.id === selectedId);
+        if (item) void window.tria.setAutoCueHold("manual", selectedId, !item.autoCueHold);
+      }
       if (match && selectedId) {
         event.preventDefault();
         updatePlaylist(assignItemToChannel(snapshot.state.playlist, selectedId, match[1]), selectedId);
@@ -192,6 +198,10 @@ export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = tru
         (channel) => [shortcuts[`assign${channel}` as keyof typeof shortcuts], channel] as [string, ChannelId]
       );
       const match = assignment.find(([shortcut]) => shortcut === code);
+      if (code === shortcuts.autoOff && selectedItem) {
+        event.preventDefault();
+        void window.tria.setAutoCueHold("newsroom", selectedItem.runtimeID, !selectedItem.autoCueHold);
+      }
       if (match && selectedItem) {
         event.preventDefault();
         void window.tria.assignNewsroomStoryChannel(selectedItem, match[1]);

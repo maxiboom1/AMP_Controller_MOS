@@ -13,6 +13,29 @@ import type { AutoAssignRequest, PlaylistItem } from "../src/shared/types.js";
 const updates = vi.hoisted(() => [] as AppUpdate[]);
 
 describe("4.5 operator transport integration", () => {
+  it("assigns downward from selection and rejects a selection change while the dialog is open", () => {
+    const { controller, amp } = createController(state());
+    controller.setListContext({ mode: "manual", roID: "" });
+    controller.selectPlaylistItem("two");
+    const request: AutoAssignRequest = {
+      mode: "manual",
+      roID: "",
+      token: assignmentToken(controller.snapshot().state.playlist),
+      channels: ["D"],
+      fillEmptyOnly: false,
+      skipCued: true,
+      skipPlaying: true,
+      excludeText: "",
+      startFromSelected: true,
+      selectedItemId: "two"
+    };
+    controller.selectPlaylistItem("three");
+    expect(() => controller.autoAssign(request)).toThrow("Selection changed");
+    controller.selectPlaylistItem("two");
+    controller.autoAssign(request);
+    expect(controller.snapshot().state.playlist.map((i) => i.assignedChannel)).toEqual(["A", "D", "D"]);
+    expect(amp.sent).toHaveLength(0);
+  });
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.clearAllTimers();

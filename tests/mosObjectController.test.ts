@@ -239,6 +239,31 @@ function installInventory(controller: AppController, ...clipNames: string[]): vo
 }
 
 describe("AppController object-only newsroom", () => {
+  it("starts Newsroom assignment at the selected MOS use", () => {
+    const mos = new FakeMos();
+    mos.status.objects = [object("o1", "ONE"), object("o2", "TWO")];
+    mos.status.rundownStories = [story("s1", "i1", "o1", "ONE"), story("s2", "i2", "o2", "TWO")];
+    const { controller, amp } = createController({ mos });
+    installInventory(controller, "ONE", "TWO");
+    controller.setListContext({ mode: "newsroom", roID: "12" });
+    const [first, second] = controller.snapshot().newsroom.items;
+    controller.assignNewsroomStoryChannel(first.runtimeID, "A");
+    controller.selectNewsroomStory(second.runtimeID);
+    controller.autoAssign({
+      mode: "newsroom",
+      roID: "12",
+      token: assignmentToken(controller.snapshot().newsroom.items.map((i) => ({ ...i, id: i.runtimeID }))),
+      channels: ["D"],
+      fillEmptyOnly: false,
+      skipCued: true,
+      skipPlaying: true,
+      excludeText: "",
+      startFromSelected: true,
+      selectedItemId: second.runtimeID
+    });
+    expect(controller.snapshot().newsroom.items.map((i) => i.assignedChannel)).toEqual(["A", "D"]);
+    expect(amp.sent).toHaveLength(0);
+  });
   it("persists an unassigned Auto hold, advances accepted Play, and bulk-releases without hardware commands", () => {
     const mos = new FakeMos();
     mos.status.objects = [object("o1", "ONE"), object("o2", "TWO")];

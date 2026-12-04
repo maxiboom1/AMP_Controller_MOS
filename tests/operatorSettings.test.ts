@@ -26,6 +26,28 @@ const rows: AssignmentRow[] = Array.from({ length: 6 }, (_, i) => ({
   state: "idle"
 }));
 describe("Operator preferences and round-robin assignment", () => {
+  it("starts at the selected row and preserves every row above it", () => {
+    expect([...planAssignments(rows, { ...request, startFromSelected: true, selectedItemId: "2" })]).toEqual([
+      ["2", "A"],
+      ["3", "B"],
+      ["4", "C"],
+      ["5", "A"]
+    ]);
+    expect([...planAssignments(rows, { ...request, startFromSelected: true, selectedItemId: "2", excludeText: "clip-2" })]).toEqual([
+      ["3", "A"],
+      ["4", "B"],
+      ["5", "C"]
+    ]);
+  });
+  it("rejects missing/stale start rows and malformed start flags without falling back", () => {
+    expect(() => planAssignments(rows, { ...request, startFromSelected: true, selectedItemId: null })).toThrow("Select a line");
+    expect(() => planAssignments(rows, { ...request, startFromSelected: true, selectedItemId: "missing" })).toThrow("Select a line");
+    expect(() => planAssignments(rows, { ...request, startFromSelected: "yes" as never })).toThrow("Invalid start");
+  });
+  it("does not take an existing O binding and supports disabling Auto off", () => {
+    expect(shortcutSettings({ cue: "KeyO" }, defaultSettings.shortcuts)).toMatchObject({ cue: "KeyO", autoOff: "" });
+    expect(shortcutSettings({ autoOff: "" }, defaultSettings.shortcuts).autoOff).toBe("");
+  });
   it("defaults safely and validates delay/color independently", () => {
     expect(operatorSettings(undefined)).toEqual(DEFAULT_OPERATOR);
     expect(operatorSettings({ autoCueOnEnd: true, autoCueDelaySeconds: 300, playingItemColor: "var(--x)" })).toEqual({

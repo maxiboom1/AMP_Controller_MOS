@@ -38,6 +38,32 @@ afterEach(() => {
 });
 
 describe("openGear lifecycle", () => {
+  it("refreshes clip-bound seek metadata after cue without reconnecting or writing transport", async () => {
+    client.connect("host");
+    sockets[0].emit("connect");
+    const row = (clip: string, max: number) => ({
+      _d_clip_name: { value: clip },
+      _d_speed: { value: 0, readonly: false },
+      _d_position: { value: 0, readonly: false, constraint: { max } }
+    });
+    sockets[0].emit("data", encodeMessage("device", { params: { "_d_mira.channel": { value: [row("old", 200)] } } }));
+    await settle();
+    expect(client.canSeek("A", "old", 100)).toBe(true);
+    sockets[0].emit("data", encodeMessage("param", { oid: "mira.channel.0.position", readonly: false, constraint: { max: 400 } }));
+    sockets[0].emit("data", encodeMessage("value", { oid: "mira.channel.0.clip_name", value: "new" }));
+    await settle();
+    expect(client.canSeek("A", "new", 200)).toBe(false);
+    expect(
+      sockets[0].write.mock.calls.some(
+        (c) => c[0].toString().includes('"type":"param-request"') && c[0].toString().includes('"oid":"mira.channel"')
+      )
+    ).toBe(true);
+    sockets[0].emit("data", encodeMessage("param", { oid: "mira.channel", value: [row("new", 400)] }));
+    await settle();
+    expect(client.canSeek("A", "new", 200)).toBe(true);
+    expect(client.canSeek("A", "old", 100)).toBe(false);
+    expect(sockets[0].write.mock.calls.some((c) => c[0].toString().includes('"type":"value"'))).toBe(false);
+  });
   it("writes bidirectional OGP value messages, and waits for fresh stopped-position feedback", async () => {
     client.connect("host");
     sockets[0].emit("connect");

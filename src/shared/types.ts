@@ -25,6 +25,7 @@ export interface ShortcutSettings {
   channelPlayB: string;
   channelPlayC: string;
   channelPlayD: string;
+  autoOff: string;
 }
 
 export interface OperatorSettings {
@@ -44,6 +45,8 @@ export interface AutoAssignRequest extends ListContext {
   skipCued: boolean;
   skipPlaying: boolean;
   excludeText: string;
+  startFromSelected?: boolean;
+  selectedItemId?: string | null;
 }
 
 export interface MosSettings {

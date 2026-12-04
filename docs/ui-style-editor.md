@@ -43,7 +43,7 @@ Left/Right arrows (5 px) and Shift+arrows (20 px). Resizing does not invoke sele
 playlist dragging, transport or MOS commands.
 
 Pane widths are shared by modes, while table widths are saved independently. Minimum
-pane widths are 280 px Channels, 160 px sidebar and 442 px center (including Auto and the CH gear). The displayed pane
+pane widths are 280 px Channels, 160 px sidebar and 458 px center (including Auto off and the CH gear). The displayed pane
 sizes clamp to the current window without destroying the saved wider-window choice.
 Table headers and bodies use one fitted template. Moving a boundary changes the
 neighboring pair within their minimum widths, leaving the trailing edge fixed.
@@ -95,3 +95,5 @@ preload and preference store with mocked display snapshots and no production con
 It checks both modes at three viewport sizes, pointer/keyboard resizing and alignment,
 status transitions, editor persistence/reset, selected hover, footer and Logging layout.
 The style editor does not send transport commands; interactive seeking is controlled by the channel rail.
+
+In 4.5.1, buttons, dropdowns and text fields keep DOM focus without focus selection rings. Resize handles and the position rail retain their own keyboard cues; pending transport and channel status colors remain operational indications. Nonselected rows brighten their existing background on hover, while playing highlights and selected rows stay stable.

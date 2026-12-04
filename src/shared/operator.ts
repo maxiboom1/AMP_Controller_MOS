@@ -27,7 +27,7 @@ export function shortcutSettings(input: Partial<ShortcutSettings>, defaults: Sho
   const used = new Set<string>();
   for (const key of Object.keys(defaults) as (keyof ShortcutSettings)[]) {
     const entered = typeof input[key] === "string" ? input[key].trim() : defaults[key];
-    const value = key.startsWith("channelPlay") ? entered : entered || defaults[key];
+    const value = key.startsWith("channelPlay") || key === "autoOff" ? entered : entered || defaults[key];
     // Existing custom bindings win over newly introduced defaults.
     const conflicts = input[key] === undefined && Object.values(input).includes(value);
     result[key] = used.has(value) || conflicts ? "" : value;
@@ -54,8 +54,12 @@ export function planAssignments(rows: AssignmentRow[], request: AutoAssignReques
   if (typeof request.excludeText !== "string" || request.excludeText.length > 1000) throw new Error("Invalid exclusion text");
   const excluded = request.excludeText.toLocaleLowerCase();
   const changes = new Map<string, ChannelId>();
+  if (request.startFromSelected !== undefined && typeof request.startFromSelected !== "boolean")
+    throw new Error("Invalid start selection option");
+  const start = request.startFromSelected ? rows.findIndex((row) => row.id === request.selectedItemId) : 0;
+  if (start < 0) throw new Error("Select a line before assigning channels");
   let index = 0;
-  for (const row of rows) {
+  for (const row of rows.slice(start)) {
     if (
       (request.fillEmptyOnly && row.assignedChannel) ||
       (request.skipCued && row.state === "cued") ||
