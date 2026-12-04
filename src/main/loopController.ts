@@ -52,6 +52,10 @@ export class LoopController {
     if (c.cue) return this.matches(path, c.loaded);
     return !this.ogpConnected || !c.ogp || this.matches(path, c.ogp.clipPath);
   }
+  isLoadedClipConfirmed(channel: ChannelId, path: string): boolean {
+    const c = this.channels[channel];
+    return c.confirmed && this.matches(c.loaded, path) && this.matchesReportedClip(channel, path);
+  }
   private publish(channel: ChannelId): void {
     const c = this.channels[channel],
       next = this.feedback(channel),

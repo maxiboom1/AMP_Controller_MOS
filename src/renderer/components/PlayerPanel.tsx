@@ -3,6 +3,8 @@ import { Pause, Play } from "lucide-react";
 import { memo } from "react";
 import type { ReactElement } from "react";
 import type { PlayerState, ChannelId } from "../../shared/types.js";
+import { clipProgress } from "../../shared/clipProgress.js";
+import { ClipPosition } from "./ClipPosition.js";
 import { useSmoothedTimecode } from "../hooks/useSmoothedTimecodes.js";
 import { classNames, timeText } from "../utils.js";
 
@@ -27,33 +29,38 @@ export const PlayerPanel = memo(function PlayerPanel({
   const timecodes = useSmoothedTimecode(player, frameRate);
   const online = player.connection === "connected";
   const hasClip = Boolean(player.currentClip);
+  const progress = online && hasClip ? clipProgress(timecodes.timecode, player.clipDuration, frameRate) : null;
 
   return (
-    <article className={classNames("player-panel", online && "online", player.state)}>
+    <article className={classNames("player-panel", online && "online", player.state)} aria-label={`Channel ${channel}`}>
       <div className="player-head">
         <div className="player-title">
-          <span className={classNames("player-channel", player.onAir && "on-air")}>{channel}</span>
-          {hasClip && <span className="amp-name">{player.ampChannel}</span>}
+          <span
+            className={classNames("player-channel", player.onAir && "on-air")}
+            aria-label={player.onAir ? `Channel ${channel} is on-air` : undefined}
+            title={player.onAir ? `Channel ${channel} is on-air` : undefined}
+          >
+            {channel}
+          </span>
         </div>
-        <span className={classNames("conn-dot", player.connection)} />
+        <span className={classNames("conn-dot", player.connection)} role="img" aria-label={player.connection} title={player.connection} />
       </div>
 
       <div className="player-content">
-        {hasClip && (
-          <>
-            <div className="loaded-clip">{player.currentClip}</div>
-            <div className="timecodes">
-              <div>
-                <span>TC</span>
-                <strong>{timeText(timecodes.timecode)}</strong>
-              </div>
-              <div>
-                <span>REM</span>
-                <strong>{timeText(timecodes.remaining)}</strong>
-              </div>
-            </div>
-          </>
-        )}
+        <div className="loaded-clip" title={hasClip ? player.currentClip : undefined}>
+          {hasClip ? player.currentClip : "No clip"}
+        </div>
+        <div className="timecodes">
+          <div>
+            <span>TC</span>
+            <strong>{hasClip ? timeText(timecodes.timecode) : "--:--:--:--"}</strong>
+          </div>
+          <div>
+            <span>REM</span>
+            <strong>{hasClip ? timeText(timecodes.remaining) : "--:--:--:--"}</strong>
+          </div>
+        </div>
+        <ClipPosition channel={channel} percentage={progress} />
       </div>
 
       <div className="player-controls">

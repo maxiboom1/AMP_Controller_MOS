@@ -18,7 +18,7 @@ export const InventoryPanel = memo(
     return (
       <section className="inventory-column" aria-label="Inventory">
         <div className="section-title">
-          <span>{title}</span>
+          <span title={title}>{title}</span>
           <div className="inventory-actions">
             <button className="icon-button" title="Refresh inventory" onClick={() => void window.tria.refreshInventory()}>
               <RefreshCcw size={16} />
@@ -68,7 +68,7 @@ const InventoryRow = memo(function InventoryRow({
       }}
     >
       <Circle size={8} className="clip-dot" />
-      <span>{clip.name}</span>
+      <span title={clip.name}>{clip.name}</span>
     </div>
   );
 });

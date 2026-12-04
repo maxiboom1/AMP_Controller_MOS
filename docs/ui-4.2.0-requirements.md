@@ -1,17 +1,17 @@
-# Planned 4.2.0 UI requirements
+# 4.2.0 UI requirements and design history
 
-Captured from the operator's request on 2026-12-02. This is a design checkpoint,
-not an implemented or released version. The current runnable application remains
-4.1.4. Begin with an adjustable channel-widget preview; do not implement the
-application layout or connect the proposed slider to AMP during this checkpoint.
+Implemented in 4.2.0 on 2026-12-04. The dated design checkpoints below preserve
+the requirements and selected values that led to the release. The final scope is
+the agreed layout plus live read-only progress; interactive seeking remains deferred.
+
+The original request on 2026-12-02 was an adjustable channel-widget preview only.
 On 2026-12-04 the operator requested retaining their selected channel values,
 reducing TC font weight, and extending the adjustable preview to the full UI.
-This remains a design-only checkpoint.
+That initial preview remained a design-only checkpoint before implementation was requested.
 The next checkpoint is documented in [the implementation plan](ui-4.2.0-implementation-plan.md).
-It recommends live read-only progress in 4.2.0 and interactive seeking separately;
-no application implementation has started.
+It records live read-only progress in 4.2.0 and interactive seeking separately.
 
-## Overall layout, for later implementation
+## Overall layout requirements
 
 - Remove the Manual/Newsroom switch from the top application bar. Keep both modes;
   its eventual replacement location is not decided by this request.
@@ -109,7 +109,7 @@ section. At desktop width the three header sections align with the three content
 panes under one continuous bottom border. Smaller conversation widths reflow the
 preview to keep controls and text readable, without changing selected desktop
 dimensions. Refresh, transport, connection and slider controls do not contact
-devices. No production UI, executable, settings or playback logic is changed.
+devices. At that preview checkpoint, no production UI, executable, settings or playback logic was changed.
 
 ## Latest full-window edits and implementation planning
 
@@ -123,7 +123,6 @@ Sample channels/modes are demonstration data, not startup playback defaults.
 The operator explicitly chose a **compact Manual/Newsroom dropdown in the second
 bar's Channels section**. This resolves the earlier placement question.
 
-The implementation plan recommends UI plus live read-only position feedback for
-4.2.0. This is a proposed extension to the appearance-only slider scope; interactive
-seek commands remain deferred. The proposal does not authorize application code
-changes or live transport tests by itself. Runtime version remains 4.1.4.
+The subsequent request to implement the plan approved UI plus live read-only
+position feedback in 4.2.0. Interactive seek commands remain deferred. Validation
+used offline tests and an isolated production-renderer harness, not live transport.

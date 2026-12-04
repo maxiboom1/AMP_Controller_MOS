@@ -8,6 +8,7 @@ import { InventoryPanel } from "./components/InventoryPanel.js";
 import { NewsroomRundownTable } from "./components/NewsroomRundownTable.js";
 import { OctopusRundownsPanel } from "./components/OctopusRundownsPanel.js";
 import { PlayerPanel } from "./components/PlayerPanel.js";
+import { ChannelsHeader, type AppMode } from "./components/ChannelsHeader.js";
 import { RundownTable } from "./components/RundownTable.js";
 import { SettingsDialog } from "./components/SettingsDialog.js";
 import { ConnectionIndicator } from "./components/ConnectionIndicator.js";
@@ -16,8 +17,6 @@ import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll }
 import { subscribeToSnapshots } from "./snapshotSubscription.js";
 import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
-
-type AppMode = "manual" | "newsroom";
 
 export function App(): ReactElement {
   const [snapshot, setSnapshot] = useState<AppSnapshot | null>(null);
@@ -155,14 +154,6 @@ export function App(): ReactElement {
       <header className="top-bar">
         <div className="top-left">
           <div className="brand">TRIA AMP CONTROLLER</div>
-          <div className="mode-switch" aria-label="Rundown mode">
-            <button className={classNames(appMode === "manual" && "selected")} onClick={() => setAppMode("manual")}>
-              Manual
-            </button>
-            <button className={classNames(appMode === "newsroom" && "selected")} onClick={() => setAppMode("newsroom")}>
-              Newsroom
-            </button>
-          </div>
         </div>
         <div className="top-actions">
           <button
@@ -189,10 +180,12 @@ export function App(): ReactElement {
 
       <main className="workspace" dir="ltr">
         <section className="players-column" aria-label="Players">
-          <div className="players-header">Available channels</div>
-          {CHANNELS.map((channel) => (
-            <PlayerPanel key={channel} player={snapshot.players[channel]} frameRate={snapshot.settings.frameRate} channel={channel} />
-          ))}
+          <ChannelsHeader mode={appMode} onModeChange={setAppMode} />
+          <div className="players-scroll">
+            {CHANNELS.map((channel) => (
+              <PlayerPanel key={channel} player={snapshot.players[channel]} frameRate={snapshot.settings.frameRate} channel={channel} />
+            ))}
+          </div>
         </section>
 
         {appMode === "manual" ? (

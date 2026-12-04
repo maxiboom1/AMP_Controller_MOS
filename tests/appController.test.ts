@@ -4,7 +4,8 @@ import { AMP, buildAmpStringCommand } from "../src/main/amp/ampProtocol.js";
 import { normalizeRundownStory } from "../src/main/mos/mosRundownParser.js";
 import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
-import type { AppSettings, AppUpdate, ChannelId, MosStatus, OpenGearStatus, PersistedState } from "../src/shared/types.js";
+import type { AppSettings, AppUpdate, ChannelId, MosStatus, OpenGearStatus, PersistedState, PlayerState } from "../src/shared/types.js";
+import type { LoopController } from "../src/main/loopController.js";
 import type { AmpCommandContext } from "../src/main/amp/ampClient.js";
 
 const updates = vi.hoisted(() => [] as AppUpdate[]);
@@ -462,6 +463,32 @@ describe("openGear inventory integration", () => {
 });
 
 describe("AppController transport state", () => {
+  it("projects only the confirmed loaded clip's exact cached duration without commands or persistence", () => {
+    const { controller, amp, stored } = createController({ playlist: [], selectedItemId: null, selectedFolder: "IMPORTS" });
+    const internal = controller as unknown as {
+      players: Record<ChannelId, PlayerState>;
+      clipDurations: Map<string, string>;
+      loops: LoopController;
+    };
+    internal.players.A = { ...defaultPlayerState("A"), connection: "connected", currentClip: "CLIP", loadedPath: " CLIP " };
+    internal.clipDurations.set(" CLIP ", "00:00:10:00");
+    internal.clipDurations.set("CLIP", "00:00:20:00");
+    expect(controller.snapshot().players.A.clipDuration).toBeNull();
+    internal.loops.loaded("A", " CLIP ");
+    expect(controller.snapshot().players.A.clipDuration).toBe("00:00:10:00");
+    internal.players.A = { ...internal.players.A, loadedPath: "OTHER", currentClip: "OTHER" };
+    expect(controller.snapshot().players.A.clipDuration).toBeNull();
+    internal.loops.loaded("A", "OTHER");
+    expect(controller.snapshot().players.A.clipDuration).toBeNull();
+    internal.clipDurations.set("OTHER", "00:00:30:00");
+    expect(controller.snapshot().players.A.clipDuration).toBe("00:00:30:00");
+    internal.players.A = { ...internal.players.A, connection: "disconnected" };
+    expect(controller.snapshot().players.A.clipDuration).toBeNull();
+    internal.players.A = { ...internal.players.A, connection: "connected", loadedPath: "", currentClip: "" };
+    expect(controller.snapshot().players.A.clipDuration).toBeNull();
+    expect(amp.sent).toEqual([]);
+    expect(JSON.stringify(stored.state)).not.toContain("clipDuration");
+  });
   beforeEach(() => {
     vi.useFakeTimers();
   });

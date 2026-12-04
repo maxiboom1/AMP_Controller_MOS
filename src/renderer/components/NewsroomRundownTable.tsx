@@ -1,4 +1,3 @@
-import { RefreshCcw } from "lucide-react";
 import { memo } from "react";
 import type { ReactElement } from "react";
 import type { AppSnapshot, NewsroomRundownItem } from "../../shared/types.js";
@@ -10,14 +9,8 @@ export const NewsroomRundownTable = memo(
     const title = snapshot.mos.selectedRundownSlug || snapshot.mos.selectedRundownId || "Select an Octopus rundown";
     return (
       <section className="list-column" aria-label="Octopus rundown stories">
-        <div className="section-title">
-          <span>{title}</span>
-          <button className="icon-button" title="Refresh Tria inventory" onClick={() => void window.tria.refreshInventory()}>
-            <RefreshCcw size={16} />
-          </button>
-        </div>
         <div className="newsroom-table-wrap">
-          <table className="newsroom-table">
+          <table className="newsroom-table" aria-label={title}>
             <thead>
               <tr>
                 <th>Item</th>

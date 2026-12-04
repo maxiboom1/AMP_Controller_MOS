@@ -330,7 +330,13 @@ export class AppController {
       settings: this.settings,
       state: { ...this.state, playlist: this.manualPlaylistSnapshot() },
       inventory: this.inventory,
-      players: this.players,
+      players: Object.fromEntries(
+        CHANNELS.map((channel) => {
+          const player = this.players[channel];
+          const confirmed = player.connection === "connected" && this.loops.isLoadedClipConfirmed(channel, player.loadedPath);
+          return [channel, { ...player, clipDuration: confirmed ? (this.clipDurations.get(player.loadedPath) ?? null) : null }];
+        })
+      ) as Record<ChannelId, PlayerState>,
       tally: this.tallyRuntime,
       mos: this.readingMos,
       newsroom: this.newsroomSnapshot(),

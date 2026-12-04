@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.1.4`
+Version: `4.2.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -9,6 +9,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Four-channel Tria AMP control for channels `A-D`.
 - Asynchronous openGear inventory updates with automatic AMP fallback.
 - Incremental inventory and rundown updates, cached durations, and independent player timecode displays.
+- Live read-only clip-position rails driven by confirmed clip duration and the existing timecode display.
 - Manual rundown creation from Tria clip inventory.
 - Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
 - TSL tally listener with on-air warning support.
@@ -63,7 +64,15 @@ Internal defaults are fixed; no source selector or inventory timing controls are
 
 The last valid inventory is cached in memory per server and folder and survives reconnects to the same target. A failed, malformed or incomplete scan never clears it. If a source is unavailable, the list is marked cached/stale. A valid empty folder does clear the inventory. Renames appear as removal/addition; Newsroom stories and selection remain independent of clip inventory; manual playlist preferences retain their meaning.
 
-Use **Refresh inventory** in Manual mode to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
+Use **Refresh inventory** in Manual mode, or the **Refresh Tria inventory** icon beside the mode dropdown in Newsroom, to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
+
+## Workspace and channel display
+
+Select **Manual** or **Newsroom** with the compact dropdown in the second bar's Channels section. The top bar retains the app name and connection/MOS/settings actions. The second bar aligns channel controls, list column headers and the inventory/rundown sidebar above one continuous bottom divider. The old Newsroom lineup-name/refresh strip is removed; the selected rundown remains identified in the sidebar and table's accessible label.
+
+Channels use plain A–D letters, the existing connection circles, explicit **No clip** text and always-visible inline TC/REM fields. Empty timecodes show **--:--:--:--**. Timecode values are green and regular weight. Channels are 320 px wide with 224 px preferred height; shorter windows scroll the channel content so controls remain accessible. The right sidebar is 208 px wide, with full-name hover text for truncated entries. On-air information, playlist warnings, loop feedback and transport controls retain their existing behavior.
+
+Each channel's rail shows live position using its confirmed loaded clip's cached duration and the same smoothed TC sample as the numbers above it. It holds while paused/cued, follows later feedback when looping, and becomes unavailable when disconnected or duration/TC is unknown. This is a read-only display: clicking or dragging does not seek or send transport commands. No additional AMP polling or saved configuration is introduced. Interactive seeking remains a separate future feature.
 
 ## Loop state and operator feedback
 
@@ -141,16 +150,21 @@ The MOS Disconnect toggle and confirmed normal close first send ITEM-level **NOT
 
 See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octopus configuration](docs/octopus-configuration.md), and the historical [4.0.0 cleanup baseline](docs/newsroom-baseline.md).
 
-## Planned UI work
+## UI design references
 
-The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md) recommends
-the agreed UI plus a live read-only position display, with interactive seeking
-planned separately. The mode dropdown is confirmed for the second bar's Channels
-section. See [requirements](docs/ui-4.2.0-requirements.md) and the latest
-[selected design values](docs/ui-4.2.0-design-values.json). This is planning only;
-the application remains 4.1.4.
+The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
+[requirements](docs/ui-4.2.0-requirements.md) and
+[selected design values](docs/ui-4.2.0-design-values.json) record the implemented
+layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.2.0 — 2026-12-04
+
+- Implemented the selected main-window layout: mode dropdown and Newsroom Tria refresh in the Channels header, one continuous second-bar divider, aligned semantic list headers, compact 320 px channels and 208 px sidebar. Removed the top-bar toggle and middle Newsroom lineup-name/refresh strip.
+- Applied the chosen channel colors, plain regular-weight letters, visible empty clip/timecode fields, inline green regular-weight TC/REM, smaller transport controls and read-only position rails. Short windows scroll channels; full names remain available on hover. Existing diagnostics, short/offline/on-air warnings, assignments and loop feedback remain.
+- Added confirmed exact-ID cached duration as runtime-only player metadata. Position follows existing TC smoothing without new polling, transport commands, seek IPC or persisted state. Unknown/unconfirmed/disconnected positions stay unavailable.
+- Validation: 113 focused UI, progress, controller, snapshot, loop, on-air, shortcut and MOS-object tests; type/lint/format checks, production compilation and unpacked-package verification. An isolated production-renderer harness passed Manual/Newsroom at 1920×1080, 1366×900 and 1120×720, header alignment, live/pause/loop/disconnect/eject position, mode/input shortcut isolation, Manual removal/reordering and channel-D scroll access, with no network requests. No full regression cycle or live hardware playback was run.
 
 ### 4.1.4 — 2026-11-30
 

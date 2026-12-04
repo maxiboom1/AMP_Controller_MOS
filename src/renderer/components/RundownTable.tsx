@@ -174,7 +174,9 @@ const RundownRow = memo(function RundownRow({
       <td className="drag-cell">
         <GripVertical size={15} />
       </td>
-      <td className="clip-cell">{item.clipName}</td>
+      <td className="clip-cell" title={item.clipName}>
+        {item.clipName}
+      </td>
       <td>
         <LoopButton
           key={JSON.stringify([item.assignedChannel, item.fullPath])}

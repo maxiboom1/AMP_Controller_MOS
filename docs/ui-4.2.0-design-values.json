@@ -1,7 +1,7 @@
 {
   "targetVersion": "4.2.0",
   "capturedDate": "2026-12-04",
-  "status": "preview-only",
+  "status": "implemented",
   "channelDesign": {
     "preview": { "state": "Playing", "channel": "B", "connection": "Connected" },
     "frame": {

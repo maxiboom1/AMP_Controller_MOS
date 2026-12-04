@@ -1,17 +1,17 @@
 # 4.2.0 implementation plan
 
-Planning checkpoint: 2026-12-04. This document proposes implementation; work has
-not started. The current application remains 4.1.4. Only AMP Controller is in
-scope, in the isolated `version-4.0.0` checkout. Preserve the main 3.1.0 checkout,
-Media Taxi and unrelated work.
+Implemented as 4.2.0 on 2026-12-04 after the operator requested implementation.
+This document records the agreed scope and delivery checks. Work is limited to
+AMP Controller in the isolated `version-4.0.0` checkout; the main 3.1.0 checkout,
+Media Taxi and unrelated work are preserved.
 
-## Recommended slider scope
+## Approved slider scope
 
 Deliver the agreed UI and a **live, read-only clip-position display** in 4.2.0.
 Defer click/drag seeking to a separate transport-feature plan, proposed as 4.3.0.
 The rail moves with existing playback feedback; pointer/keyboard interaction
-sends no transport command. Live progress is a recommended extension to the
-original appearance-only requirement, not previously approved implementation.
+sends no transport command. The operator's request to implement this plan approved
+the live-progress extension to the original appearance-only preview.
 
 The app already receives loaded clip identity, transport state, current TC and
 remaining TC, caches confirmed durations by exact command ID, and interpolates
@@ -27,7 +27,7 @@ validated on the installed Tria. ACK alone is insufficient to confirm position.
 [RossTalk GOTO](https://help.rossvideo.com/carbonite-device/Topics/Protocol/RossTalk/TRIA/RT-TRIA-Comm.html)
 is a different protocol; do not add another transport connection to bypass the
 missing AMP path. Consult the supplied AMP specification for a later seek plan.
-No hardware probe is authorized by this planning request.
+No live hardware probe was used to implement or verify this UI release.
 
 ## 1. Apply the latest design baseline
 
@@ -140,7 +140,7 @@ in this scope.
   the renderer with an isolated profile and mocked hardware. No unrelated full
   regression cycle or production playback is needed to validate this UI change.
 
-## 6. Release when implementation is requested
+## 6. Release delivery
 
 - Bump authoritative package/lock metadata to 4.2.0. Update README and its dated
   inline changelog, requirements and affected operator/development docs.

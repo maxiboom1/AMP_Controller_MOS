@@ -97,6 +97,8 @@ export interface PlayerState extends LoopFeedback {
   state: CuePlayState;
   timecode: string;
   remaining: string;
+  /** Confirmed loaded clip's cached duration; runtime display only. */
+  clipDuration?: string | null;
   lastMessage: string;
   onAir: boolean;
 }

@@ -13,6 +13,20 @@ beforeEach(() => vi.stubGlobal("HTMLElement", class {}));
 afterEach(() => vi.unstubAllGlobals());
 
 describe("keyboard mode boundary", () => {
+  it.each(["INPUT", "TEXTAREA", "SELECT"])("ignores transport shortcuts while %s has focus", (tagName) => {
+    let listener: (event: unknown) => void = () => {};
+    const command = vi.fn();
+    vi.stubGlobal("window", {
+      tria: { cueNewsroomStory: command, playNewsroomStory: command, selectNewsroomStory: command, assignNewsroomStoryChannel: command },
+      addEventListener: (_name: string, fn: typeof listener) => {
+        listener = fn;
+      }
+    });
+    useNewsroomShortcuts({ settings: defaultSettings, newsroom: { selectedStoryId: "r1", items: [{ runtimeID: "r1" }] } } as AppSnapshot);
+    const target = Object.assign(new HTMLElement(), { tagName });
+    for (const code of ["Enter", "Space", "Digit2", "ArrowDown"]) listener({ code, target, preventDefault: vi.fn() });
+    expect(command).not.toHaveBeenCalled();
+  });
   it("targets the selected MOS item for cue, play, loop, assignment and navigation", () => {
     let listener: (event: unknown) => void = () => {};
     const api = {

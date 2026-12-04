@@ -41,7 +41,7 @@ export const OctopusRundownsPanel = memo(
                   <div
                     key={rundown.roID}
                     className={classNames("rundown-list-item", selected && "selected", offline && "offline")}
-                    title={rundown.roID}
+                    title={`${rundown.roSlug || rundown.roID}\n${rundown.roID}`}
                   >
                     {offline ? (
                       <button

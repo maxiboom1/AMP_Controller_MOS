@@ -47,7 +47,9 @@ describe("object-backed Newsroom", () => {
     expect(html).not.toContain("Assign B");
     expect(html).not.toContain("Clear assignment");
     expect(html).not.toContain("READY");
-    expect(html).toContain('title="Refresh Tria inventory"');
+    expect(html).not.toContain('title="Refresh Tria inventory"');
+    expect(html).not.toContain('class="section-title"');
+    expect(html).toContain('aria-label="MOS-TEST"');
     expect(html).not.toContain("Sync");
     expect(html).not.toContain("Read-only");
   });
