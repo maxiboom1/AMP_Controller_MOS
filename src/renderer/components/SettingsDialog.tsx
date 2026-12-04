@@ -6,7 +6,7 @@ import type { AppSettings, ChannelId, MosSettings, MosStatus, TallyRuntimeState 
 import { ConnectionIndicator } from "./ConnectionIndicator.js";
 import { classNames } from "../utils.js";
 
-type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging";
+type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging" | "interface";
 type MosDebugDirectionFilter = "all" | "rx" | "tx";
 
 const tabs: Array<[SettingsTab, string]> = [
@@ -14,7 +14,8 @@ const tabs: Array<[SettingsTab, string]> = [
   ["newsroom", "Newsroom"],
   ["tally", "Tally"],
   ["shortcuts", "Shortcuts"],
-  ["logging", "Logging"]
+  ["logging", "Logging"],
+  ["interface", "Interface"]
 ];
 
 export function SettingsDialog({
@@ -24,7 +25,8 @@ export function SettingsDialog({
   onChange,
   onClearTallyMessages,
   onSave,
-  onClose
+  onClose,
+  onShowEditor
 }: {
   settings: AppSettings;
   tally: TallyRuntimeState;
@@ -33,6 +35,7 @@ export function SettingsDialog({
   onClearTallyMessages: () => void;
   onSave: () => void;
   onClose: () => void;
+  onShowEditor: () => void;
 }): ReactElement {
   const [activeTab, setActiveTab] = useState<SettingsTab>("server");
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -369,6 +372,17 @@ export function SettingsDialog({
               </div>
             )}
 
+            {activeTab === "interface" && (
+              <div className="settings-pane">
+                <div className="settings-subhead">Interface</div>
+                <button className="text-button" onClick={onShowEditor}>
+                  Show Editor
+                </button>
+                <p className="helper-text">
+                  Preview changes live. Appearance changes save automatically. Restore factory defaults from the editor.
+                </p>
+              </div>
+            )}
             {activeTab === "logging" && (
               <div className="settings-pane">
                 <div className="settings-grid">
@@ -382,7 +396,7 @@ export function SettingsDialog({
                     ).map(([key, label]) => (
                       <div key={key}>
                         <div className="settings-subhead">{label}</div>
-                        <div className="segmented-control">
+                        <div className="segmented-control logging-level-control">
                           {(["off", "normal", "debug"] as const).map((level) => (
                             <button
                               key={level}

@@ -1,4 +1,6 @@
-// The release defaults and editable surface live together. No protocol/state values belong here.
+import { UI_FACTORY_VALUES } from "./uiFactoryValues.js";
+import { sanitizeColumnWidths, type ColumnWidths } from "./uiLayout.js";
+// The effective catalog is the single source of release defaults.
 interface StyleBase {
   key: string;
   group: string;
@@ -16,6 +18,7 @@ interface NumberStyle extends StyleBase {
 interface ColorStyle extends StyleBase {
   kind: "color";
   default: string;
+  transparent?: boolean;
 }
 interface ChoiceStyle extends StyleBase {
   kind: "choice";
@@ -53,7 +56,7 @@ const weight = (group: string, key: string, label: string, value: number): Choic
   options: [300, 400, 500, 600, 700]
 });
 
-export const UI_STYLE_CONTROLS: readonly UiStyleControl[] = [
+const legacyControls: readonly UiStyleControl[] = [
   number("Layout", "channel-width", "Channels width", 320, 280, 440),
   number("Layout", "source-width", "Sidebar width", 208, 160, 300),
   number("Layout", "divider-width", "Pane divider", 2, 0, 6),
@@ -131,30 +134,87 @@ export const UI_STYLE_CONTROLS: readonly UiStyleControl[] = [
   number("Footer", "footer-size", "Text size", 11, 9, 16)
 ];
 
+export const LEGACY_STYLE_DEFAULTS = Object.fromEntries(legacyControls.map((control) => [control.key, control.default]));
+export const SEPARATORS = [
+  { width: "divider-width", color: "divider-color" },
+  { width: "top-border-width", color: "top-border" },
+  { width: "section-border-width", color: "section-border" },
+  { width: "channel-border-width", color: "channel-border" },
+  { width: "list-border-width", color: "list-border" },
+  { width: "source-border-width", color: "source-border" },
+  { width: "column-border-width", color: "column-border" },
+  { width: "settings-border-width", color: "settings-border" },
+  { width: "footer-border-width", color: "footer-border" }
+] as const;
+const indicator = "Channel status indicator";
+const addedControls: UiStyleControl[] = [
+  number("Top bar", "top-border-width", "Bottom divider thickness", 1, 0, 6),
+  number("Second bar", "section-border-width", "Bottom divider thickness", 1, 0, 6),
+  number("Channel frame", "channel-border-width", "Divider thickness", 2, 0, 6),
+  number("Playlist / Newsroom", "list-border-width", "Row separator thickness", 1, 0, 6),
+  number("Playlist / Newsroom", "column-border-width", "Column separator thickness", 1, 0, 6),
+  color("Playlist / Newsroom", "column-border", "Column separator color", "#3d3d3d"),
+  number("Sidebar", "source-border-width", "Row separator thickness", 1, 0, 6),
+  color("Sidebar", "source-border", "Row separator color", "#252525"),
+  number("Settings", "settings-border-width", "Separator thickness", 1, 0, 6),
+  color("Settings", "settings-border", "Separator color", "#303030"),
+  number("Footer", "footer-border-width", "Top divider thickness", 1, 0, 6),
+  number(indicator, "status-height", "Height", 28, 22, 44),
+  number(indicator, "status-min-width", "Minimum width", 84, 64, 150),
+  number(indicator, "status-size", "Text size", 14, 10, 22),
+  weight(indicator, "status-weight", "Text weight", 600),
+  number(indicator, "status-padding", "Horizontal padding", 8, 2, 20),
+  number(indicator, "status-gap", "Gap after letter", 8, 2, 24),
+  number(indicator, "status-radius", "Corner radius", 4, 0, 16),
+  number(indicator, "status-border-width", "Border thickness", 1, 0, 4),
+  color(indicator, "status-playing-fill", "Playing background", "#257954"),
+  color(indicator, "status-playing-text", "Playing text", "#ffffff"),
+  color(indicator, "status-playing-border", "Playing border", "#2e9668"),
+  color(indicator, "status-cued-fill", "Cued background", "#d4b03c"),
+  color(indicator, "status-cued-text", "Cued text", "#1a1a1a"),
+  color(indicator, "status-cued-border", "Cued border", "#f1c84b"),
+  { ...color(indicator, "status-idle-fill", "Idle background", "transparent"), transparent: true },
+  color(indicator, "status-idle-text", "Idle text", "#eeeeee"),
+  color(indicator, "status-idle-border", "Idle border", "#818085")
+];
+export const UI_STYLE_CONTROLS: readonly UiStyleControl[] = [...legacyControls, ...addedControls].map(
+  (control) =>
+    ({
+      ...control,
+      ...(control.key === "channel-width" || control.key === "source-width" ? { max: 2000 } : {}),
+      default: UI_FACTORY_VALUES[control.key] ?? control.default
+    }) as UiStyleControl
+);
+export const FACTORY_STYLE_VALUES: UiStyleValues = Object.fromEntries(UI_STYLE_CONTROLS.map((control) => [control.key, control.default]));
 export type UiStyleValues = Record<string, string | number>;
-export interface DeveloperStyleState {
-  enabled: boolean;
+export interface InterfacePreferences {
   values: UiStyleValues;
-  configPath: string;
+  columnWidths: ColumnWidths;
+}
+export interface InterfacePreferenceState extends InterfacePreferences {
   stylesPath: string;
   error: string | null;
 }
 
-export function sanitizeUiStyles(input: unknown): UiStyleValues {
+export function sanitizeUiStyles(input: unknown, includeDefaults = false): UiStyleValues {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const source = input as Record<string, unknown>;
   const result: UiStyleValues = {};
   for (const control of UI_STYLE_CONTROLS) {
     const value = source[control.key];
     if (control.kind === "color") {
-      if (typeof value === "string" && /^#[\da-f]{6}$/i.test(value) && value.toLowerCase() !== control.default)
+      if (
+        typeof value === "string" &&
+        (/^#[\da-f]{6}$/i.test(value) || (control.transparent && value === "transparent")) &&
+        (includeDefaults || value.toLowerCase() !== control.default)
+      )
         result[control.key] = value.toLowerCase();
     } else if (typeof value === "number" && Number.isFinite(value)) {
       const valid =
         control.kind === "choice"
           ? control.options.includes(value)
           : value >= control.min && value <= control.max && Number.isInteger(value);
-      if (valid && value !== control.default) result[control.key] = value;
+      if (valid && (includeDefaults || value !== control.default)) result[control.key] = value;
     }
   }
   return result;
@@ -167,8 +227,20 @@ export function uiStyleVariables(input: UiStyleValues): Record<string, string> {
     const value = values[control.key] ?? control.default;
     variables[control.variable] = `${value}${control.kind === "number" ? control.unit : ""}`;
   }
-  const bg = String(values["time-background"] ?? "#1a1a1a");
+  const bg = String(values["time-background"] ?? FACTORY_STYLE_VALUES["time-background"]);
   const rgb = [1, 3, 5].map((offset) => parseInt(bg.slice(offset, offset + 2), 16));
-  variables["--ui-time-background-alpha"] = `rgba(${rgb.join(", ")}, ${Number(values["time-opacity"] ?? 25) / 100})`;
+  variables["--ui-time-background-alpha"] =
+    `rgba(${rgb.join(", ")}, ${Number(values["time-opacity"] ?? FACTORY_STYLE_VALUES["time-opacity"]) / 100})`;
   return variables;
+}
+
+export function sanitizeInterfacePreferences(input: unknown): InterfacePreferences {
+  const source = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  return { values: sanitizeUiStyles(source.values), columnWidths: sanitizeColumnWidths(source.columnWidths) };
+}
+export function migrateLegacyStyles(input: unknown): UiStyleValues {
+  const accepted = sanitizeUiStyles(input, true);
+  const resolved = { ...LEGACY_STYLE_DEFAULTS };
+  for (const key of Object.keys(resolved)) if (accepted[key] !== undefined) resolved[key] = accepted[key];
+  return sanitizeUiStyles(resolved);
 }

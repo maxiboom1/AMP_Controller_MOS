@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { AppSnapshot, NewsroomRundownItem } from "../../shared/types.js";
 import { LoopButton } from "./LoopButton.js";
 import { classNames } from "../utils.js";
+import { TableHeaders, useTableLayout } from "./TableHeaders.js";
 
 export const NewsroomRundownTable = memo(
   function NewsroomRundownTable({ snapshot }: { snapshot: AppSnapshot }): ReactElement {
@@ -10,17 +11,8 @@ export const NewsroomRundownTable = memo(
     return (
       <section className="list-column" aria-label="Octopus rundown stories">
         <div className="newsroom-table-wrap">
-          <table className="newsroom-table" aria-label={title}>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Story</th>
-                <th>Clip name</th>
-                <th>Loop</th>
-                <th>Cue/Play</th>
-                <th>Ch</th>
-              </tr>
-            </thead>
+          <table className="newsroom-table" aria-label={title} style={useTableLayout("newsroom")}>
+            <TableHeaders mode="newsroom" />
             <tbody>
               {snapshot.newsroom.items.length ? (
                 snapshot.newsroom.items.map((item) => (

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { defaultPlayerState } from "../src/main/playerState.js";
 import { PlayerPanel } from "../src/renderer/components/PlayerPanel.js";
 import { ClipPosition } from "../src/renderer/components/ClipPosition.js";
+import { ChannelStatusIndicator } from "../src/renderer/components/ChannelStatusIndicator.js";
 
 const player = {
   ...defaultPlayerState("A"),
@@ -16,6 +17,20 @@ const player = {
   clipDuration: "00:00:40:00"
 };
 describe("channel presentation", () => {
+  it.each(["playing", "cued", "idle"] as const)("shows a read-only %s badge after the letter", (state) => {
+    const html = renderToStaticMarkup(createElement(PlayerPanel, { player: { ...player, state }, channel: "A", frameRate: 25 }));
+    expect(html).toContain(`channel-status-indicator ${state}`);
+    expect(html.indexOf("player-channel")).toBeLessThan(html.indexOf("channel-status-indicator"));
+    expect(html).toContain(`Channel A: ${state.toUpperCase()}`);
+  });
+  it("marks disconnected transport as last known", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChannelStatusIndicator, { player: { ...player, connection: "disconnected", state: "playing" } })
+    );
+    expect(html).toContain("last-known");
+    expect(html).toContain("last known PLAYING; disconnected");
+    expect(html).not.toContain("<button");
+  });
   it("keeps empty channel name and both TC placeholders visible", () => {
     const html = renderToStaticMarkup(createElement(PlayerPanel, { player: defaultPlayerState("B"), channel: "B", frameRate: 25 }));
     expect(html).toContain("No clip");

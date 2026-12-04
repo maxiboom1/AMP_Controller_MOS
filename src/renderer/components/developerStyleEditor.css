@@ -142,3 +142,21 @@
 .style-editor-error {
   color: #ffb1a9;
 }
+.style-editor-window-actions {
+  display: flex;
+  gap: 6px;
+}
+.style-editor-match {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.style-editor-match input {
+  margin: 0;
+  accent-color: #83bbff;
+}
+.developer-style-editor input:disabled {
+  opacity: 0.45;
+}

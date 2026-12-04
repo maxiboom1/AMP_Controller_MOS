@@ -4,16 +4,21 @@ import type { ReactElement } from "react";
 import { isShortClip } from "../../shared/clipDuration.js";
 import type { AppSnapshot, InventoryClip } from "../../shared/types.js";
 import { classNames } from "../utils.js";
+import { ModeSelector, type AppMode } from "./ModeSelector.js";
 
 export const InventoryPanel = memo(
   function InventoryPanel({
     snapshot,
     title,
-    addClipToPlaylist
+    addClipToPlaylist,
+    mode,
+    onModeChange
   }: {
     snapshot: AppSnapshot;
     title: string;
     addClipToPlaylist: (clip: InventoryClip) => void;
+    mode: AppMode;
+    onModeChange: (mode: AppMode) => void;
   }): ReactElement {
     return (
       <section className="inventory-column" aria-label="Inventory">
@@ -24,6 +29,7 @@ export const InventoryPanel = memo(
               <RefreshCcw size={16} />
             </button>
           </div>
+          <ModeSelector mode={mode} onModeChange={onModeChange} />
         </div>
 
         <div className="inventory-body">
@@ -45,6 +51,8 @@ export const InventoryPanel = memo(
     a.snapshot.inventory === b.snapshot.inventory &&
     a.snapshot.settings === b.snapshot.settings &&
     a.title === b.title &&
+    a.mode === b.mode &&
+    a.onModeChange === b.onModeChange &&
     a.addClipToPlaylist === b.addClipToPlaylist
 );
 

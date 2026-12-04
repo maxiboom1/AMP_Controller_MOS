@@ -1,18 +1,27 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactElement } from "react";
-import { UI_STYLE_CONTROLS, type DeveloperStyleState, type UiStyleControl, type UiStyleValues } from "../../shared/uiStyles.js";
+import {
+  FACTORY_STYLE_VALUES,
+  SEPARATORS,
+  UI_STYLE_CONTROLS,
+  type InterfacePreferenceState,
+  type UiStyleControl,
+  type UiStyleValues
+} from "../../shared/uiStyles.js";
 import "./developerStyleEditor.css";
 
 interface Props {
-  state: DeveloperStyleState;
+  state: InterfacePreferenceState;
   values: UiStyleValues;
   status: string;
   onChange: (key: string, value: string | number) => void;
+  onChangeMany: (values: UiStyleValues) => void;
+  onClose: () => void;
   onReset: () => void;
   onRetry: () => void;
 }
 const groups = [...new Set(UI_STYLE_CONTROLS.map((control) => control.group))];
 
-export function DeveloperStyleEditor({ state, values, status, onChange, onReset, onRetry }: Props): ReactElement | null {
+export function InterfaceStyleEditor({ state, values, status, onChange, onChangeMany, onClose, onReset, onRetry }: Props): ReactElement {
   const [collapsed, setCollapsed] = useState(false);
   const [position, setPosition] = useState({ x: Math.max(8, window.innerWidth - 370), y: 80 });
   const panel = useRef<HTMLElement>(null);
@@ -48,13 +57,12 @@ export function DeveloperStyleEditor({ state, values, status, onChange, onReset,
     event.preventDefault();
   }
 
-  if (!state.enabled) return null;
   return (
     <aside
       ref={panel}
       data-developer-style-editor=""
       className="developer-style-editor"
-      aria-label="Developer style editor"
+      aria-label="Interface style editor"
       style={{ left: position.x, top: position.y }}
       onKeyDown={(event) => event.stopPropagation()}
       onKeyUp={(event) => event.stopPropagation()}
@@ -75,20 +83,26 @@ export function DeveloperStyleEditor({ state, values, status, onChange, onReset,
       >
         <div>
           <strong>Style editor</strong>
-          <span>Developer tools · live preview</span>
+          <span>Live preview · automatic saving</span>
         </div>
-        <button
-          type="button"
-          aria-label={collapsed ? "Expand style editor" : "Collapse style editor"}
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed(!collapsed)}
-        >
-          {collapsed ? "+" : "−"}
-        </button>
+        <div className="style-editor-window-actions">
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand style editor" : "Collapse style editor"}
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? "+" : "−"}
+          </button>
+          <button type="button" aria-label="Close style editor" onClick={onClose}>
+            ×
+          </button>
+        </div>
       </header>
       {!collapsed && (
         <>
           <div className="style-editor-body">
+            <SeparatorControls values={values} onChange={onChangeMany} />
             {groups.map((group, index) => (
               <details key={group} open={index === 0}>
                 <summary>{group}</summary>
@@ -104,13 +118,15 @@ export function DeveloperStyleEditor({ state, values, status, onChange, onReset,
             </p>
             <div>
               <button type="button" onClick={onReset}>
-                Reset release defaults
+                Restore factory defaults
               </button>
-              <button type="button" onClick={onRetry}>
-                Save again
-              </button>
+              {(status.includes("failed") || status.startsWith("Cannot")) && (
+                <button type="button" onClick={onRetry}>
+                  Retry
+                </button>
+              )}
             </div>
-            <small title={state.stylesPath}>Saved styling stays active when developer mode is off.</small>
+            <small title={state.stylesPath}>Changes save automatically and stay active when this editor is closed.</small>
           </footer>
         </>
       )}
@@ -157,25 +173,55 @@ function StyleControl({
           ))}
         </select>
       ) : (
-        <div className="style-editor-color">
-          <input id={id} type="color" value={value} onChange={(event) => onChange(control.key, event.target.value)} />
-          <HexColor
-            value={String(value)}
-            label={`${control.group}: ${control.label} hex`}
-            onChange={(color) => onChange(control.key, color)}
-          />
+        <div>
+          {control.transparent && (
+            <label className="style-editor-match">
+              <input
+                type="checkbox"
+                checked={value === "transparent"}
+                onChange={(event) => onChange(control.key, event.target.checked ? "transparent" : "#131816")}
+              />
+              Match player background
+            </label>
+          )}
+          <div className="style-editor-color">
+            <input
+              id={id}
+              type="color"
+              value={value === "transparent" ? "#131816" : value}
+              disabled={value === "transparent"}
+              onChange={(event) => onChange(control.key, event.target.value)}
+            />
+            <HexColor
+              value={String(value === "transparent" ? "#131816" : value)}
+              disabled={value === "transparent"}
+              label={`${control.group}: ${control.label} hex`}
+              onChange={(color) => onChange(control.key, color)}
+            />
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function HexColor({ value, label, onChange }: { value: string; label: string; onChange: (value: string) => void }): ReactElement {
+function HexColor({
+  value,
+  label,
+  onChange,
+  disabled = false
+}: {
+  value: string;
+  label: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}): ReactElement {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   return (
     <input
       type="text"
+      disabled={disabled}
       aria-label={label}
       value={draft}
       maxLength={7}
@@ -186,5 +232,44 @@ function HexColor({ value, label, onChange }: { value: string; label: string; on
         if (/^#[\da-f]{6}$/i.test(event.target.value)) onChange(event.target.value);
       }}
     />
+  );
+}
+
+function SeparatorControls({ values, onChange }: { values: UiStyleValues; onChange: (values: UiStyleValues) => void }): ReactElement {
+  const widths = SEPARATORS.map(({ width }) => Number(values[width] ?? FACTORY_STYLE_VALUES[width]));
+  const colors = SEPARATORS.map(({ color }) => String(values[color] ?? FACTORY_STYLE_VALUES[color]));
+  const mixedWidths = new Set(widths).size > 1,
+    mixedColors = new Set(colors).size > 1;
+  return (
+    <details>
+      <summary>Separator line</summary>
+      <div className="style-editor-control">
+        <label htmlFor="style-all-separator-width">All thicknesses</label>
+        <div className="style-editor-range">
+          <input
+            id="style-all-separator-width"
+            type="range"
+            min={0}
+            max={6}
+            step={1}
+            value={widths[0]}
+            onChange={(event) => onChange(Object.fromEntries(SEPARATORS.map(({ width }) => [width, Number(event.target.value)])))}
+          />
+          <output>{mixedWidths ? "Mixed" : `${widths[0]}px`}</output>
+        </div>
+      </div>
+      <div className="style-editor-control">
+        <label htmlFor="style-all-separator-color">All colors</label>
+        <div className="style-editor-color">
+          <input
+            id="style-all-separator-color"
+            type="color"
+            value={colors[0]}
+            onChange={(event) => onChange(Object.fromEntries(SEPARATORS.map(({ color }) => [color, event.target.value])))}
+          />
+          <span>{mixedColors ? "Mixed" : colors[0]}</span>
+        </div>
+      </div>
+    </details>
   );
 }

@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import type { PlayerState, ChannelId } from "../../shared/types.js";
 import { clipProgress } from "../../shared/clipProgress.js";
 import { ClipPosition } from "./ClipPosition.js";
+import { ChannelStatusIndicator } from "./ChannelStatusIndicator.js";
 import { useSmoothedTimecode } from "../hooks/useSmoothedTimecodes.js";
 import { classNames, timeText } from "../utils.js";
 
@@ -42,6 +43,7 @@ export const PlayerPanel = memo(function PlayerPanel({
           >
             {channel}
           </span>
+          <ChannelStatusIndicator player={player} />
         </div>
         <span className={classNames("conn-dot", player.connection)} role="img" aria-label={player.connection} title={player.connection} />
       </div>

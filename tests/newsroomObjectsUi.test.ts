@@ -32,7 +32,7 @@ describe("object-backed Newsroom", () => {
     const html = renderToStaticMarkup(createElement(NewsroomRundownTable, { snapshot }));
     expect(html).toContain('data-item-id="r1"');
     expect(html).toContain('data-item-id="r2"');
-    expect([...html.matchAll(/<th>(.*?)<\/th>/g)].map((match) => match[1])).toEqual([
+    expect([...html.matchAll(/<th><span>(.*?)<\/span>/g)].map((match) => match[1])).toEqual([
       "Item",
       "Story",
       "Clip name",

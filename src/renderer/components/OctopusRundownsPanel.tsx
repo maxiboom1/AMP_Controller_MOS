@@ -1,30 +1,29 @@
-import { Circle, Minus, RefreshCcw } from "lucide-react";
+import { Circle, Minus } from "lucide-react";
 import { memo } from "react";
 import type { ReactElement } from "react";
 import type { AppSnapshot } from "../../shared/types.js";
 import { classNames } from "../utils.js";
+import { ModeSelector, type AppMode } from "./ModeSelector.js";
 
 export const OctopusRundownsPanel = memo(
   function OctopusRundownsPanel({
     snapshot,
-    onRefresh,
+    mode,
+    onModeChange,
     onLoadRundown,
     onRemoveOfflineRundown
   }: {
     snapshot: AppSnapshot;
-    onRefresh: () => Promise<void>;
+    mode: AppMode;
+    onModeChange: (mode: AppMode) => void;
     onLoadRundown: (roID: string) => Promise<void>;
     onRemoveOfflineRundown: (roID: string) => Promise<void>;
   }): ReactElement {
     return (
-      <section className="inventory-column newsroom-column" aria-label="Octopus rundowns">
+      <section className="inventory-column newsroom-column" aria-label="Newsroom rundowns">
         <div className="section-title">
-          <span>Octopus Rundowns</span>
-          <div className="inventory-actions">
-            <button className="icon-button" title="Refresh Octopus rundowns" onClick={() => void onRefresh()}>
-              <RefreshCcw size={16} />
-            </button>
-          </div>
+          <span>Newsroom rundowns</span>
+          <ModeSelector mode={mode} onModeChange={onModeChange} />
         </div>
 
         <div className="inventory-body">
@@ -72,7 +71,8 @@ export const OctopusRundownsPanel = memo(
   },
   (a, b) =>
     a.snapshot.mos === b.snapshot.mos &&
-    a.onRefresh === b.onRefresh &&
+    a.mode === b.mode &&
+    a.onModeChange === b.onModeChange &&
     a.onLoadRundown === b.onLoadRundown &&
     a.onRemoveOfflineRundown === b.onRemoveOfflineRundown
 );

@@ -10,8 +10,8 @@ import { focusExistingWindow } from "./singleInstance.js";
 import { AppStorage } from "./storage.js";
 import { withShutdownNotice } from "./shutdownNotice.js";
 import { TallyListener } from "./tally/tallyListener.js";
-import { DeveloperStyles } from "./developerStyles.js";
-import { installDeveloperStyleIpc } from "./developerStyleIpc.js";
+import { InterfacePreferences } from "./interfacePreferences.js";
+import { installInterfacePreferenceIpc } from "./interfacePreferenceIpc.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -20,7 +20,7 @@ let controller: AppController | null = null;
 let closeConfirmationOpen = false;
 let confirmedClose = false;
 let loggerInstance: AppLogger | null = null;
-let developerStyles: DeveloperStyles | null = null;
+let interfacePreferences: InterfacePreferences | null = null;
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
@@ -30,10 +30,10 @@ async function createWindow(): Promise<void> {
   await logger.init();
 
   const storage = new AppStorage();
-  if (!developerStyles) {
-    developerStyles = new DeveloperStyles(app.getPath("userData"));
-    await developerStyles.initialize();
-    installDeveloperStyleIpc(developerStyles);
+  if (!interfacePreferences) {
+    interfacePreferences = new InterfacePreferences(app.getPath("userData"));
+    await interfacePreferences.initialize();
+    installInterfacePreferenceIpc(interfacePreferences);
   }
   const amp = new AmpClient(logger);
   const tally = new TallyListener();
@@ -46,6 +46,7 @@ async function createWindow(): Promise<void> {
   Menu.setApplicationMenu(null);
 
   mainWindow = new BrowserWindow({
+    title: "Tria Controller",
     width: 1440,
     height: 900,
     minWidth: 1120,
@@ -88,7 +89,7 @@ async function createWindow(): Promise<void> {
         if (result.response === 0 && mainWindow) {
           await withShutdownNotice(mainWindow, async () => {
             await controller?.shutdown();
-            await developerStyles?.flush();
+            await interfacePreferences?.flush();
             await logger.flush();
           });
           confirmedClose = true;
@@ -150,7 +151,7 @@ if (!hasSingleInstanceLock) {
 
   app.on("window-all-closed", async () => {
     await controller?.shutdown();
-    await developerStyles?.flush();
+    await interfacePreferences?.flush();
     await loggerInstance?.flush();
     if (process.platform !== "darwin") {
       app.quit();

@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.3.0`
+Version: `4.4.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -10,7 +10,9 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Asynchronous openGear inventory updates with automatic AMP fallback.
 - Incremental inventory and rundown updates, cached durations, and independent player timecode displays.
 - Live read-only clip-position rails driven by confirmed clip duration and the existing timecode display.
-- Developer-only floating style editor with live changes and persistent local styling, hidden unless `devmode` is enabled in a config file.
+- Floating interface editor opened from Settings, with live automatic saving, one user appearance and factory reset.
+- Resizable panes and Manual/Newsroom table columns, with persistent widths.
+- Larger Playing/Cued/Idle channel status badges with editable appearance.
 - Manual rundown creation from Tria clip inventory.
 - Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
 - TSL tally listener with on-air warning support.
@@ -65,13 +67,17 @@ Internal defaults are fixed; no source selector or inventory timing controls are
 
 The last valid inventory is cached in memory per server and folder and survives reconnects to the same target. A failed, malformed or incomplete scan never clears it. If a source is unavailable, the list is marked cached/stale. A valid empty folder does clear the inventory. Renames appear as removal/addition; Newsroom stories and selection remain independent of clip inventory; manual playlist preferences retain their meaning.
 
-Use **Refresh inventory** in Manual mode, or the **Refresh Tria inventory** icon beside the mode dropdown in Newsroom, to request a complete list from the available provider and revalidate durations. The separate Octopus refresh still requests Octopus rundowns. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
+Use **Refresh inventory** in Manual mode to request a complete list from the available provider and revalidate durations. The two Newsroom header refresh buttons are removed; automatic inventory and MOS rundown updates remain. Duration queries use AMP and are cached/deduplicated; openGear does not provide clip durations in the raw list. ID-change polling has been removed, and legacy inventory timing values are ignored.
 
 ## Workspace and channel display
 
-Select **Manual** or **Newsroom** with the compact dropdown in the second bar's Channels section. The top bar retains the app name and connection/MOS/settings actions. The second bar aligns channel controls, list column headers and the inventory/rundown sidebar above one continuous bottom divider. The old Newsroom lineup-name/refresh strip is removed; the selected rundown remains identified in the sidebar and table's accessible label.
+Select **Manual** or **Newsroom** with the dropdown at the right end of the sidebar header. The top bar displays **Tria Controller** and connection/MOS/settings actions. The second bar aligns channel headings, list column headers and inventory/**Newsroom rundowns** above one continuous divider. Sidebar lists start directly below it. Selected rows retain their appearance when hovered.
 
-Channels use plain A–D letters, the existing connection circles, explicit **No clip** text and always-visible inline TC/REM fields. Empty timecodes show **--:--:--:--**. Timecode values are green and regular weight. Channels are 320 px wide with 224 px preferred height; shorter windows scroll the channel content so controls remain accessible. The right sidebar is 208 px wide, with full-name hover text for truncated entries. On-air information, playlist warnings, loop feedback and transport controls retain their existing behavior.
+Channels use plain A–D letters followed by larger **PLAYING**, **CUED** and **IDLE** badges. Playing is green, Cued yellow, and Idle follows the card background with a visible border. They display existing channel state; paused/stopped loaded clips use Cued. Disconnected channels show subdued last-known status with an explanatory tooltip. The connection circle and on-air letter warning remain separate. Badges have no transport action.
+
+The factory appearance uses the operator's selected styling: 332 px Channels, 300 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Cards honor their preferred height and grow to fit content; shorter windows scroll channels so controls stay accessible. The footer owns one continuous bottom-workspace divider.
+
+Drag the vertical pane boundaries or the handles at the right edge of named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. Widths save automatically; Manual and Newsroom table widths are independent. Panes retain minimum sizes and tables scroll horizontally when needed. Full-name hover text remains available for truncated entries.
 
 Each channel's rail shows live position using its confirmed loaded clip's cached duration and the same smoothed TC sample as the numbers above it. It holds while paused/cued, follows later feedback when looping, and becomes unavailable when disconnected or duration/TC is unknown. This is a read-only display: clicking or dragging does not seek or send transport commands. No additional AMP polling or saved configuration is introduced. Interactive seeking remains a separate future feature.
 
@@ -99,11 +105,12 @@ Writes are buffered, ordered and asynchronous; shutdown flushes pending records.
 
 ## Development
 
-The [developer style editor](docs/ui-style-editor.md) is available in the real app,
-including the unpacked executable. Create `%APPDATA%\amp-controller-mos\developer-tools.json`
-with `{"devmode": true}` and restart to reveal it. Adjust the full workspace live;
-styles save separately from playback/MOS settings and remain active when developer
-mode is off. Missing/false developer configuration hides the editor by default.
+Open **Settings → Interface → Show Editor** to adjust the real workspace live.
+The [interface editor documentation](docs/ui-style-editor.md) describes automatic
+persistence, factory reset, global/individual separators and channel status controls.
+The editor starts hidden, and X hides it without reverting changes. No developer
+configuration flag is used. Style/layout preferences stay separate from playback/MOS
+settings. Each Logging level selector now shows Off, Normal and Debug in one row.
 
 Install dependencies:
 
@@ -165,6 +172,14 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.4.0 — 2026-12-04
+
+- Promoted the operator's saved appearance to factory defaults. Added Settings → Interface → Show Editor, close control, automatic persistence and permanent factory reset. Removed developer-mode gating; existing style files migrate with an original-file backup.
+- Added larger read-only Playing/Cued/Idle badges after channel letters, with a Channel status indicator editor section. Disconnected states are marked last known; channel transport and MOS behavior are unchanged.
+- Added persistent pane and table-column resizing, independent Manual/Newsroom widths, keyboard handles and aligned horizontal scrolling. Added global separator thickness/color controls with individual overrides.
+- Moved mode selection to the sidebar header, removed both Newsroom refresh buttons, renamed Newsroom rundowns and the visible app title, removed sidebar top padding, stabilized selected-row hover, unified the footer divider and fixed horizontal Logging selectors.
+- Validation: 38 focused preference/migration, layout, player, shortcut and incremental-update tests; scoped lint/format, production build and offline Electron rendering at three sizes in both modes. The renderer checked live editor changes/reset/persistence, status transitions, resize gestures/keyboard, header alignment, hover, footer and Logging. Unpacked packaging is verified separately. No full suite or production playback test.
 
 ### 4.3.0 — 2026-12-04
 

@@ -1,78 +1,88 @@
-# Developer style editor
+# Interface editor and layout
 
-The floating editor introduced in 4.3.0 changes the real application UI immediately.
-It is a local developer tool, hidden by default. It has no entry in operator Settings.
+In 4.4.0, open **Settings → Interface → Show Editor**. The editor floats over the
+real workspace. Opening it closes Settings without saving unrelated settings
+drafts. Drag its heading, collapse/expand it, or use X to hide it. Each launch
+starts with the editor hidden. Appearance changes remain active when it closes.
+There is no developer-mode flag and no manual Save button.
 
-## Enable it
+## Factory and user appearance
 
-Create or edit `%APPDATA%\amp-controller-mos\developer-tools.json`:
+The factory appearance combines the operator's 48 saved adjustments captured on
+2026-12-04 with the remaining 4.3.0 defaults. It includes 332 px Channels, a 300 px
+sidebar, 35 px bars and the chosen TC/list/button palette. New channel badges and
+resize/separator controls add their documented defaults. The effective catalog in
+`src/shared/uiStyles.ts` drives all CSS variables and derived TC background colors.
+`src/shared/uiFactoryValues.ts` records the approved adjustments.
 
-```json
-{
-  "devmode": true
-}
-```
+The editor applies changes live and saves automatically. The status line reports
+Saving, Saved locally or an error; Retry appears only after a failure.
+**Restore factory defaults** immediately applies and saves the factory appearance,
+clears all column resizing overrides and leaves the editor open. There is one
+saved user appearance per operating-system profile, without named presets.
 
-Restart AMP Controller. Only the literal JSON boolean `true` enables the editor;
-a missing file, invalid JSON, `false`, or the string `"true"` leaves it hidden.
-The flag is read at startup, including in the unpacked executable. Development
-launches with `TRIA_DEV_USER_DATA` use that isolated profile directory instead.
+The separate profile file is `%APPDATA%\amp-controller-mos\ui-style-overrides.json`.
+Development launches using `TRIA_DEV_USER_DATA` use that isolated profile instead.
+The format is schemaVersion 2 with `values` and `columnWidths` (independent `manual`
+and `newsroom` maps). Only known keys and valid bounded values are accepted. The
+main process coalesces/serializes writes, replaces the file atomically, and flushes
+pending changes on normal close. An edit not yet saved can be lost on forced exit.
+Invalid/unsupported files are reported and left intact at startup.
 
-Drag the editor by its heading. Collapse/expand it with the heading button. The
-panel floats over the workspace, stays within the window and has its own scroll
-area. Expand a group to adjust colors, sizes, weights, spacing or dimensions.
-Color controls support a picker and six-digit hex input. TC/REM value weight
-includes regular 400. Timecode text still scales down to fit its available space.
+A valid 4.3.0 file is archived as `ui-style-overrides.json.v1-backup` before migration.
+Migration preserves the effective old appearance, including omitted old defaults.
+The obsolete `developer-tools.json` is no longer read; the local deployment removes
+it only after a full profile backup. Playback/MOS settings, playlists, catalogs,
+connection data and rundown caches are not changed by interface preferences.
 
-The controls cover layout, top bar, the continuous second bar, channel frames and
-headings, clip names, TC/REM, position rails, transport buttons, Manual/Newsroom
-rows, sidebar and footer. Connection, on-air, short-clip, offline and transport
-state colors retain their diagnostic meaning. No control changes clip selection,
-assignments, protocol settings, playback, or the actual position shown by a rail.
+## Resizing
 
-## Persistence
+Drag the Channels/list or list/sidebar boundary, or the right-edge handle of a named
+table column. Utility drag/delete columns remain compact. A focused handle supports
+Left/Right arrows (5 px) and Shift+arrows (20 px). Resizing does not invoke selection,
+playlist dragging, transport or MOS commands.
 
-Changes apply live and save automatically to the separate profile file
-`ui-style-overrides.json`. The footer shows Saving, Saved locally, or a save error;
-use **Save again** after resolving an error. The main process serializes/coalesces
-writes, replaces the file atomically and flushes pending writes during normal close.
-Unexpected process termination can lose an edit that has not yet been saved.
+Pane widths are shared by modes, while table widths are saved independently. Minimum
+pane widths are 280 px Channels, 160 px sidebar and 320 px center. The displayed pane
+sizes clamp to the current window without destroying the saved wider-window choice.
+Table headers and bodies use one column template and shared horizontal scrolling
+when needed. Factory reset restores flexible default table columns.
 
-Saved styles remain active across launches **even when `devmode` is false**. That
-flag hides only the editor. To return to the release appearance, enable the editor
-and click **Reset release defaults**; the empty override set is saved automatically.
-No playlists, DEV/MOS settings, catalog objects, cached rundowns or runtime files
-are migrated or cleared. The local developer/style files are not committed.
+## Separator line
 
-The persisted format is:
+The global thickness and color controls update all structural separator settings in
+one operation. Individual sections remain editable afterward, and the global controls
+show Mixed when their values differ. Separators include bars, panes, channel dividers,
+list/sidebar rows, table header handles, Settings dividers and the footer. Borders on
+buttons, timecodes, selection outlines, status indicators and the editor chrome are
+independent. The footer owns the shared bottom divider; the last player does not add
+another border against it.
 
-```json
-{
-  "schemaVersion": 1,
-  "values": {
-    "time-weight": 500,
-    "channel-background": "#131b18"
-  }
-}
-```
+## Channel status indicator
 
-Only the keys, bounds and types in `src/shared/uiStyles.ts` are accepted. Unknown
-keys, out-of-range values, arbitrary CSS, invalid colors and non-finite numbers
-are ignored. Invalid or unsupported style files fall back to release defaults
-without being rewritten at startup; load errors appear when the editor is enabled.
-Editing IPC is rejected by the main process when developer mode is disabled.
+Each letter is followed by a read-only PLAYING/CUED/IDLE badge, while the existing
+connection circle remains at the right. It consumes the existing PlayerState updates;
+no extra polling or transport/MOS messages are introduced. Paused/stopped loaded
+clips follow the current Cued state. When disconnected, the last-known state is
+subdued and its tooltip identifies the connection condition.
+
+Defaults are 28 px height, 84 px minimum width, 14 px text at weight 600, 8 px horizontal
+padding, 8 px letter gap, 4 px corner radius and a 1 px border. Playing has green fill,
+Cued yellow fill and Idle a transparent fill following the player background. The
+**Channel status indicator** section exposes dimensions, typography and each state's
+fill/text/border colors. Idle offers Match player background. The channel heading grows
+to fit the badge and cards grow/scroll to keep controls accessible.
 
 ## Implementation and validation
 
-`DeveloperStyles` owns only these two local files. Dedicated IPC and preload
-methods carry validated style preferences separately from application snapshots.
-`useDeveloperStyles` updates allowlisted CSS variables on the app shell; the editor
-uses an independent palette so app styling cannot make its controls unreadable.
-Edits never pass through AMP, OGP, MOS or playlist storage. Keyboard events inside
-the editor stop before the Manual/Newsroom playback shortcuts.
+Typed get/save/reset IPC keeps interface data separate from controller snapshots.
+The renderer changes allowlisted app-shell CSS variables and per-mode column templates.
+Editor and resize-handle keyboard input is isolated from playback shortcuts. Existing
+AMP/OGP/MOS clients and controller behavior are unchanged.
 
-Focused checks cover validation, the developer gate, restart persistence with the
-flag off, reset, ordered writes, shutdown flush, corrupt files and save retry.
-An isolated Electron renderer harness checks live changes, floating/collapse
-behavior, keyboard isolation, both workspace modes and default layout without
-production connections. Interactive seeking remains deferred.
+Focused tests cover validation, migration/backups, automatic persistence, reset, retry,
+layout bounds and status rendering. An isolated Electron harness uses the real renderer,
+preload and preference store with mocked display snapshots and no production controller.
+It checks both modes at three viewport sizes, pointer/keyboard resizing and alignment,
+status transitions, editor persistence/reset, selected hover, footer and Logging layout.
+Interactive seeking remains deferred.
