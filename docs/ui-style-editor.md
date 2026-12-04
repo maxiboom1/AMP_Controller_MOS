@@ -84,7 +84,7 @@ is hidden; its saved value is retained without overriding automatic fitting.
 
 Typed get/save/reset IPC keeps interface data separate from controller snapshots.
 The renderer changes allowlisted app-shell CSS variables and per-mode column templates.
-Editor and resize-handle keyboard input is isolated from playback shortcuts. AMP/OGP/MOS
+Editor and resize-handle keyboard input is isolated from playback shortcuts. Interface
 styling remains independent of transport. Transport-state interpretation requires a
 loaded ID before displaying Playing or Cued. Version 4.5.0 adds the separately documented
 [Operator and OGP positioning workflow](operator-workflow.md).
