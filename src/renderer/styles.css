@@ -970,7 +970,7 @@ button {
 }
 
 .newsroom-table tbody tr.skipped,
-.newsroom-table tbody tr.skipped:hover {
+.newsroom-table tbody tr.skipped:hover:not(.selected) {
   background: #343434;
   color: #929292;
 }
