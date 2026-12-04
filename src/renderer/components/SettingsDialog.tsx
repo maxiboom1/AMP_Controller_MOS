@@ -5,14 +5,16 @@ import { CHANNELS } from "../../shared/channels.js";
 import type { AppSettings, ChannelId, MosSettings, MosStatus, TallyRuntimeState } from "../../shared/types.js";
 import { ConnectionIndicator } from "./ConnectionIndicator.js";
 import { classNames } from "../utils.js";
+import { OperatorSettingsPane } from "./OperatorSettingsPane.js";
 
-type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging" | "interface";
+type SettingsTab = "server" | "newsroom" | "tally" | "shortcuts" | "logging" | "interface" | "operator";
 type MosDebugDirectionFilter = "all" | "rx" | "tx";
 
 const tabs: Array<[SettingsTab, string]> = [
   ["server", "Server"],
   ["newsroom", "Newsroom"],
   ["tally", "Tally"],
+  ["operator", "Operator"],
   ["shortcuts", "Shortcuts"],
   ["logging", "Logging"],
   ["interface", "Interface"]
@@ -50,7 +52,11 @@ export function SettingsDialog({
     ["assignA", "Assign A"],
     ["assignB", "Assign B"],
     ["assignC", "Assign C"],
-    ["assignD", "Assign D"]
+    ["assignD", "Assign D"],
+    ["channelPlayA", "Play channel A"],
+    ["channelPlayB", "Play channel B"],
+    ["channelPlayC", "Play channel C"],
+    ["channelPlayD", "Play channel D"]
   ];
   const updateTallyChannel = (channel: ChannelId, value: number): void => {
     onChange({
@@ -338,6 +344,9 @@ export function SettingsDialog({
               </div>
             )}
 
+            {activeTab === "operator" && (
+              <OperatorSettingsPane value={settings.operator} onChange={(operator) => onChange({ ...settings, operator })} />
+            )}
             {activeTab === "shortcuts" && (
               <div className="settings-pane">
                 <div className="shortcut-grid">
@@ -347,11 +356,14 @@ export function SettingsDialog({
                         value={settings.shortcuts[key]}
                         onKeyDown={(event) => {
                           event.preventDefault();
+                          const binding = event.code === "Backspace" || event.code === "Delete" ? "" : event.code;
+                          if (binding && Object.entries(settings.shortcuts).some(([other, value]) => other !== key && value === binding))
+                            return;
                           onChange({
                             ...settings,
                             shortcuts: {
                               ...settings.shortcuts,
-                              [key]: event.code
+                              [key]: binding
                             }
                           });
                         }}

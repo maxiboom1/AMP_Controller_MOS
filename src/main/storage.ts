@@ -2,8 +2,10 @@ import Store from "electron-store";
 import type { AppSettings, PersistedState, MosMediaState, MosObjectCatalog, MosItemState } from "../shared/types.js";
 
 import { isChannelId } from "../shared/channels.js";
+import { DEFAULT_OPERATOR, operatorSettings, shortcutSettings } from "../shared/operator.js";
 
 export const defaultSettings: AppSettings = {
+  operator: DEFAULT_OPERATOR,
   triaIp: "192.168.10.42",
   port: 3811,
   workingFolder: "IMPORTS",
@@ -41,7 +43,11 @@ export const defaultSettings: AppSettings = {
     assignA: "Digit1",
     assignB: "Digit2",
     assignC: "Digit3",
-    assignD: "Digit4"
+    assignD: "Digit4",
+    channelPlayA: "F1",
+    channelPlayB: "F2",
+    channelPlayC: "F3",
+    channelPlayD: "F4"
   }
 };
 
@@ -133,10 +139,8 @@ export class AppStorage {
     return {
       ...defaultSettings,
       ...storedSettings,
-      shortcuts: {
-        ...defaultSettings.shortcuts,
-        ...storedSettings.shortcuts
-      },
+      operator: operatorSettings(storedSettings.operator),
+      shortcuts: shortcutSettings(storedSettings.shortcuts ?? {}, defaultSettings.shortcuts),
       mos: {
         ...defaultSettings.mos,
         ...storedSettings.mos,
@@ -168,10 +172,8 @@ export class AppStorage {
       loggingLevel: settings.loggingLevel === "off" || settings.loggingLevel === "debug" ? settings.loggingLevel : "normal",
       ampLoggingLevel: settings.ampLoggingLevel ?? settings.loggingLevel,
       mosLoggingLevel: settings.mosLoggingLevel ?? settings.loggingLevel,
-      shortcuts: {
-        ...defaultSettings.shortcuts,
-        ...settings.shortcuts
-      },
+      operator: operatorSettings(settings.operator),
+      shortcuts: shortcutSettings(settings.shortcuts ?? {}, defaultSettings.shortcuts),
       mos: {
         ...defaultSettings.mos,
         ...settings.mos,
@@ -325,11 +327,11 @@ export function sanitizeMosItemState(value: unknown): MosItemState {
         continue;
       }
 
-      const preference = rawPreference as { loop?: unknown; assignedChannel?: unknown };
+      const preference = rawPreference as { loop?: unknown; autoCueHold?: unknown; assignedChannel?: unknown };
       const loop = preference.loop === true;
       const assignedChannel = isChannelId(preference.assignedChannel) ? preference.assignedChannel : null;
-      if (loop || assignedChannel) {
-        items[runtimeID] = { loop, assignedChannel };
+      if (loop || assignedChannel || preference.autoCueHold === true) {
+        items[runtimeID] = { loop, assignedChannel, ...(preference.autoCueHold === true ? { autoCueHold: true } : {}) };
       }
     }
 

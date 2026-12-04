@@ -6,9 +6,32 @@ import { decodeMessage, encodeMessage, inventoryPaths, OpenGearFramer } from "./
 import { channelRepeats } from "./repeat.js";
 import type { ChannelId } from "../../shared/types.js";
 import { CHANNELS } from "../../shared/channels.js";
+import { channelPositions } from "./position.js";
+import { OpenGearSeek } from "./seek.js";
 
 export const OPEN_GEAR_PORT = 5254;
 export class OpenGearClient extends EventEmitter {
+  private seeking = new OpenGearSeek({
+    write: (channel, field, value) => {
+      if (!this.socket || this.socket.destroyed || this.socket.connecting) throw new Error("OGP disconnected");
+      // OGP JSON value messages are bidirectional (Ross JsonDeviceLink MSG_TYPE_PARAM_VAL).
+      this.send("value", { oid: `mira.channel.${CHANNELS.indexOf(channel)}.${field}`, value, element: false });
+    },
+    read: (channel) => this.requestPosition(channel),
+    changed: () => this.emit("seekChanged")
+  });
+  canSeek(channel: ChannelId, clip: string, durationFrames: number): boolean {
+    return this.status.state === "connected" && this.seeking.available(channel, clip, durationFrames);
+  }
+  seekPending(channel: ChannelId): boolean {
+    return this.seeking.busy(channel);
+  }
+  seek(channel: ChannelId, clip: string, frame: number, durationFrames: number): Promise<void> {
+    return this.seeking.seek(channel, clip, frame, durationFrames);
+  }
+  cancelSeek(channel: ChannelId): void {
+    this.seeking.cancel(channel);
+  }
   private socket: net.Socket | null = null;
   private wanted = false;
   private host = "";
@@ -35,6 +58,7 @@ export class OpenGearClient extends EventEmitter {
     this.open();
   }
   disconnect(notify = true): void {
+    this.seeking.reset();
     if (notify && this.wanted) this.event("opengear.disconnected");
     this.wanted = false;
     this.generation++;
@@ -54,6 +78,11 @@ export class OpenGearClient extends EventEmitter {
   requestRepeat(channel: ChannelId): void {
     if (!this.socket || this.socket.connecting || this.socket.destroyed) return;
     this.send("value-request", { oid: `mira.channel.${CHANNELS.indexOf(channel)}`, element: false });
+  }
+  requestPosition(channel: ChannelId): void {
+    if (!this.socket || this.socket.connecting || this.socket.destroyed) return;
+    // Tria answers the indexed array read; a bare mira.channel.0 request is silent.
+    this.send("value-request", { oid: "mira.channel", element: true, index: CHANNELS.indexOf(channel) });
   }
   private open(): void {
     const generation = ++this.generation;
@@ -90,6 +119,7 @@ export class OpenGearClient extends EventEmitter {
               if (this.logger.isDebug) void this.logger.write("RX", "opengear.received", { wireBase64: frame.toString("base64"), message });
               if (!message) return;
               for (const update of channelRepeats(message)) this.emit("repeat", update);
+              for (const update of channelPositions(message)) this.seeking.update(update);
               const paths = inventoryPaths(message);
               if (paths === "partial") {
                 this.requestInventory();
@@ -149,6 +179,7 @@ export class OpenGearClient extends EventEmitter {
     this.socket?.write(wire);
   }
   private fail(): void {
+    this.seeking.reset();
     this.generation++;
     this.clearTimers();
     this.socket?.destroy();

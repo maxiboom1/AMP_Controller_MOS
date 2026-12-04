@@ -20,6 +20,7 @@ import type { MosService } from "./mos/mosService.js";
 import type { AmpClient } from "./amp/ampClient.js";
 import type { LoopController } from "./loopController.js";
 export interface NewsroomHost {
+  played?: (channel: ChannelId, id: string) => void;
   settings: () => AppSettings;
   players: () => Record<ChannelId, PlayerState>;
   findClip: (value: string) => InventoryClip | null;
@@ -35,6 +36,7 @@ interface NewsroomItemRuntime {
   itemID: string;
   objID: string;
   loop: boolean;
+  autoCueHold: boolean;
   assignedChannel: ChannelId | null;
   state: PlayerState["state"];
 }
@@ -154,6 +156,7 @@ export class NewsroomController {
     const channel = item.assignedChannel;
     if (item.state === "idle") {
       this.cueNewsroomStory(safeStoryID);
+      if (this.players[channel].loadedPath !== item.commandId) return this.snapshotAndBroadcast();
     }
 
     if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
@@ -166,7 +169,11 @@ export class NewsroomController {
       this.setNewsroomStoryState(item.runtimeID, "playing");
       this.syncPlaylistChannelState(channel, "playing");
       this.requestDuration(channel, item.commandId);
+      this.host.played?.(channel, item.runtimeID);
       this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
+      const rows = this.visibleNewsroomEntries();
+      const next = rows[rows.findIndex((row) => row.runtimeID === item.runtimeID) + 1];
+      if (next) this.newsroomSelectedStoryId = next.runtimeID;
     }
 
     return this.snapshotAndBroadcast();
@@ -215,6 +222,45 @@ export class NewsroomController {
       );
     }
     return this.snapshotAndBroadcast();
+  }
+  setAutoCueHold(id: string, enabled: boolean): void {
+    const runtime = this.runtimeForStoryID(id);
+    if (runtime) {
+      runtime.autoCueHold = enabled;
+      this.persistNewsroomPreference(runtime);
+    }
+  }
+  owner(channel: ChannelId): string | null {
+    return this.newsroomOwnerByChannel[channel];
+  }
+  assignBatch(changes: Map<string, ChannelId>): void {
+    const pending: Array<{ runtime: NewsroomItemRuntime; channel: ChannelId; active: boolean }> = [];
+    const preferences: MosItemState = { ...this.mosItemState };
+    for (const [id, channel] of changes) {
+      const runtime = this.runtimeForStoryID(id);
+      if (!runtime || runtime.assignedChannel === channel) continue;
+      pending.push({ runtime, channel, active: runtime.state !== "idle" });
+      preferences[runtime.roID] = {
+        ...preferences[runtime.roID],
+        [runtime.runtimeID]: {
+          loop: runtime.loop,
+          assignedChannel: channel,
+          ...(runtime.autoCueHold ? { autoCueHold: true } : {})
+        }
+      };
+    }
+    if (!pending.length) return;
+    // Persist one complete batch before changing ownership or publishing observers.
+    this.mosItemState = this.storage.saveMosItemState(preferences);
+    for (const { runtime, channel } of pending) {
+      this.releaseOwnership(runtime);
+      runtime.state = "idle";
+      runtime.assignedChannel = channel;
+    }
+    for (const { runtime, active } of pending) {
+      if (active) this.publishRuntimeStatus(runtime, "STOP");
+      this.publishRuntimeStatus(runtime);
+    }
   }
   snapshot(): AppSnapshot["newsroom"] {
     this.syncFromMos();
@@ -349,6 +395,7 @@ export class NewsroomController {
       commandId,
       online,
       loop: runtime.loop,
+      autoCueHold: runtime.autoCueHold,
       loopFeedback:
         runtime.assignedChannel &&
         this.newsroomOwnerByChannel[runtime.assignedChannel] === runtime.runtimeID &&
@@ -380,6 +427,7 @@ export class NewsroomController {
       itemID: item.itemID,
       objID: item.objID,
       loop: preference?.loop ?? false,
+      autoCueHold: preference?.autoCueHold ?? false,
       assignedChannel: preference?.assignedChannel ?? null,
       state: "idle"
     };
@@ -399,9 +447,10 @@ export class NewsroomController {
   private persistNewsroomPreference(runtime: NewsroomItemRuntime): void {
     const next: MosItemState = { ...this.mosItemState };
     const stories = { ...(next[runtime.roID] ?? {}) };
-    if (runtime.loop || runtime.assignedChannel) {
+    if (runtime.loop || runtime.assignedChannel || runtime.autoCueHold) {
       stories[runtime.runtimeID] = {
         loop: runtime.loop,
+        ...(runtime.autoCueHold ? { autoCueHold: true } : {}),
         assignedChannel: runtime.assignedChannel
       };
     } else {

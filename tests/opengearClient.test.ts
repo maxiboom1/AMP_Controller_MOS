@@ -38,6 +38,38 @@ afterEach(() => {
 });
 
 describe("openGear lifecycle", () => {
+  it("writes bidirectional OGP value messages, and waits for fresh stopped-position feedback", async () => {
+    client.connect("host");
+    sockets[0].emit("connect");
+    const row = {
+      _d_clip_name: { value: " exact " },
+      _d_speed: { value: 100, readonly: false },
+      _d_position: { value: 10, readonly: false, constraint: { min: 0, max: 200 } }
+    };
+    sockets[0].emit("data", encodeMessage("device", { params: { "_d_mira.channel": { value: [row] } } }));
+    await settle();
+    expect(client.canSeek("A", " exact ", 100)).toBe(true);
+    const done = client.seek("A", " exact ", 50, 100);
+    expect(client.seekPending("A")).toBe(true);
+    const wires = () => sockets[0].write.mock.calls.map((call) => call[0].toString());
+    expect(wires().some((w) => w.includes('"oid":"mira.channel"') && w.includes('"element":true') && w.includes('"index":0'))).toBe(true);
+    expect(wires().some((w) => w.includes('"type":"value"') && w.includes('"oid":"mira.channel.0.speed"') && w.includes('"value":0'))).toBe(
+      true
+    );
+    sockets[0].emit(
+      "data",
+      encodeMessage("value", { oid: "mira.channel", element: true, index: 0, value: { clip_name: " exact ", speed: 0, position: 10 } })
+    );
+    await settle();
+    expect(wires().some((w) => w.includes('"oid":"mira.channel.0.position"') && w.includes('"value":100'))).toBe(true);
+    sockets[0].emit(
+      "data",
+      encodeMessage("value", { oid: "mira.channel", element: true, index: 0, value: { clip_name: " exact ", speed: 0, position: 100 } })
+    );
+    await settle();
+    await done;
+    expect(client.seekPending("A")).toBe(false);
+  });
   it("requests a full list on partial initialization/update and detects silent connections", async () => {
     client.connect("host");
     sockets[0].emit("connect");

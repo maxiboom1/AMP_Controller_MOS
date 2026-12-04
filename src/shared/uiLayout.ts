@@ -13,8 +13,9 @@ export const TABLE_COLUMNS: Record<TableMode, readonly TableColumn[]> = {
     { id: "drag", label: "", min: 24, width: 24 },
     { id: "clip", label: "Clip", min: 120, flex: 1, resizable: true },
     { id: "loop", label: "Loop", min: 44, width: 44, resizable: true },
+    { id: "auto", label: "Auto", min: 44, width: 44, resizable: true },
     { id: "state", label: "Cue/Play", min: 68, width: 68, resizable: true },
-    { id: "channel", label: "Ch", min: 36, width: 36, resizable: true },
+    { id: "channel", label: "Ch", min: 54, width: 54, resizable: true },
     { id: "remove", label: "", min: 44, width: 44 }
   ],
   newsroom: [
@@ -22,8 +23,9 @@ export const TABLE_COLUMNS: Record<TableMode, readonly TableColumn[]> = {
     { id: "story", label: "Story", min: 64, flex: 0.65, resizable: true },
     { id: "clip", label: "Clip name", min: 120, flex: 2, resizable: true },
     { id: "loop", label: "Loop", min: 44, width: 44, resizable: true },
+    { id: "auto", label: "Auto", min: 44, width: 44, resizable: true },
     { id: "state", label: "Cue/Play", min: 68, width: 68, resizable: true },
-    { id: "channel", label: "Ch", min: 36, width: 36, resizable: true }
+    { id: "channel", label: "Ch", min: 54, width: 54, resizable: true }
   ]
 };
 export function emptyColumnWidths(): ColumnWidths {

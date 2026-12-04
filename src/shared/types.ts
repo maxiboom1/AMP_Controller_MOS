@@ -21,6 +21,29 @@ export interface ShortcutSettings {
   assignB: string;
   assignC: string;
   assignD: string;
+  channelPlayA: string;
+  channelPlayB: string;
+  channelPlayC: string;
+  channelPlayD: string;
+}
+
+export interface OperatorSettings {
+  autoCueOnEnd: boolean;
+  autoCueDelaySeconds: number;
+  colorPlayingItems: boolean;
+  playingItemColor: string;
+}
+export interface ListContext {
+  mode: "manual" | "newsroom";
+  roID: string;
+}
+export interface AutoAssignRequest extends ListContext {
+  token: string;
+  channels: ChannelId[];
+  fillEmptyOnly: boolean;
+  skipCued: boolean;
+  skipPlaying: boolean;
+  excludeText: string;
 }
 
 export interface MosSettings {
@@ -39,6 +62,7 @@ export interface AppSettings {
   triaIp: string;
   port: number;
   shortcuts: ShortcutSettings;
+  operator: OperatorSettings;
   workingFolder: string;
   showSkippedStories: boolean;
   transportPollMs: number;
@@ -79,6 +103,7 @@ export interface PlaylistItem {
   online: boolean;
   duration?: string;
   loop: boolean;
+  autoCueHold?: boolean;
   assignedChannel: ChannelId | null;
   state: CuePlayState;
   /** Runtime display only; never persisted as an operator preference. */
@@ -101,6 +126,9 @@ export interface PlayerState extends LoopFeedback {
   clipDuration?: string | null;
   lastMessage: string;
   onAir: boolean;
+  gang?: boolean;
+  seekAvailable?: boolean;
+  seekPending?: boolean;
 }
 
 export interface PersistedState {
@@ -176,6 +204,7 @@ export interface NewsroomRundownItem {
   commandId: string;
   online: boolean;
   loop: boolean;
+  autoCueHold?: boolean;
   assignedChannel: ChannelId | null;
   state: CuePlayState;
   validationWarning?: string;
@@ -272,6 +301,11 @@ export interface AmpParsedMessage {
 }
 
 export interface AppApi {
+  setListContext: (context: ListContext) => Promise<void>;
+  autoAssign: (request: AutoAssignRequest) => Promise<void>;
+  setAutoCueHold: (mode: ListContext["mode"], id: string, enabled: boolean) => Promise<void>;
+  setGang: (channel: ChannelId, enabled: boolean) => Promise<void>;
+  seekChannel: (channel: ChannelId, frame: number, loadedPath: string) => Promise<void>;
   getInterfacePreferences: () => Promise<import("./uiStyles.js").InterfacePreferenceState>;
   saveInterfacePreferences: (values: import("./uiStyles.js").InterfacePreferences) => Promise<void>;
   resetInterfacePreferences: () => Promise<void>;
@@ -310,6 +344,7 @@ export interface AppApi {
 export type ProtocolLoggingLevel = LoggingLevel;
 export interface MosItemPreference {
   loop: boolean;
+  autoCueHold?: boolean;
   assignedChannel: ChannelId | null;
 }
 export type MosItemState = Record<string, Record<string, MosItemPreference>>;

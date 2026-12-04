@@ -2,6 +2,11 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { AppApi, AppSettings, AppUpdate, NewsroomItemTarget, ChannelId, PersistedState } from "../shared/types.js";
 
 const api: AppApi = {
+  setListContext: (context) => ipcRenderer.invoke("app:setListContext", context),
+  autoAssign: (request) => ipcRenderer.invoke("app:autoAssign", request),
+  setAutoCueHold: (mode, id, enabled) => ipcRenderer.invoke("app:setAutoCueHold", mode, id, enabled),
+  setGang: (channel, enabled) => ipcRenderer.invoke("app:setGang", channel, enabled),
+  seekChannel: (channel, frame, path) => ipcRenderer.invoke("app:seekChannel", channel, frame, path),
   getInterfacePreferences: () => ipcRenderer.invoke("interfacePreferences:get"),
   saveInterfacePreferences: (values) => ipcRenderer.invoke("interfacePreferences:save", values),
   resetInterfacePreferences: () => ipcRenderer.invoke("interfacePreferences:reset"),

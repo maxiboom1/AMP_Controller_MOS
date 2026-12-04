@@ -3,6 +3,11 @@ import type { AppSnapshot } from "../shared/types.js";
 import { withShutdownNotice } from "./shutdownNotice.js";
 
 export interface AppIpcController {
+  setListContext: (context: unknown) => void;
+  autoAssign: (request: unknown) => AppSnapshot;
+  setAutoCueHold: (mode: unknown, id: unknown, enabled: unknown) => AppSnapshot;
+  setGang: (channel: unknown, enabled: unknown) => AppSnapshot;
+  seekChannel: (channel: unknown, frame: unknown, loadedPath: unknown) => Promise<void>;
   getSnapshot: () => AppSnapshot;
   snapshot: () => AppSnapshot;
   saveSettings: (settings: unknown) => AppSnapshot;
@@ -42,6 +47,11 @@ export function installAppIpc(controller: AppIpcController): void {
       return channel === "app:getSnapshot" || channel === "app:openLogsFolder" ? result : undefined;
     });
   };
+  handle("app:setListContext", (_event, context: unknown) => controller.setListContext(context));
+  handle("app:autoAssign", (_event, request: unknown) => controller.autoAssign(request));
+  handle("app:setAutoCueHold", (_event, mode: unknown, id: unknown, enabled: unknown) => controller.setAutoCueHold(mode, id, enabled));
+  handle("app:setGang", (_event, channel: unknown, enabled: unknown) => controller.setGang(channel, enabled));
+  handle("app:seekChannel", (_event, channel: unknown, frame: unknown, path: unknown) => controller.seekChannel(channel, frame, path));
   handle("app:selectPlaylistItem", (_event, itemId: unknown) => controller.selectPlaylistItem(itemId));
   handle("app:getSnapshot", () => controller.getSnapshot());
   handle("app:saveSettings", async (_event, settings: unknown) => controller.saveSettings(settings));

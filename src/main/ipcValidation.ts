@@ -1,8 +1,7 @@
 import { CHANNELS, isChannelId } from "../shared/channels.js";
 import type { AppSettings, ChannelId, MosSettings, PersistedState, PlaylistItem, ShortcutSettings } from "../shared/types.js";
 import { defaultSettings, defaultState } from "./storage.js";
-
-const SHORTCUT_KEYS: Array<keyof ShortcutSettings> = ["play", "cue", "loop", "assignA", "assignB", "assignC", "assignD"];
+import { operatorSettings, shortcutSettings } from "../shared/operator.js";
 
 function stringValue(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
@@ -39,13 +38,9 @@ export function sanitizeSettings(value: unknown): AppSettings {
   const shortcutsInput = (input.shortcuts && typeof input.shortcuts === "object" ? input.shortcuts : {}) as Partial<ShortcutSettings>;
   const tallyInput =
     input.tallyChannelIds && typeof input.tallyChannelIds === "object" ? (input.tallyChannelIds as Partial<Record<ChannelId, number>>) : {};
-  const shortcuts = { ...defaultSettings.shortcuts };
+  const shortcuts = shortcutSettings(shortcutsInput, defaultSettings.shortcuts);
   const tallyChannelIds = { ...defaultSettings.tallyChannelIds };
   const tallyPort = numberValue(input.tallyPort, defaultSettings.tallyPort);
-
-  for (const key of SHORTCUT_KEYS) {
-    shortcuts[key] = stringValue(shortcutsInput[key], defaultSettings.shortcuts[key]).trim() || defaultSettings.shortcuts[key];
-  }
 
   for (const channel of CHANNELS) {
     tallyChannelIds[channel] = Math.max(0, numberValue(tallyInput[channel], defaultSettings.tallyChannelIds[channel]));
@@ -53,6 +48,7 @@ export function sanitizeSettings(value: unknown): AppSettings {
 
   return {
     ...defaultSettings,
+    operator: operatorSettings(input.operator),
     triaIp: stringValue(input.triaIp, defaultSettings.triaIp).trim() || defaultSettings.triaIp,
     port: numberValue(input.port, defaultSettings.port),
     workingFolder: stringValue(input.workingFolder, defaultSettings.workingFolder).trim(),
@@ -100,6 +96,7 @@ function sanitizePlaylistItem(value: unknown): PlaylistItem | null {
     online: typeof item.online === "boolean" ? item.online : true,
     duration: stringValue(item.duration).trim() || undefined,
     loop: typeof item.loop === "boolean" ? item.loop : false,
+    ...(item.autoCueHold === true ? { autoCueHold: true } : {}),
     assignedChannel: sanitizeChannel(item.assignedChannel),
     state: item.state === "cued" || item.state === "playing" ? item.state : "idle"
   };

@@ -47,8 +47,16 @@ import { LoopController } from "./loopController.js";
 import type { ChannelRepeatUpdate } from "./opengear/repeat.js";
 import { AppStorage } from "./storage.js";
 import { TallyListener } from "./tally/tallyListener.js";
+import { operatorSettings, assignmentToken, planAssignments } from "../shared/operator.js";
+import type { AutoAssignRequest, ListContext } from "../shared/types.js";
+import { OperatorController, type OperatorList } from "./operatorController.js";
 
 export class AppController {
+  private listContext: ListContext = { mode: "newsroom", roID: "" };
+  private gang = new Set<ChannelId>();
+  private manualOwners = new Map<ChannelId, string>();
+  private releasedManualItems = new Set<string>();
+  private operator: OperatorController;
   private settings: AppSettings;
   private state: PersistedState;
   private inventory = {
@@ -175,6 +183,10 @@ export class AppController {
     this.newsroom = new NewsroomController(
       {
         settings: () => this.settings,
+        played: (channel, id) => {
+          this.manualOwners.delete(channel);
+          this.operator.play(channel, id);
+        },
         players: () => this.players,
         findClip: (name) => this.findInventoryClip(name),
         syncPlaylist: (ch, state) => this.syncPlaylistChannelState(ch, state),
@@ -199,6 +211,14 @@ export class AppController {
       ...this.state,
       playlist: removeDuplicateClipNames(this.state.playlist)
     });
+    this.operator = new OperatorController({
+      settings: () => operatorSettings(this.settings.operator),
+      list: () => this.operatorList(),
+      player: (channel) => this.players[channel],
+      owned: (channel, item) =>
+        this.listContext.mode === "manual" ? this.manualOwners.get(channel) === item.id : this.newsroom.owner(channel) === item.id,
+      cue: (item, context) => (context.mode === "manual" ? void this.cueItem(item.id) : void this.cueNewsroomStory(item.id))
+    });
     this.inventory.selectedFolder = this.settings.workingFolder || this.state.selectedFolder;
 
     this.amp.on("status", (summary) => {
@@ -221,6 +241,8 @@ export class AppController {
           this.sendWorkingBin(channel, "connect");
         }
         if (summary[channel].state !== "connected") {
+          this.operator.cancel(channel);
+          this.openGear?.cancelSeek?.(channel);
           this.pendingDurationByChannel[channel] = null;
           this.initialEjectSent[channel] = false;
           this.autoModeSent[channel] = false;
@@ -273,7 +295,9 @@ export class AppController {
     });
     this.openGear?.on("repeat", (update: ChannelRepeatUpdate) => {
       if (this.connectionRequested) this.loops.openGear(update);
+      this.operator.validate();
     });
+    this.openGear?.on("seekChanged", () => this.broadcast());
     this.openGear?.on("status", (status: OpenGearStatus) => {
       this.loops.openGearConnection(this.connectionRequested && status.state === "connected");
       this.openGearStatus = status;
@@ -334,7 +358,22 @@ export class AppController {
         CHANNELS.map((channel) => {
           const player = this.players[channel];
           const confirmed = player.connection === "connected" && this.loops.isLoadedClipConfirmed(channel, player.loadedPath);
-          return [channel, { ...player, clipDuration: confirmed ? (this.clipDurations.get(player.loadedPath) ?? null) : null }];
+          const duration = confirmed ? (this.clipDurations.get(player.loadedPath) ?? null) : null;
+          const frames = duration ? timecodeToFrames(duration, this.settings.frameRate) : null;
+          return [
+            channel,
+            {
+              ...player,
+              clipDuration: duration,
+              gang: this.gang.has(channel),
+              seekPending: this.openGear?.seekPending?.(channel) ?? false,
+              seekAvailable:
+                confirmed &&
+                !player.loopPending &&
+                frames !== null &&
+                (this.openGear?.canSeek?.(channel, player.loadedPath, frames) ?? false)
+            }
+          ];
         })
       ) as Record<ChannelId, PlayerState>,
       tally: this.tallyRuntime,
@@ -394,6 +433,7 @@ export class AppController {
       this.openGearStatus = { state: "disconnected", ready: false, endpoint: `${nextSettings.triaIp}:5254`, lastInventoryAt: null };
     }
     this.settings = this.storage.saveSettings(nextSettings);
+    this.operator.cancel();
     this.logger.setLevels({ app: this.settings.loggingLevel, amp: this.settings.ampLoggingLevel, mos: this.settings.mosLoggingLevel });
     this.inventory.selectedFolder = this.settings.workingFolder || this.inventory.selectedFolder;
     if (previousWorkingFolder !== this.settings.workingFolder || previousIp !== this.settings.triaIp) this.inventoryBaseline = false;
@@ -454,6 +494,7 @@ export class AppController {
   }
 
   disconnect(): AppSnapshot {
+    this.operator.cancel();
     this.connectionRequested = false;
     this.loops.disconnect();
     this.rememberInventory();
@@ -514,6 +555,7 @@ export class AppController {
   }
 
   loadMosRundown(roID: unknown): AppSnapshot {
+    this.operator.cancel();
     const safeRoID = typeof roID === "string" || typeof roID === "number" ? String(roID).trim() : "";
     const rundown = this.currentMosSnapshot()?.availableRundowns.find((entry) => entry.roID === safeRoID);
     const offline = Boolean(rundown && !rundown.online);
@@ -544,22 +586,41 @@ export class AppController {
   }
 
   cueNewsroomStory(storyID: unknown): AppSnapshot {
+    const item = this.newsroom
+      .snapshot()
+      .items.find((i) => i.runtimeID === (typeof storyID === "string" ? storyID : (storyID as { runtimeID?: string })?.runtimeID));
+    if (item?.assignedChannel && this.openGear?.seekPending?.(item.assignedChannel)) return this.notify("Cue inhibited: seek in progress");
+    if (item?.assignedChannel) {
+      this.operator.cancel(item.assignedChannel);
+      this.manualOwners.delete(item.assignedChannel);
+    }
     return this.newsroom.cueNewsroomStory(storyID);
   }
 
   playNewsroomStory(storyID: unknown): AppSnapshot {
-    return this.newsroom.playNewsroomStory(storyID);
+    const id = typeof storyID === "string" ? storyID : (storyID as { runtimeID?: string })?.runtimeID;
+    const item = this.newsroom.snapshot().items.find((i) => i.runtimeID === id);
+    if (item?.assignedChannel && this.openGear?.seekPending?.(item.assignedChannel)) return this.notify("Play inhibited: seek in progress");
+    if (item?.assignedChannel) this.operator.cancel(item.assignedChannel);
+    const result = this.newsroom.playNewsroomStory(storyID);
+    return result;
   }
 
   setNewsroomStoryLoop(storyID: unknown, enabled: unknown): AppSnapshot {
+    const id = typeof storyID === "string" ? storyID : (storyID as { runtimeID?: string })?.runtimeID;
+    const channel = this.newsroom.snapshot().items.find((i) => i.runtimeID === id)?.assignedChannel;
+    if (channel && this.openGear?.seekPending?.(channel)) return this.notify("Loop inhibited: seek in progress");
+    this.operator.cancel();
     return this.newsroom.setNewsroomStoryLoop(storyID, enabled);
   }
 
   assignNewsroomStoryChannel(storyID: unknown, channelValue: unknown): AppSnapshot {
+    this.operator.cancel();
     return this.newsroom.assignNewsroomStoryChannel(storyID, channelValue);
   }
 
   shutdown(): Promise<void> {
+    this.operator.cancel();
     if (this.shuttingDown) return this.shutdownPromise ?? Promise.resolve();
     this.shuttingDown = true;
     const mosPreparation = this.mos?.prepareForShutdown?.() ?? Promise.resolve();
@@ -754,10 +815,26 @@ export class AppController {
 
   saveState(state: unknown): AppSnapshot {
     const nextState = sanitizePersistedState(state);
+    nextState.playlist = nextState.playlist.map((item) => {
+      const previous = this.state.playlist.find((i) => i.id === item.id);
+      if (previous && (previous.assignedChannel !== item.assignedChannel || previous.commandId !== item.commandId)) {
+        this.releasedManualItems.add(item.id);
+        return { ...item, state: "idle" };
+      }
+      return item;
+    });
+    for (const [channel, id] of this.manualOwners) {
+      const item = nextState.playlist.find((i) => i.id === id);
+      if (!item || item.assignedChannel !== channel || item.commandId !== this.players[channel].loadedPath) {
+        this.manualOwners.delete(channel);
+        this.operator.cancel(channel);
+      }
+    }
     this.state = this.storage.saveState({
       ...nextState,
       playlist: removeDuplicateClipNames(nextState.playlist)
     });
+    this.operator.validate();
     return this.snapshotAndBroadcast();
   }
 
@@ -774,9 +851,13 @@ export class AppController {
     }
 
     const channel = item.assignedChannel as ChannelId;
+    if (this.openGear?.seekPending?.(channel)) return this.notify("Cue inhibited: seek in progress");
+    this.operator.cancel(channel);
     const commandId = this.commandIdForItem(item);
     const command = buildAmpStringCommand(commandId, AMP.LOAD_CLIP);
     if (this.amp.send(channel, command, `cue ${commandId}`)) {
+      this.manualOwners.set(channel, item.id);
+      this.releasedManualItems.delete(item.id);
       this.newsroom.releaseChannel(channel);
       this.state = this.storage.saveState({
         ...this.state,
@@ -808,11 +889,16 @@ export class AppController {
     }
 
     const channel = item.assignedChannel as ChannelId;
+    if (this.openGear?.seekPending?.(channel)) return this.notify("Play inhibited: seek in progress");
+    this.operator.cancel(channel);
     if (item.state === "idle") {
       this.cueItem(safeItemId);
+      if (this.players[channel].loadedPath !== this.commandIdForItem(item)) return this.snapshotAndBroadcast();
     }
 
     if (this.amp.send(channel, AMP.PLAY, `play ${item.clipName}`)) {
+      this.manualOwners.set(channel, item.id);
+      this.releasedManualItems.delete(item.id);
       this.newsroom.releaseChannel(channel);
       this.state = this.storage.saveState({
         ...this.state,
@@ -825,6 +911,9 @@ export class AppController {
         state: "playing"
       };
       this.requestDuration(channel, this.commandIdForItem(item));
+      const index = this.state.playlist.findIndex((i) => i.id === item.id);
+      this.state = this.storage.saveState({ ...this.state, selectedItemId: this.state.playlist[index + 1]?.id ?? item.id });
+      this.operator.play(channel, item.id);
       this.setStatus("info", `Playing ${item.clipName} on ${channel}`);
     }
 
@@ -837,19 +926,36 @@ export class AppController {
       return this.snapshotAndBroadcast();
     }
 
-    if (!this.amp.isConnected(channel)) {
-      this.setStatus("warn", `Play inhibited: channel ${channel} is not connected`);
-      return this.snapshotAndBroadcast();
+    const targets = this.gang.has(channel) ? CHANNELS.filter((c) => this.gang.has(c)) : [channel];
+    const sent: ChannelId[] = [],
+      skipped: ChannelId[] = [];
+    for (const target of targets) {
+      const player = this.players[target];
+      if (
+        !this.amp.isConnected(target) ||
+        !player.loadedPath ||
+        !this.loops.isLoadedClipConfirmed(target, player.loadedPath) ||
+        this.loops.feedback(target).loopPending ||
+        this.openGear?.seekPending?.(target)
+      ) {
+        skipped.push(target);
+        continue;
+      }
+      this.operator.cancel(target);
+      if (!this.amp.send(target, AMP.PLAY, `play ${target}`)) {
+        skipped.push(target);
+        continue;
+      }
+      sent.push(target);
+      this.players[target] = { ...player, state: "playing" };
+      this.syncPlaylistChannelState(target, "playing");
+      const owner = this.listContext.mode === "manual" ? this.manualOwners.get(target) : this.newsroom.owner(target);
+      if (owner) this.operator.play(target, owner);
     }
-
-    if (this.amp.send(channel, AMP.PLAY, `play ${channel}`)) {
-      this.players[channel] = {
-        ...this.players[channel],
-        state: this.players[channel].currentClip ? "playing" : "idle"
-      };
-      this.syncPlaylistChannelState(channel, this.players[channel].state);
-      this.setStatus("info", `Play sent on ${channel}`);
-    }
+    this.setStatus(
+      skipped.length ? "warn" : "info",
+      `Play sent: ${sent.join(", ") || "none"}${skipped.length ? `; skipped/unready: ${skipped.join(", ")}` : ""}`
+    );
 
     return this.snapshotAndBroadcast();
   }
@@ -860,6 +966,8 @@ export class AppController {
       return this.snapshotAndBroadcast();
     }
 
+    this.operator.cancel(channel);
+    this.openGear?.cancelSeek?.(channel);
     if (this.amp.send(channel, AMP.STOP, `pause ${channel}`)) {
       this.players[channel] = {
         ...this.players[channel],
@@ -877,6 +985,9 @@ export class AppController {
       return this.snapshotAndBroadcast();
     }
 
+    this.operator.cancel(channel);
+    this.openGear?.cancelSeek?.(channel);
+    this.manualOwners.delete(channel);
     if (this.amp.send(channel, AMP.EJECT, `eject ${channel}`)) {
       this.newsroom.releaseChannel(channel);
       this.loops.reset(channel);
@@ -896,6 +1007,10 @@ export class AppController {
   }
 
   setLoop(itemId: unknown, enabled: unknown): AppSnapshot {
+    const current = this.state.playlist.find((i) => i.id === itemId);
+    if (current?.assignedChannel && current.state !== "idle" && this.openGear?.seekPending?.(current.assignedChannel))
+      return this.notify("Loop inhibited: seek in progress");
+    this.operator.cancel();
     const safeItemId = typeof itemId === "string" ? itemId : "";
     const safeEnabled = enabled === true;
     const item = this.state.playlist.find((entry) => entry.id === safeItemId);
@@ -912,12 +1027,125 @@ export class AppController {
   }
 
   setChannelLoop(channel: unknown, enabled: unknown): AppSnapshot {
+    this.operator.cancel();
     const safeChannel = this.requireChannel(channel, "Loop");
     if (!safeChannel) {
       return this.snapshotAndBroadcast();
     }
-
+    if (this.openGear?.seekPending?.(safeChannel)) return this.notify("Loop inhibited: seek in progress");
     this.loops.request(safeChannel, enabled === true);
+    return this.snapshotAndBroadcast();
+  }
+
+  private operatorList(): OperatorList {
+    const roID = this.mos?.snapshot().selectedRundownId ?? "";
+    const ready = (id: string) =>
+      (timecodeToFrames(this.clipDurations.get(id) ?? this.findInventoryClip(id)?.duration ?? "", this.settings.frameRate) ?? 0) > 0;
+    if (this.listContext.mode === "manual")
+      return {
+        mode: "manual",
+        roID: "",
+        items: this.state.playlist.map((i) => ({
+          id: i.id,
+          commandId: this.commandIdForItem(i),
+          channel: i.assignedChannel,
+          online: i.online && ready(this.commandIdForItem(i)),
+          hold: i.autoCueHold === true
+        }))
+      };
+    return {
+      mode: "newsroom",
+      roID,
+      items: this.newsroom.snapshot().items.map((i) => ({
+        id: i.runtimeID,
+        commandId: i.commandId,
+        channel: i.assignedChannel,
+        online: i.online && ready(i.commandId) && this.mos?.getObject?.(i.objID)?.objAir === "READY",
+        hold: i.autoCueHold === true,
+        skipped: i.skipped
+      }))
+    };
+  }
+  setListContext(value: unknown): void {
+    const c = value as ListContext | null;
+    if (!c || (c.mode !== "manual" && c.mode !== "newsroom") || typeof c.roID !== "string") throw new Error("Invalid list context");
+    const next = { mode: c.mode, roID: c.mode === "manual" ? "" : c.roID };
+    if (next.mode !== this.listContext.mode || next.roID !== this.listContext.roID) this.operator.cancel();
+    this.listContext = next;
+  }
+  setGang(value: unknown, enabled: unknown): AppSnapshot {
+    const channel = this.requireChannel(value, "Gang");
+    if (channel) {
+      if (enabled === true) this.gang.add(channel);
+      else this.gang.delete(channel);
+    }
+    return this.snapshotAndBroadcast();
+  }
+  async seekChannel(value: unknown, frame: unknown, loadedPath: unknown): Promise<void> {
+    const channel = this.requireChannel(value, "Seek");
+    if (!channel) return;
+    const player = this.players[channel],
+      duration = timecodeToFrames(this.clipDurations.get(player.loadedPath) ?? "", this.settings.frameRate);
+    if (
+      typeof frame !== "number" ||
+      !Number.isSafeInteger(frame) ||
+      typeof loadedPath !== "string" ||
+      loadedPath !== player.loadedPath ||
+      duration === null ||
+      duration <= 0 ||
+      player.connection !== "connected" ||
+      this.loops.feedback(channel).loopPending ||
+      !this.loops.isLoadedClipConfirmed(channel, loadedPath) ||
+      !this.openGear?.canSeek?.(channel, loadedPath, duration)
+    ) {
+      this.setStatus("warn", "Seek unavailable: clip, duration or OGP positioning is not confirmed");
+      this.broadcast();
+      return;
+    }
+    this.operator.cancel(channel);
+    const target = Math.max(0, Math.min(duration - 1, frame));
+    try {
+      await this.openGear.seek(channel, loadedPath, target, duration);
+      if (this.shuttingDown || this.players[channel].loadedPath !== loadedPath) return;
+      const timecode = framesToTimecode(target, this.settings.frameRate);
+      this.players[channel] = { ...this.players[channel], state: "cued", timecode, remaining: this.remainingFor(channel, timecode) };
+      this.syncPlaylistChannelState(channel, "cued");
+      this.setStatus("info", `Seek confirmed on ${channel}: ${timecode} (stopped)`);
+    } catch (error) {
+      if (!this.shuttingDown) this.setStatus("warn", `Seek on ${channel}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    this.broadcast();
+  }
+  setAutoCueHold(mode: unknown, id: unknown, enabled: unknown): AppSnapshot {
+    if (typeof id !== "string" || (mode !== "manual" && mode !== "newsroom")) throw new Error("Invalid Auto item");
+    if (mode === "manual")
+      this.state = this.storage.saveState({
+        ...this.state,
+        playlist: this.state.playlist.map((i) => (i.id === id ? { ...i, autoCueHold: enabled === true } : i))
+      });
+    else this.newsroom.setAutoCueHold(id, enabled === true);
+    this.operator.validate();
+    return this.snapshotAndBroadcast();
+  }
+  autoAssign(value: unknown): AppSnapshot {
+    const request = value as AutoAssignRequest | null;
+    if (!request || (request.mode !== "manual" && request.mode !== "newsroom")) throw new Error("Invalid assignment request");
+    const roID = this.mos?.snapshot().selectedRundownId ?? "";
+    if (request.mode !== this.listContext.mode || (request.mode === "newsroom" && request.roID !== roID))
+      throw new Error("List changed; reopen Auto-assign");
+    const rows = request.mode === "manual" ? this.state.playlist : this.newsroom.snapshot().items.map((i) => ({ ...i, id: i.runtimeID }));
+    if (request.token !== assignmentToken(rows)) throw new Error("List changed; reopen Auto-assign");
+    const changes = planAssignments(rows, request);
+    if (request.mode === "manual")
+      this.saveState({
+        ...this.state,
+        playlist: this.state.playlist.map((i) => (changes.has(i.id) ? { ...i, assignedChannel: changes.get(i.id)!, state: "idle" } : i))
+      });
+    else {
+      this.newsroom.assignBatch(changes);
+      this.operator.validate();
+    }
+    this.setStatus("info", `Auto-assigned ${changes.size} items`);
     return this.snapshotAndBroadcast();
   }
 
@@ -1188,6 +1416,7 @@ export class AppController {
     this.loops.status(channel, status.busy, status.loop, context);
 
     this.syncPlaylistChannelState(channel, state);
+    this.operator.status(channel, status.play, status.busy);
   }
 
   private applyCurrentTime(channel: ChannelId, payloadHex: string): void {
@@ -1209,6 +1438,9 @@ export class AppController {
       timecode,
       remaining: this.remainingFor(channel, timecode)
     };
+    const frame = timecodeToFrames(timecode, this.settings.frameRate);
+    const duration = timecodeToFrames(this.clipDurations.get(this.players[channel].loadedPath) ?? "", this.settings.frameRate);
+    if (frame !== null && duration !== null) this.operator.position(channel, frame, duration);
   }
 
   private applyLoadedId(channel: ChannelId, payloadHex: string, context?: AmpCommandContext): void {
@@ -1223,6 +1455,11 @@ export class AppController {
     if (!this.loops.loaded(channel, loadedCommandId, context)) return;
     const clipName = loadedId.clipName;
     const existing = this.players[channel];
+    if (existing.loadedPath !== loadedCommandId) {
+      this.operator.cancel(channel);
+      this.openGear?.cancelSeek?.(channel);
+      this.manualOwners.delete(channel);
+    }
 
     this.players[channel] = {
       ...existing,
@@ -1239,6 +1476,9 @@ export class AppController {
   }
 
   private applyNoLoadedId(channel: ChannelId): void {
+    this.operator.cancel(channel);
+    this.openGear?.cancelSeek?.(channel);
+    this.manualOwners.delete(channel);
     this.players[channel] = withUnknownLoop({
       ...this.players[channel],
       currentClip: "",
@@ -1310,7 +1550,12 @@ export class AppController {
           return item;
         }
 
-        if (!loadedPath || !commandIdsMatch(this.commandIdForItem(item), loadedPath)) {
+        if (
+          this.releasedManualItems.has(item.id) ||
+          this.newsroom.owner(channel) ||
+          !loadedPath ||
+          !commandIdsMatch(this.commandIdForItem(item), loadedPath)
+        ) {
           return item.state === "idle" ? item : { ...item, state: "idle" };
         }
 

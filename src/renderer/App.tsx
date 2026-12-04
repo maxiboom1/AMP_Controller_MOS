@@ -13,7 +13,12 @@ import { RundownTable } from "./components/RundownTable.js";
 import { SettingsDialog } from "./components/SettingsDialog.js";
 import { ConnectionIndicator } from "./components/ConnectionIndicator.js";
 import { SplashOverlay } from "./components/SplashOverlay.js";
-import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll } from "./hooks/usePlaylistShortcuts.js";
+import {
+  useChannelPlayShortcuts,
+  useNewsroomShortcuts,
+  usePlaylistShortcuts,
+  useSelectedItemAutoScroll
+} from "./hooks/usePlaylistShortcuts.js";
 import { subscribeToSnapshots } from "./snapshotSubscription.js";
 import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
@@ -21,7 +26,7 @@ import { InterfaceStyleEditor } from "./components/InterfaceStyleEditor.js";
 import { useInterfacePreferences } from "./hooks/useInterfacePreferences.js";
 import { clampPaneWidths, MINIMUM_LIST_WIDTH } from "../shared/uiLayout.js";
 import { FACTORY_STYLE_VALUES } from "../shared/uiStyles.js";
-import { InterfaceLayoutContext } from "./components/TableHeaders.js";
+import { AssignmentSnapshotContext, InterfaceLayoutContext } from "./components/TableHeaders.js";
 import { ResizeGrip } from "./components/ResizeGrip.js";
 
 export function App(): ReactElement {
@@ -60,7 +65,7 @@ export function App(): ReactElement {
     const offSnapshot = subscribeToSnapshots(window.tria, (next) => {
       setSnapshot(next);
       setDraftSettings((current) => current ?? next.settings);
-      setAppMode((current) => current ?? "manual");
+      setAppMode((current) => current ?? "newsroom");
     });
     const offMenu = window.tria.onMenuAction((action) => {
       if (action === "settings") {
@@ -145,8 +150,13 @@ export function App(): ReactElement {
     await window.tria.removeOfflineMosRundown(roID);
   }, []);
 
-  usePlaylistShortcuts(snapshot, saveState, updatePlaylist, appMode === "manual");
-  useNewsroomShortcuts(snapshot, appMode === "newsroom");
+  useEffect(() => {
+    if (appMode)
+      void window.tria.setListContext({ mode: appMode, roID: appMode === "newsroom" ? (snapshot?.mos.selectedRundownId ?? "") : "" });
+  }, [appMode, snapshot?.mos.selectedRundownId]);
+  usePlaylistShortcuts(snapshot, saveState, updatePlaylist, appMode === "manual" && !settingsOpen);
+  useNewsroomShortcuts(snapshot, appMode === "newsroom" && !settingsOpen);
+  useChannelPlayShortcuts(snapshot, !settingsOpen);
   useSelectedItemAutoScroll(appMode === "manual" ? snapshot?.state.selectedItemId : snapshot?.newsroom.selectedStoryId);
 
   if (!snapshot || !draftSettings || !appMode) {
@@ -170,164 +180,166 @@ export function App(): ReactElement {
 
   return (
     <InterfaceLayoutContext.Provider value={layoutContext}>
-      <div
-        className="app-shell"
-        style={
-          {
-            ...styling.style,
-            "--ui-channel-width": `${paneSizes.channel}px`,
-            "--ui-source-width": `${paneSizes.source}px`
-          } as CSSProperties
-        }
-      >
-        <header className="top-bar">
-          <div className="top-left">
-            <div className="brand">Tria Controller</div>
-          </div>
-          <div className="top-actions">
-            <button
-              className={classNames("text-button", isConnected && "connected")}
-              onClick={() => void (isConnected ? window.tria.disconnect() : window.tria.connect())}
-              title={isConnected ? "Disconnect" : "Connect"}
-            >
-              {isConnected ? <Unplug size={15} /> : <Plug size={15} />}
-              {isConnected ? `Connected ${connectedCount}/4` : "Connect"}
-            </button>
-            <button
-              className={classNames("text-button", mosUi.indicatorState === "ok" && "connected", mosUi.hasError && "danger")}
-              onClick={() => void (mosUi.active ? window.tria.disconnectMos() : window.tria.connectMos())}
-              title={mosUi.active ? "Disconnect MOS" : "Connect MOS"}
-            >
-              <Radio size={15} />
-              {mosUi.label}
-            </button>
-            <button className="icon-button" title="Settings" onClick={() => setSettingsOpen(true)}>
-              <Settings size={17} />
-            </button>
-          </div>
-        </header>
+      <AssignmentSnapshotContext.Provider value={snapshot}>
+        <div
+          className="app-shell"
+          style={
+            {
+              ...styling.style,
+              "--ui-channel-width": `${paneSizes.channel}px`,
+              "--ui-source-width": `${paneSizes.source}px`
+            } as CSSProperties
+          }
+        >
+          <header className="top-bar">
+            <div className="top-left">
+              <div className="brand">Tria Controller</div>
+            </div>
+            <div className="top-actions">
+              <button
+                className={classNames("text-button", isConnected && "connected")}
+                onClick={() => void (isConnected ? window.tria.disconnect() : window.tria.connect())}
+                title={isConnected ? "Disconnect" : "Connect"}
+              >
+                {isConnected ? <Unplug size={15} /> : <Plug size={15} />}
+                {isConnected ? `Connected ${connectedCount}/4` : "Connect"}
+              </button>
+              <button
+                className={classNames("text-button", mosUi.indicatorState === "ok" && "connected", mosUi.hasError && "danger")}
+                onClick={() => void (mosUi.active ? window.tria.disconnectMos() : window.tria.connectMos())}
+                title={mosUi.active ? "Disconnect MOS" : "Connect MOS"}
+              >
+                <Radio size={15} />
+                {mosUi.label}
+              </button>
+              <button className="icon-button" title="Settings" onClick={() => setSettingsOpen(true)}>
+                <Settings size={17} />
+              </button>
+            </div>
+          </header>
 
-        <main className="workspace" dir="ltr">
-          <ChannelsPanel players={snapshot.players} frameRate={snapshot.settings.frameRate} values={styling.values} />
+          <main className="workspace" dir="ltr">
+            <ChannelsPanel players={snapshot.players} frameRate={snapshot.settings.frameRate} values={styling.values} />
 
-          {appMode === "manual" ? (
-            <RundownTable
-              snapshot={snapshot}
-              draggingItemId={draggingItemId}
-              setDraggingItemId={setDraggingItemId}
-              updatePlaylist={updatePlaylist}
-              addClipToPlaylist={addClipToPlaylist}
-              removeClipFromPlaylist={removeClipFromPlaylist}
-            />
-          ) : (
-            <NewsroomRundownTable snapshot={snapshot} />
-          )}
-
-          {appMode === "manual" ? (
-            <InventoryPanel
-              snapshot={snapshot}
-              title={workingFolderTitle}
-              addClipToPlaylist={addClipToPlaylist}
-              mode={appMode}
-              onModeChange={setAppMode}
-            />
-          ) : (
-            <OctopusRundownsPanel
-              snapshot={snapshot}
-              mode={appMode}
-              onModeChange={setAppMode}
-              onLoadRundown={loadMosRundown}
-              onRemoveOfflineRundown={removeOfflineMosRundown}
-            />
-          )}
-          <ResizeGrip
-            className="pane-resizer channel-pane-resizer"
-            label="Resize Channels pane"
-            value={paneSizes.channel}
-            min={280}
-            max={viewport - paneSizes.source - MINIMUM_LIST_WIDTH}
-            onChange={(width) => styling.change("channel-width", width)}
-          />
-          <ResizeGrip
-            className="pane-resizer source-pane-resizer"
-            label="Resize sidebar pane"
-            value={paneSizes.source}
-            min={160}
-            max={viewport - paneSizes.channel - MINIMUM_LIST_WIDTH}
-            direction={-1}
-            onChange={(width) => styling.change("source-width", width)}
-          />
-        </main>
-
-        <footer className={classNames("status-footer", snapshot.status.level)}>
-          <div className="status-main">
-            <span>{connectedCount}/4 connected</span>
-            <span>v{snapshot.appVersion}</span>
-            {selectedRundownOffline && <strong className="footer-offline-warning">Rundown is offline!</strong>}
-            <span title={snapshot.status.details || snapshot.status.text}>{snapshot.status.text}</span>
-            {snapshot.connectionRequested && snapshot.inventory.source === "amp" && (
-              <span className="footer-offline-warning">OpenGear unavailable; using AMP inventory every 30 seconds.</span>
+            {appMode === "manual" ? (
+              <RundownTable
+                snapshot={snapshot}
+                draggingItemId={draggingItemId}
+                setDraggingItemId={setDraggingItemId}
+                updatePlaylist={updatePlaylist}
+                addClipToPlaylist={addClipToPlaylist}
+                removeClipFromPlaylist={removeClipFromPlaylist}
+              />
+            ) : (
+              <NewsroomRundownTable snapshot={snapshot} />
             )}
-            {snapshot.inventory.stale && (
-              <span className={snapshot.connectionRequested ? "footer-offline-warning" : undefined}>
-                {snapshot.connectionRequested ? "Inventory unavailable; showing cached list." : "Inventory cached/stale"}
-              </span>
-            )}
-          </div>
-          <div className="footer-indicators" aria-label="System indicators">
-            <ConnectionIndicator
-              label="OpenGear"
-              state={
-                snapshot.openGear.ready
-                  ? "ok"
-                  : !snapshot.connectionRequested
-                    ? "disabled"
-                    : snapshot.openGear.state === "error"
-                      ? "error"
-                      : "pending"
-              }
-              title={`${snapshot.openGear.endpoint || `${snapshot.settings.triaIp}:5254`} | ${snapshot.openGear.ready ? "ready" : snapshot.connectionRequested && snapshot.openGear.state === "error" ? "error; reconnecting every 5 seconds" : snapshot.openGear.state} | Last inventory: ${snapshot.openGear.lastInventoryAt ?? "none"}`}
-            />
-            <ConnectionIndicator label="MOS" state={mosUi.indicatorState} title={mosUi.title} />
-            <ConnectionIndicator label="AMP" state={triaIndicatorState} title="AMP transport connection" />
-            <ConnectionIndicator label="TSL" state={tallyIndicatorState} title={snapshot.tally.lastMessage || "TSL"} />
-          </div>
-        </footer>
 
-        {editorOpen && styling.state && (
-          <InterfaceStyleEditor
-            state={styling.state}
-            values={styling.values}
-            status={styling.status}
-            onChange={styling.change}
-            onChangeMany={styling.changeMany}
-            onClose={() => setEditorOpen(false)}
-            onReset={styling.reset}
-            onRetry={styling.retry}
-          />
-        )}
-        {settingsOpen && (
-          <SettingsDialog
-            settings={draftSettings}
-            tally={snapshot.tally}
-            mosStatus={snapshot.mos}
-            onClose={() => setSettingsOpen(false)}
-            onShowEditor={() => {
-              setSettingsOpen(false);
-              setEditorOpen(true);
-            }}
-            onChange={setDraftSettings}
-            onClearTallyMessages={async () => {
-              await window.tria.clearTallyMessages();
-            }}
-            onSave={async () => {
-              await window.tria.saveSettings(draftSettings);
-              setSettingsOpen(false);
-            }}
-          />
-        )}
-        {showSplash && <SplashOverlay />}
-      </div>
+            {appMode === "manual" ? (
+              <InventoryPanel
+                snapshot={snapshot}
+                title={workingFolderTitle}
+                addClipToPlaylist={addClipToPlaylist}
+                mode={appMode}
+                onModeChange={setAppMode}
+              />
+            ) : (
+              <OctopusRundownsPanel
+                snapshot={snapshot}
+                mode={appMode}
+                onModeChange={setAppMode}
+                onLoadRundown={loadMosRundown}
+                onRemoveOfflineRundown={removeOfflineMosRundown}
+              />
+            )}
+            <ResizeGrip
+              className="pane-resizer channel-pane-resizer"
+              label="Resize Channels pane"
+              value={paneSizes.channel}
+              min={280}
+              max={viewport - paneSizes.source - MINIMUM_LIST_WIDTH}
+              onChange={(width) => styling.change("channel-width", width)}
+            />
+            <ResizeGrip
+              className="pane-resizer source-pane-resizer"
+              label="Resize sidebar pane"
+              value={paneSizes.source}
+              min={160}
+              max={viewport - paneSizes.channel - MINIMUM_LIST_WIDTH}
+              direction={-1}
+              onChange={(width) => styling.change("source-width", width)}
+            />
+          </main>
+
+          <footer className={classNames("status-footer", snapshot.status.level)}>
+            <div className="status-main">
+              <span>{connectedCount}/4 connected</span>
+              <span>v{snapshot.appVersion}</span>
+              {selectedRundownOffline && <strong className="footer-offline-warning">Rundown is offline!</strong>}
+              <span title={snapshot.status.details || snapshot.status.text}>{snapshot.status.text}</span>
+              {snapshot.connectionRequested && snapshot.inventory.source === "amp" && (
+                <span className="footer-offline-warning">OpenGear unavailable; using AMP inventory every 30 seconds.</span>
+              )}
+              {snapshot.inventory.stale && (
+                <span className={snapshot.connectionRequested ? "footer-offline-warning" : undefined}>
+                  {snapshot.connectionRequested ? "Inventory unavailable; showing cached list." : "Inventory cached/stale"}
+                </span>
+              )}
+            </div>
+            <div className="footer-indicators" aria-label="System indicators">
+              <ConnectionIndicator
+                label="OpenGear"
+                state={
+                  snapshot.openGear.ready
+                    ? "ok"
+                    : !snapshot.connectionRequested
+                      ? "disabled"
+                      : snapshot.openGear.state === "error"
+                        ? "error"
+                        : "pending"
+                }
+                title={`${snapshot.openGear.endpoint || `${snapshot.settings.triaIp}:5254`} | ${snapshot.openGear.ready ? "ready" : snapshot.connectionRequested && snapshot.openGear.state === "error" ? "error; reconnecting every 5 seconds" : snapshot.openGear.state} | Last inventory: ${snapshot.openGear.lastInventoryAt ?? "none"}`}
+              />
+              <ConnectionIndicator label="MOS" state={mosUi.indicatorState} title={mosUi.title} />
+              <ConnectionIndicator label="AMP" state={triaIndicatorState} title="AMP transport connection" />
+              <ConnectionIndicator label="TSL" state={tallyIndicatorState} title={snapshot.tally.lastMessage || "TSL"} />
+            </div>
+          </footer>
+
+          {editorOpen && styling.state && (
+            <InterfaceStyleEditor
+              state={styling.state}
+              values={styling.values}
+              status={styling.status}
+              onChange={styling.change}
+              onChangeMany={styling.changeMany}
+              onClose={() => setEditorOpen(false)}
+              onReset={styling.reset}
+              onRetry={styling.retry}
+            />
+          )}
+          {settingsOpen && (
+            <SettingsDialog
+              settings={draftSettings}
+              tally={snapshot.tally}
+              mosStatus={snapshot.mos}
+              onClose={() => setSettingsOpen(false)}
+              onShowEditor={() => {
+                setSettingsOpen(false);
+                setEditorOpen(true);
+              }}
+              onChange={setDraftSettings}
+              onClearTallyMessages={async () => {
+                await window.tria.clearTallyMessages();
+              }}
+              onSave={async () => {
+                await window.tria.saveSettings(draftSettings);
+                setSettingsOpen(false);
+              }}
+            />
+          )}
+          {showSplash && <SplashOverlay />}
+        </div>
+      </AssignmentSnapshotContext.Provider>
     </InterfaceLayoutContext.Provider>
   );
 }

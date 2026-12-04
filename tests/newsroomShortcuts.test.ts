@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useNewsroomShortcuts, usePlaylistShortcuts } from "../src/renderer/hooks/usePlaylistShortcuts.js";
+import { useChannelPlayShortcuts, useNewsroomShortcuts, usePlaylistShortcuts } from "../src/renderer/hooks/usePlaylistShortcuts.js";
 import { defaultSettings } from "../src/main/storage.js";
 import type { AppSnapshot } from "../src/shared/types.js";
 
@@ -9,10 +9,37 @@ vi.mock("react", () => ({
   useEffect: (fn: () => unknown) => fn()
 }));
 vi.mock("electron-store", () => ({ default: class {} }));
-beforeEach(() => vi.stubGlobal("HTMLElement", class {}));
+beforeEach(() => {
+  vi.stubGlobal(
+    "HTMLElement",
+    class {
+      closest() {
+        return null;
+      }
+    }
+  );
+  vi.stubGlobal("document", { querySelector: vi.fn(() => null) });
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("keyboard mode boundary", () => {
+  it("routes channel Play independently of selection and suppresses modal/edit/repeat dispatch", () => {
+    let listener: (event: unknown) => void = () => {};
+    const playChannel = vi.fn();
+    vi.stubGlobal("window", {
+      tria: { playChannel },
+      addEventListener: (_name: string, fn: typeof listener) => {
+        listener = fn;
+      }
+    });
+    useChannelPlayShortcuts({ settings: defaultSettings } as AppSnapshot);
+    for (const code of ["F1", "F2", "F3", "F4"]) listener({ code, target: null, preventDefault: vi.fn() });
+    expect(playChannel.mock.calls.map((args) => args[0])).toEqual(["A", "B", "C", "D"]);
+    listener({ code: "F1", target: null, repeat: true });
+    vi.mocked(document.querySelector).mockReturnValue({} as never);
+    listener({ code: "F1", target: null });
+    expect(playChannel).toHaveBeenCalledTimes(4);
+  });
   it.each(["INPUT", "TEXTAREA", "SELECT"])("ignores transport shortcuts while %s has focus", (tagName) => {
     let listener: (event: unknown) => void = () => {};
     const command = vi.fn();

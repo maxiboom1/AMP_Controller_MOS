@@ -5,6 +5,35 @@ import { assignItemToChannel } from "../../shared/listState.js";
 import type { AppSnapshot, ChannelId, PersistedState, PlaylistItem } from "../../shared/types.js";
 import { isEditableTarget } from "../utils.js";
 
+export function useChannelPlayShortcuts(snapshot: AppSnapshot | null, enabled = true): void {
+  const current = useRef(snapshot);
+  current.current = snapshot;
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      const snapshot = current.current;
+      if (
+        !enabled ||
+        !snapshot ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        isEditableTarget(event.target) ||
+        document.querySelector('[role="dialog"]')
+      )
+        return;
+      const channel = CHANNELS.find((c) => snapshot.settings.shortcuts[`channelPlay${c}`] === event.code);
+      if (channel) {
+        event.preventDefault();
+        void window.tria.playChannel(channel);
+      }
+    };
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [enabled]);
+}
+
 export function usePlaylistShortcuts(
   snapshot: AppSnapshot | null,
   saveState: (state: PersistedState) => Promise<void>,
@@ -13,7 +42,17 @@ export function usePlaylistShortcuts(
 ): void {
   const handleShortcut = useCallback(
     (event: KeyboardEvent) => {
-      if (!enabled || !snapshot || isEditableTarget(event.target)) {
+      if (
+        !enabled ||
+        !snapshot ||
+        event.defaultPrevented ||
+        (event.repeat && !["ArrowUp", "ArrowDown"].includes(event.code)) ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        isEditableTarget(event.target) ||
+        document.querySelector('[role="dialog"]')
+      ) {
         return;
       }
 
@@ -90,7 +129,17 @@ export function useSelectedItemAutoScroll(selectedItemId: string | null | undefi
 export function useNewsroomShortcuts(snapshot: AppSnapshot | null, enabled = true): void {
   const handleShortcut = useCallback(
     (event: KeyboardEvent) => {
-      if (!enabled || !snapshot || isEditableTarget(event.target)) {
+      if (
+        !enabled ||
+        !snapshot ||
+        event.defaultPrevented ||
+        (event.repeat && !["ArrowUp", "ArrowDown"].includes(event.code)) ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        isEditableTarget(event.target) ||
+        document.querySelector('[role="dialog"]')
+      ) {
         return;
       }
 

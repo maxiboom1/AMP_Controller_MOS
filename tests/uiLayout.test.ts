@@ -20,7 +20,7 @@ describe("contained table resizing", () => {
   it("clamps Cue/Play expansion against CH minimum and keeps their shared trailing edge fixed", () => {
     const current = fitTableColumns("newsroom", { ...emptyColumnWidths(), newsroom: { state: 100, channel: 112 } }, 800);
     const next = resizeColumnPair("newsroom", current, "state", 2000);
-    expect(next.channel).toBeCloseTo(36);
+    expect(next.channel).toBeCloseTo(54);
     expect(next.state + next.channel).toBeCloseTo(current.state + current.channel);
     expect(Object.values(next).reduce((a, b) => a + b, 0)).toBeCloseTo(800);
     expect(resizeColumnPair("newsroom", current, "channel", 900)).toEqual(current);

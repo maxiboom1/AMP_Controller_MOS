@@ -5,6 +5,7 @@ import { AppController } from "../src/main/appController.js";
 import { defaultPlayerState } from "../src/main/playerState.js";
 import { MosService } from "../src/main/mos/mosService.js";
 import { getMosMessageBody, parseMosXml } from "../src/main/mos/mosXml.js";
+import { assignmentToken } from "../src/shared/operator.js";
 import type {
   AppSettings,
   ChannelId,
@@ -238,6 +239,36 @@ function installInventory(controller: AppController, ...clipNames: string[]): vo
 }
 
 describe("AppController object-only newsroom", () => {
+  it("persists an unassigned Auto hold, advances accepted Play, and bulk-releases without hardware commands", () => {
+    const mos = new FakeMos();
+    mos.status.objects = [object("o1", "ONE"), object("o2", "TWO")];
+    mos.status.rundownStories = [story("s1", "i1", "o1", "ONE"), story("s2", "i2", "o2", "TWO")];
+    const { controller, amp, stored } = createController({ mos });
+    installInventory(controller, "ONE", "TWO");
+    controller.setListContext({ mode: "newsroom", roID: "12" });
+    const [first, second] = controller.snapshot().newsroom.items;
+    controller.setAutoCueHold("newsroom", first.runtimeID, true);
+    expect(stored.itemState["12"][first.runtimeID]).toMatchObject({ autoCueHold: true, assignedChannel: null, loop: false });
+    controller.assignNewsroomStoryChannel(first.runtimeID, "A");
+    controller.playNewsroomStory(first.runtimeID);
+    expect(controller.snapshot().newsroom.selectedStoryId).toBe(second.runtimeID);
+    const rows = controller.snapshot().newsroom.items.map((i) => ({ ...i, id: i.runtimeID }));
+    amp.sent = [];
+    controller.autoAssign({
+      mode: "newsroom",
+      roID: "12",
+      token: assignmentToken(rows),
+      channels: ["B"],
+      fillEmptyOnly: false,
+      skipCued: false,
+      skipPlaying: false,
+      excludeText: ""
+    });
+    expect(amp.sent).toHaveLength(0);
+    expect(controller.snapshot().players.A.loadedPath).toBe("ONE");
+    expect(controller.snapshot().newsroom.items[0]).toMatchObject({ state: "idle", assignedChannel: "B", autoCueHold: true });
+    expect(() => controller.autoAssign({ mode: "newsroom", roID: "other" })).toThrow("List changed");
+  });
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     vi.clearAllTimers();

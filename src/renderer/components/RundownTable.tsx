@@ -9,6 +9,8 @@ import { isLoadedOnAirPlaylistItem } from "../../shared/onAirGuard.js";
 import type { AppSnapshot, InventoryClip, PlaylistItem } from "../../shared/types.js";
 import { classNames } from "../utils.js";
 import { FittedTable } from "./TableHeaders.js";
+import { AutoCueHoldButton } from "./AutoCueHoldButton.js";
+import type { CSSProperties } from "react";
 
 export const RundownTable = memo(
   function RundownTable({
@@ -82,6 +84,7 @@ export const RundownTable = memo(
                   <RundownRow
                     key={item.id}
                     item={item}
+                    playingColor={snapshot.settings.operator?.colorPlayingItems ? snapshot.settings.operator.playingItemColor : undefined}
                     selected={snapshot.state.selectedItemId === item.id}
                     dragging={draggingItemId === item.id}
                     short={isShortClip(item.duration, snapshot.settings.shortClipThresholdSeconds, snapshot.settings.frameRate)}
@@ -115,6 +118,7 @@ export const RundownTable = memo(
 
 const RundownRow = memo(function RundownRow({
   item,
+  playingColor,
   selected,
   dragging,
   short,
@@ -124,6 +128,7 @@ const RundownRow = memo(function RundownRow({
   removeClipFromPlaylist
 }: {
   item: PlaylistItem;
+  playingColor?: string;
   selected: boolean;
   dragging: boolean;
   short: boolean;
@@ -135,6 +140,7 @@ const RundownRow = memo(function RundownRow({
   return (
     <tr
       data-item-id={item.id}
+      style={item.state === "playing" && playingColor ? ({ "--playing-item-color": playingColor } as CSSProperties) : undefined}
       draggable
       title={onAirGuarded && item.assignedChannel ? `OnAir Warning: channel ${item.assignedChannel} is on-air` : undefined}
       className={classNames(
@@ -142,7 +148,8 @@ const RundownRow = memo(function RundownRow({
         dragging && "dragging",
         short && "short-clip",
         !item.online && "offline",
-        onAirGuarded && "on-air-guarded"
+        onAirGuarded && "on-air-guarded",
+        item.state === "playing" && Boolean(playingColor) && "playing-highlight"
       )}
       onClick={() => void window.tria.selectPlaylistItem(item.id)}
       onDragStart={(event) => {
@@ -175,6 +182,12 @@ const RundownRow = memo(function RundownRow({
           feedback={item.loopFeedback}
           label={item.clipName}
           onChange={(enabled) => void window.tria.setLoop(item.id, enabled)}
+        />
+      </td>
+      <td>
+        <AutoCueHoldButton
+          enabled={item.autoCueHold === true}
+          onChange={(enabled) => void window.tria.setAutoCueHold("manual", item.id, enabled)}
         />
       </td>
       <td>{item.state === "idle" ? null : <span className={classNames("state-pill", item.state)}>{item.state.toUpperCase()}</span>}</td>

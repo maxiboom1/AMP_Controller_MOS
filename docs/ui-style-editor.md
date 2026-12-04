@@ -43,7 +43,7 @@ Left/Right arrows (5 px) and Shift+arrows (20 px). Resizing does not invoke sele
 playlist dragging, transport or MOS commands.
 
 Pane widths are shared by modes, while table widths are saved independently. Minimum
-pane widths are 280 px Channels, 160 px sidebar and 380 px center. The displayed pane
+pane widths are 280 px Channels, 160 px sidebar and 442 px center (including Auto and the CH gear). The displayed pane
 sizes clamp to the current window without destroying the saved wider-window choice.
 Table headers and bodies use one fitted template. Moving a boundary changes the
 neighboring pair within their minimum widths, leaving the trailing edge fixed.
@@ -85,12 +85,13 @@ is hidden; its saved value is retained without overriding automatic fitting.
 Typed get/save/reset IPC keeps interface data separate from controller snapshots.
 The renderer changes allowlisted app-shell CSS variables and per-mode column templates.
 Editor and resize-handle keyboard input is isolated from playback shortcuts. AMP/OGP/MOS
-clients are unchanged; transport-state interpretation now requires a loaded ID before
-displaying Playing or Cued. No new polling or transport commands were added.
+styling remains independent of transport. Transport-state interpretation requires a
+loaded ID before displaying Playing or Cued. Version 4.5.0 adds the separately documented
+[Operator and OGP positioning workflow](operator-workflow.md).
 
 Focused tests cover validation, migration/backups, automatic persistence, reset, retry,
 layout bounds and status rendering. An isolated Electron harness uses the real renderer,
 preload and preference store with mocked display snapshots and no production controller.
 It checks both modes at three viewport sizes, pointer/keyboard resizing and alignment,
 status transitions, editor persistence/reset, selected hover, footer and Logging layout.
-Interactive seeking remains deferred.
+The style editor does not send transport commands; interactive seeking is controlled by the channel rail.

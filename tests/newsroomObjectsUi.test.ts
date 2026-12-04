@@ -3,8 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NewsroomRow, NewsroomRundownTable } from "../src/renderer/components/NewsroomRundownTable.js";
 import type { AppSnapshot, NewsroomRundownItem } from "../src/shared/types.js";
+import { defaultSettings } from "../src/main/storage.js";
 describe("object-backed Newsroom", () => {
-  it("keeps object rows in the six-column 2.x layout with state-only transport and assigned channel", () => {
+  it("adds Auto while retaining state-only transport and assigned-channel presentation", () => {
     const row = {
       runtimeID: "r1",
       storyID: "s1",
@@ -21,6 +22,7 @@ describe("object-backed Newsroom", () => {
       state: "idle"
     };
     const snapshot = {
+      settings: defaultSettings,
       mos: {
         selectedRundownSlug: "MOS-TEST",
         selectedRundownId: "12",
@@ -37,6 +39,7 @@ describe("object-backed Newsroom", () => {
       "Story",
       "Clip name",
       "Loop",
+      "Auto",
       "Cue/Play",
       "Ch"
     ]);

@@ -7,8 +7,145 @@ import { defaultPlayerState } from "../src/main/playerState.js";
 import type { AppSettings, AppUpdate, ChannelId, MosStatus, OpenGearStatus, PersistedState, PlayerState } from "../src/shared/types.js";
 import type { LoopController } from "../src/main/loopController.js";
 import type { AmpCommandContext } from "../src/main/amp/ampClient.js";
+import { assignmentToken, DEFAULT_OPERATOR } from "../src/shared/operator.js";
+import type { AutoAssignRequest, PlaylistItem } from "../src/shared/types.js";
 
 const updates = vi.hoisted(() => [] as AppUpdate[]);
+
+describe("4.5 operator transport integration", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+  const row = (id: string, channel: ChannelId = "A"): PlaylistItem => ({
+    id,
+    clipName: id,
+    commandId: id,
+    fullPath: id,
+    folder: "IMPORTS",
+    online: true,
+    loop: false,
+    assignedChannel: channel,
+    state: "idle",
+    duration: "00:00:04:00"
+  });
+  const state = () => ({ playlist: [row("one"), row("two"), row("three", "B")], selectedItemId: "one", selectedFolder: "IMPORTS" });
+  const internal = (c: AppController) =>
+    c as unknown as {
+      players: Record<ChannelId, PlayerState>;
+      loops: LoopController;
+      clipDurations: Map<string, string>;
+      applyTransportStatus(c: ChannelId, p: string): void;
+      applyCurrentTime(c: ChannelId, p: string): void;
+      syncPlaylistChannelState(c: ChannelId, s: string): void;
+    };
+  const prepare = (controller: AppController, channel: ChannelId, id: string) => {
+    const i = internal(controller);
+    i.players[channel] = {
+      ...defaultPlayerState(channel),
+      connection: "connected",
+      currentClip: id,
+      loadedPath: id,
+      state: "cued",
+      repeatMode: 0
+    };
+    i.clipDurations.set(id, "00:00:04:00");
+    vi.spyOn(i.loops, "isLoadedClipConfirmed").mockReturnValue(true);
+    vi.spyOn(i.loops, "feedback").mockReturnValue({ repeatMode: 0, loopSource: "amp", loopPending: false, loopTarget: null });
+  };
+  it("Gang toggles are command-free; only channel Play fans out; list Play advances once", () => {
+    const { controller, amp } = createController(state());
+    controller.setListContext({ mode: "manual", roID: "" });
+    prepare(controller, "A", "one");
+    prepare(controller, "B", "three");
+    for (const c of ["A", "B", "C"] as const) controller.setGang(c, true);
+    expect(amp.sent).toHaveLength(0);
+    controller.playChannel("A");
+    expect(amp.sent.filter((x) => x.command === AMP.PLAY).map((x) => x.channel)).toEqual(["A", "B"]);
+    expect(controller.snapshot().state.selectedItemId).toBe("one");
+    expect(controller.snapshot().status.text).toContain("skipped/unready: C");
+    amp.sent = [];
+    controller.playItem("one");
+    expect(amp.sent.filter((x) => x.command === AMP.PLAY).map((x) => x.channel)).toEqual(["A"]);
+    expect(controller.snapshot().state.selectedItemId).toBe("two");
+    amp.connected.delete("A");
+    controller.playItem("two");
+    expect(controller.snapshot().state.selectedItemId).toBe("two");
+  });
+  it("batch changes release active association without transport and reject stale requests", () => {
+    const { controller, amp } = createController(state());
+    controller.setListContext({ mode: "manual", roID: "" });
+    controller.cueItem("one");
+    amp.sent = [];
+    const request: AutoAssignRequest = {
+      mode: "manual",
+      roID: "",
+      token: assignmentToken(controller.snapshot().state.playlist),
+      channels: ["B"],
+      fillEmptyOnly: false,
+      skipCued: false,
+      skipPlaying: false,
+      excludeText: ""
+    };
+    controller.autoAssign(request);
+    expect(amp.sent).toHaveLength(0);
+    expect(controller.snapshot().players.A.loadedPath).toBe("one");
+    expect(controller.snapshot().state.playlist[0]).toMatchObject({ state: "idle", assignedChannel: "B" });
+    expect(() => controller.autoAssign(request)).toThrow("List changed");
+  });
+  it("seeks with OGP, keeps loop/ownership and rejects stale clip requests", async () => {
+    let finish: () => void = () => {};
+    const ogp = Object.assign(new FakeOpenGear(), {
+      canSeek: vi.fn(() => true),
+      seekPending: vi.fn(() => false),
+      cancelSeek: vi.fn(),
+      seek: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          })
+      )
+    });
+    const { controller, amp } = createController(state(), { openGear: ogp });
+    prepare(controller, "A", "one");
+    controller.cueItem("one");
+    prepare(controller, "A", "one");
+    amp.sent = [];
+    const seeking = controller.seekChannel("A", 500, "one");
+    expect(ogp.seek).toHaveBeenCalledWith("A", "one", 99, 100);
+    finish();
+    await seeking;
+    expect(amp.sent).toHaveLength(0);
+    expect(controller.snapshot().players.A).toMatchObject({ state: "cued", loadedPath: "one", timecode: "00:00:03:24" });
+    expect(controller.snapshot().state.playlist[0].state).toBe("cued");
+    await controller.seekChannel("A", 5, "stale");
+    expect(ogp.seek).toHaveBeenCalledTimes(1);
+  });
+  it("uses actual end feedback to cue the next ready item, and pause cancels it", async () => {
+    const { controller, amp } = createController(state(), { settings: { operator: { ...DEFAULT_OPERATOR, autoCueOnEnd: true } } });
+    controller.setListContext({ mode: "manual", roID: "" });
+    controller.cueItem("one");
+    prepare(controller, "A", "one");
+    internal(controller).clipDurations.set("two", "00:00:04:00");
+    controller.playItem("one");
+    internal(controller).applyTransportStatus("A", "0001000000");
+    internal(controller).applyCurrentTime("A", "24030000");
+    internal(controller).applyTransportStatus("A", "0020000000");
+    amp.sent = [];
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(amp.sent.some((x) => x.label === "cue two")).toBe(true);
+    expect(amp.sent.some((x) => x.command === AMP.PLAY)).toBe(false);
+    controller.playItem("one");
+    internal(controller).applyTransportStatus("A", "0001000000");
+    internal(controller).applyCurrentTime("A", "24030000");
+    internal(controller).applyTransportStatus("A", "0020000000");
+    controller.pauseChannel("A");
+    amp.sent = [];
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(amp.sent.some((x) => x.label === "cue two")).toBe(false);
+  });
+});
 
 vi.mock("electron", () => ({
   app: {
@@ -929,8 +1066,18 @@ describe("AppController transport state", () => {
     });
     const controllerInternals = controller as unknown as {
       applyTallySource: (sourceId: number | null) => void;
+      players: Record<ChannelId, PlayerState>;
+      loops: LoopController;
     };
 
+    controllerInternals.players.A = {
+      ...defaultPlayerState("A"),
+      loadedPath: "ONE",
+      currentClip: "ONE",
+      connection: "connected",
+      state: "cued"
+    };
+    vi.spyOn(controllerInternals.loops, "isLoadedClipConfirmed").mockReturnValue(true);
     controllerInternals.applyTallySource(6);
     controller.playChannel("A");
     controller.pauseChannel("A");
