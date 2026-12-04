@@ -157,6 +157,11 @@
   margin: 0;
   accent-color: #83bbff;
 }
+.style-editor-hint {
+  color: #b0bbc9;
+  margin: 6px 0;
+  font-size: 11px;
+}
 .developer-style-editor input:disabled {
   opacity: 0.45;
 }

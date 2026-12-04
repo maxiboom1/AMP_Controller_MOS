@@ -185,10 +185,10 @@ button {
 }
 
 .players-scroll {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--ui-channel-background);
   scrollbar-width: thin;
   scrollbar-color: #4b4b4b var(--ui-channel-background);
@@ -310,11 +310,11 @@ button {
 .player-panel {
   box-sizing: border-box;
   flex: 1 0 auto;
-  min-height: var(--ui-channel-height);
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ui-channel-gap);
-  padding: var(--ui-channel-padding);
+  gap: var(--fit-channel-gap, var(--ui-channel-gap));
+  padding: var(--fit-channel-padding, var(--ui-channel-padding));
   background: var(--ui-channel-background);
   border-bottom: var(--ui-channel-border-width) solid var(--ui-channel-border);
 }
@@ -328,7 +328,7 @@ button {
 }
 
 .player-head {
-  height: max(var(--ui-channel-head-height), var(--ui-status-height), var(--ui-channel-letter-size));
+  height: var(--fit-head-height, max(var(--ui-channel-head-height), var(--ui-status-height), var(--ui-channel-letter-size)));
   flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
@@ -344,7 +344,7 @@ button {
 
 .player-channel {
   color: var(--ui-channel-letter-color);
-  font-size: var(--ui-channel-letter-size);
+  font-size: var(--fit-letter-size, var(--ui-channel-letter-size));
   line-height: 1;
   font-weight: var(--ui-channel-letter-weight);
 }
@@ -359,7 +359,7 @@ button {
   min-height: 0;
   display: grid;
   align-content: start;
-  gap: var(--ui-channel-gap);
+  gap: var(--fit-channel-gap, var(--ui-channel-gap));
 }
 
 .conn-dot {
@@ -389,7 +389,8 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ui-clip-color);
-  font-size: var(--ui-clip-size);
+  font-size: var(--fit-clip-size, var(--ui-clip-size));
+  line-height: 1.25;
 }
 
 .timecodes {
@@ -405,22 +406,26 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: var(--ui-time-padding-y) var(--ui-time-padding-x);
+  padding: var(--fit-time-padding-y, var(--ui-time-padding-y)) var(--ui-time-padding-x);
   background: var(--ui-time-background-alpha);
-  border: 1px solid var(--ui-time-border);
+  border: var(--fit-time-border-width, 1px) solid var(--ui-time-border);
   border-radius: var(--ui-time-radius);
 }
 
 .timecodes span {
   flex: 0 0 auto;
   color: var(--ui-time-label-color);
-  font-size: var(--ui-time-label-size);
+  font-size: var(--fit-time-label-size, var(--ui-time-label-size));
+  line-height: 1.4;
 }
 
 .timecodes strong {
   color: var(--ui-time-color);
   font-family: Consolas, "Courier New", monospace;
-  font-size: min(var(--ui-time-size), max(1px, calc((100cqw - var(--ui-time-label-size) * 2.5 - 6px) / 6.6)));
+  font-size: min(
+    var(--fit-time-size, var(--ui-time-size)),
+    max(1px, calc((100cqw - var(--fit-time-label-size, var(--ui-time-label-size)) * 2.5 - 6px) / 6.6))
+  );
   font-weight: var(--ui-time-weight);
   line-height: 1.2;
   white-space: nowrap;
@@ -430,14 +435,14 @@ button {
 .clip-position {
   display: flex;
   align-items: center;
-  height: var(--ui-slider-area-height);
+  height: var(--fit-slider-area-height, var(--ui-slider-area-height));
   cursor: default;
 }
 
 .clip-position-track {
   position: relative;
   width: 100%;
-  height: var(--ui-slider-height);
+  height: var(--fit-slider-height, var(--ui-slider-height));
   border-radius: calc(var(--ui-slider-height) / 2);
   background: var(--ui-slider-track);
 }
@@ -453,9 +458,13 @@ button {
 .clip-position-thumb {
   position: absolute;
   top: 50%;
-  left: clamp(calc(var(--ui-slider-thumb-size) / 2), var(--clip-position), calc(100% - var(--ui-slider-thumb-size) / 2));
-  width: var(--ui-slider-thumb-size);
-  height: var(--ui-slider-thumb-size);
+  left: clamp(
+    calc(var(--fit-slider-thumb-size, var(--ui-slider-thumb-size)) / 2),
+    var(--clip-position),
+    calc(100% - var(--fit-slider-thumb-size, var(--ui-slider-thumb-size)) / 2)
+  );
+  width: var(--fit-slider-thumb-size, var(--ui-slider-thumb-size));
+  height: var(--fit-slider-thumb-size, var(--ui-slider-thumb-size));
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--ui-slider-thumb);
@@ -474,7 +483,8 @@ button {
 }
 .player-controls .icon-button {
   width: var(--ui-button-width);
-  height: var(--ui-button-height);
+  height: var(--fit-button-height, var(--ui-button-height));
+  padding: 0;
   background: var(--ui-button-background);
   color: var(--ui-button-color);
   border-color: var(--ui-button-border);
@@ -1682,10 +1692,10 @@ button {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  height: var(--ui-status-height);
+  height: var(--fit-status-height, var(--ui-status-height));
   min-width: var(--ui-status-min-width);
   padding: 0 var(--ui-status-padding);
-  font-size: var(--ui-status-size);
+  font-size: var(--fit-status-size, var(--ui-status-size));
   font-weight: var(--ui-status-weight);
   line-height: 1;
   white-space: nowrap;
@@ -1718,12 +1728,13 @@ button {
 }
 .rundown-table-wrap,
 .newsroom-table-wrap {
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
 }
 .rundown-table,
 .newsroom-table {
-  min-width: var(--table-min-width, 0px);
+  min-width: 0;
+  max-width: 100%;
 }
 .rundown-table th,
 .newsroom-table th {
@@ -1779,4 +1790,37 @@ button {
 }
 .source-pane-resizer {
   right: calc(var(--ui-source-width) - var(--ui-divider-width) / 2 - 4px);
+}
+.player-controls svg {
+  width: var(--fit-button-icon-size, 17px);
+  height: var(--fit-button-icon-size, 17px);
+}
+.players-header::before,
+.players-header::after,
+.inventory-column .section-title::before,
+.inventory-column .section-title::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: var(--ui-column-border-width);
+  background: var(--ui-column-border);
+  pointer-events: none;
+}
+.players-header::before,
+.inventory-column .section-title::before {
+  left: 0;
+}
+.players-header::after,
+.inventory-column .section-title::after {
+  right: 0;
+}
+.rundown-table th,
+.rundown-table td {
+  min-width: 0;
+  overflow: hidden;
+}
+.rundown-table th,
+.newsroom-table th {
+  overflow: visible;
 }

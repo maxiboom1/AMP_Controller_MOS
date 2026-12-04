@@ -106,7 +106,10 @@ export function InterfaceStyleEditor({ state, values, status, onChange, onChange
             {groups.map((group, index) => (
               <details key={group} open={index === 0}>
                 <summary>{group}</summary>
-                {UI_STYLE_CONTROLS.filter((control) => control.group === group).map((control) => (
+                {group === "Channel frame" && (
+                  <p className="style-editor-hint">Four channels share the available height. Spacing adjusts to fit.</p>
+                )}
+                {UI_STYLE_CONTROLS.filter((control) => control.group === group && control.key !== "channel-height").map((control) => (
                   <StyleControl key={control.key} control={control} value={values[control.key] ?? control.default} onChange={onChange} />
                 ))}
               </details>

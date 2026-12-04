@@ -37,16 +37,19 @@ connection data and rundown caches are not changed by interface preferences.
 
 ## Resizing
 
-Drag the Channels/list or list/sidebar boundary, or the right-edge handle of a named
-table column. Utility drag/delete columns remain compact. A focused handle supports
+Drag the Channels/list or list/sidebar boundary, or a handle between named
+table columns. Utility drag/delete columns remain compact. A focused handle supports
 Left/Right arrows (5 px) and Shift+arrows (20 px). Resizing does not invoke selection,
 playlist dragging, transport or MOS commands.
 
 Pane widths are shared by modes, while table widths are saved independently. Minimum
-pane widths are 280 px Channels, 160 px sidebar and 320 px center. The displayed pane
+pane widths are 280 px Channels, 160 px sidebar and 380 px center. The displayed pane
 sizes clamp to the current window without destroying the saved wider-window choice.
-Table headers and bodies use one column template and shared horizontal scrolling
-when needed. Factory reset restores flexible default table columns.
+Table headers and bodies use one fitted template. Moving a boundary changes the
+neighboring pair within their minimum widths, leaving the trailing edge fixed.
+The final CH edge has no draggable handle. Saved widths fit into the available list
+width when the window or sidebars change; no columns overlap the sidebar and no
+horizontal scrollbar is shown. Factory reset restores default column proportions.
 
 ## Separator line
 
@@ -63,7 +66,8 @@ another border against it.
 Each letter is followed by a read-only PLAYING/CUED/IDLE badge, while the existing
 connection circle remains at the right. It consumes the existing PlayerState updates;
 no extra polling or transport/MOS messages are introduced. Paused/stopped loaded
-clips follow the current Cued state. When disconnected, the last-known state is
+clips follow the current Cued state. An empty loaded ID remains Idle even when AMP's
+cue-complete flag remains set after eject. When disconnected, the last-known state is
 subdued and its tooltip identifies the connection condition.
 
 Defaults are 28 px height, 84 px minimum width, 14 px text at weight 600, 8 px horizontal
@@ -71,14 +75,18 @@ padding, 8 px letter gap, 4 px corner radius and a 1 px border. Playing has gree
 Cued yellow fill and Idle a transparent fill following the player background. The
 **Channel status indicator** section exposes dimensions, typography and each state's
 fill/text/border colors. Idle offers Match player background. The channel heading grows
-to fit the badge and cards grow/scroll to keep controls accessible.
+to fit the badge. Four equal channel rows always share the available height. Vertical
+padding, gaps and rail whitespace compress first; if necessary, content sizes scale
+down to keep all four sets of controls visible. The obsolete preferred-height slider
+is hidden; its saved value is retained without overriding automatic fitting.
 
 ## Implementation and validation
 
 Typed get/save/reset IPC keeps interface data separate from controller snapshots.
 The renderer changes allowlisted app-shell CSS variables and per-mode column templates.
-Editor and resize-handle keyboard input is isolated from playback shortcuts. Existing
-AMP/OGP/MOS clients and controller behavior are unchanged.
+Editor and resize-handle keyboard input is isolated from playback shortcuts. AMP/OGP/MOS
+clients are unchanged; transport-state interpretation now requires a loaded ID before
+displaying Playing or Cued. No new polling or transport commands were added.
 
 Focused tests cover validation, migration/backups, automatic persistence, reset, retry,
 layout bounds and status rendering. An isolated Electron harness uses the real renderer,

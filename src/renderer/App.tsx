@@ -7,8 +7,7 @@ import type { AppSettings, AppSnapshot, InventoryClip, PersistedState, PlaylistI
 import { InventoryPanel } from "./components/InventoryPanel.js";
 import { NewsroomRundownTable } from "./components/NewsroomRundownTable.js";
 import { OctopusRundownsPanel } from "./components/OctopusRundownsPanel.js";
-import { PlayerPanel } from "./components/PlayerPanel.js";
-import { ChannelsHeader } from "./components/ChannelsHeader.js";
+import { ChannelsPanel } from "./components/ChannelsPanel.js";
 import type { AppMode } from "./components/ModeSelector.js";
 import { RundownTable } from "./components/RundownTable.js";
 import { SettingsDialog } from "./components/SettingsDialog.js";
@@ -20,7 +19,7 @@ import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
 import { InterfaceStyleEditor } from "./components/InterfaceStyleEditor.js";
 import { useInterfacePreferences } from "./hooks/useInterfacePreferences.js";
-import { clampPaneWidths } from "../shared/uiLayout.js";
+import { clampPaneWidths, MINIMUM_LIST_WIDTH } from "../shared/uiLayout.js";
 import { FACTORY_STYLE_VALUES } from "../shared/uiStyles.js";
 import { InterfaceLayoutContext } from "./components/TableHeaders.js";
 import { ResizeGrip } from "./components/ResizeGrip.js";
@@ -40,8 +39,8 @@ export function App(): ReactElement {
     viewport
   );
   const layoutContext = useMemo(
-    () => ({ widths: styling.columnWidths, resize: styling.resizeColumn }),
-    [styling.columnWidths, styling.resizeColumn]
+    () => ({ widths: styling.columnWidths, resize: styling.resizeColumn, available: viewport - paneSizes.channel - paneSizes.source }),
+    [styling.columnWidths, styling.resizeColumn, viewport, paneSizes.channel, paneSizes.source]
   );
   const [snapshot, setSnapshot] = useState<AppSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -209,14 +208,7 @@ export function App(): ReactElement {
         </header>
 
         <main className="workspace" dir="ltr">
-          <section className="players-column" aria-label="Players">
-            <ChannelsHeader />
-            <div className="players-scroll">
-              {CHANNELS.map((channel) => (
-                <PlayerPanel key={channel} player={snapshot.players[channel]} frameRate={snapshot.settings.frameRate} channel={channel} />
-              ))}
-            </div>
-          </section>
+          <ChannelsPanel players={snapshot.players} frameRate={snapshot.settings.frameRate} values={styling.values} />
 
           {appMode === "manual" ? (
             <RundownTable
@@ -253,7 +245,7 @@ export function App(): ReactElement {
             label="Resize Channels pane"
             value={paneSizes.channel}
             min={280}
-            max={viewport - paneSizes.source - 320}
+            max={viewport - paneSizes.source - MINIMUM_LIST_WIDTH}
             onChange={(width) => styling.change("channel-width", width)}
           />
           <ResizeGrip
@@ -261,7 +253,7 @@ export function App(): ReactElement {
             label="Resize sidebar pane"
             value={paneSizes.source}
             min={160}
-            max={viewport - paneSizes.channel - 320}
+            max={viewport - paneSizes.channel - MINIMUM_LIST_WIDTH}
             direction={-1}
             onChange={(width) => styling.change("source-width", width)}
           />

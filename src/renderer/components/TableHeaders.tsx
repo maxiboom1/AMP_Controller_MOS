@@ -1,31 +1,58 @@
-import { createContext, useContext, type CSSProperties, type ReactElement } from "react";
-import { emptyColumnWidths, TABLE_COLUMNS, tableLayout, type ColumnWidths, type TableMode } from "../../shared/uiLayout.js";
+import { createContext, useContext, useMemo, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import {
+  emptyColumnWidths,
+  TABLE_COLUMNS,
+  fitTableColumns,
+  minimumTableWidth,
+  resizeColumnPair,
+  type ColumnWidths,
+  type TableMode
+} from "../../shared/uiLayout.js";
 import { ResizeGrip } from "./ResizeGrip.js";
 
-export const InterfaceLayoutContext = createContext<{ widths: ColumnWidths; resize: (mode: TableMode, id: string, width: number) => void }>(
-  { widths: emptyColumnWidths(), resize: () => {} }
-);
-export function useTableLayout(mode: TableMode): CSSProperties {
-  const { widths } = useContext(InterfaceLayoutContext);
-  const layout = tableLayout(mode, widths);
-  return { "--table-columns": layout.template, "--table-min-width": `${layout.minWidth}px` } as CSSProperties;
+export const InterfaceLayoutContext = createContext<{
+  widths: ColumnWidths;
+  available: number;
+  resize: (mode: TableMode, widths: Record<string, number>) => void;
+}>({ widths: emptyColumnWidths(), available: minimumTableWidth("newsroom"), resize: () => {} });
+export function FittedTable({
+  mode,
+  className,
+  label,
+  children
+}: {
+  mode: TableMode;
+  className: string;
+  label?: string;
+  children: ReactNode;
+}): ReactElement {
+  const { widths, available } = useContext(InterfaceLayoutContext);
+  const fitted = useMemo(() => fitTableColumns(mode, widths, available), [mode, widths, available]);
+  // Percent tracks stay inside the table even before a window resize is rendered.
+  const template = TABLE_COLUMNS[mode].map((column) => `${(fitted[column.id] / Math.max(1, available)) * 100}%`).join(" ");
+  return (
+    <table className={className} aria-label={label} style={{ "--table-columns": template } as CSSProperties}>
+      <TableHeaders mode={mode} fitted={fitted} />
+      {children}
+    </table>
+  );
 }
-export function TableHeaders({ mode }: { mode: TableMode }): ReactElement {
-  const { widths, resize } = useContext(InterfaceLayoutContext);
+function TableHeaders({ mode, fitted }: { mode: TableMode; fitted: Record<string, number> }): ReactElement {
+  const { resize } = useContext(InterfaceLayoutContext);
   return (
     <thead>
       <tr>
-        {TABLE_COLUMNS[mode].map((column) => (
+        {TABLE_COLUMNS[mode].map((column, index, columns) => (
           <th key={column.id}>
             <span>{column.label}</span>
-            {column.resizable && (
+            {column.resizable && columns[index + 1]?.resizable && (
               <ResizeGrip
                 className="column-resizer"
                 label={`Resize ${mode} ${column.label} column`}
-                value={widths[mode][column.id] ?? column.width ?? column.min}
+                value={fitted[column.id]}
                 min={column.min}
-                max={2000}
-                onChange={(width) => resize(mode, column.id, width)}
+                max={fitted[column.id] + fitted[columns[index + 1].id] - columns[index + 1].min}
+                onChange={(width) => resize(mode, resizeColumnPair(mode, fitted, column.id, width))}
               />
             )}
           </th>

@@ -463,6 +463,46 @@ describe("openGear inventory integration", () => {
 });
 
 describe("AppController transport state", () => {
+  it("keeps an ejected channel Idle through sticky cue/play flags and stale cue replies", () => {
+    const { controller, amp } = createController({
+      selectedFolder: "IMPORTS",
+      selectedItemId: "1",
+      playlist: [
+        {
+          id: "1",
+          clipName: "CLIP",
+          commandId: "CLIP",
+          folder: "IMPORTS",
+          fullPath: "IMPORTS/CLIP",
+          online: true,
+          loop: false,
+          assignedChannel: "A",
+          state: "idle"
+        }
+      ]
+    });
+    controller.cueItem("1");
+    const stale = amp.sent.findLast((message) => message.context.scope === "loop-cue")!.context;
+    controller.ejectChannel("A");
+    const sent = amp.sent.length;
+    for (let index = 0; index < 6; index++) {
+      amp.emit("message", "A", { code: "7f20", payloadHex: "0020010000" });
+      expect(controller.snapshot().players.A.state).toBe("idle");
+      amp.emit("message", "A", { code: AMP.NO_ID_LOADED_RETURN });
+      amp.emit("message", "A", { code: "7f20", payloadHex: "0001010000" });
+      amp.emit("message", "A", { code: AMP.ID_LOADED_RETURN, payloadHex: "0004434c4950" }, stale);
+      expect(controller.snapshot().players.A).toMatchObject({ state: "idle", currentClip: "", loadedPath: "" });
+    }
+    expect(amp.sent).toHaveLength(sent);
+    expect(controller.snapshot().state.playlist[0].state).toBe("idle");
+    controller.cueItem("1");
+    const fresh = amp.sent.findLast((message) => message.context.scope === "loop-cue")!.context;
+    amp.emit("message", "A", { code: AMP.ID_LOADED_RETURN, payloadHex: "0004434c4950" }, fresh);
+    amp.emit("message", "A", { code: "7f20", payloadHex: "0001000000" });
+    expect(controller.snapshot().players.A.state).toBe("playing");
+    amp.emit("message", "A", { code: "7f20", payloadHex: "0020010000" });
+    expect(controller.snapshot().players.A.state).toBe("cued");
+  });
   it("projects only the confirmed loaded clip's exact cached duration without commands or persistence", () => {
     const { controller, amp, stored } = createController({ playlist: [], selectedItemId: null, selectedFolder: "IMPORTS" });
     const internal = controller as unknown as {

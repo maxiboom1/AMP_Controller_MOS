@@ -1182,7 +1182,8 @@ export class AppController {
       return;
     }
 
-    const state = status.play ? "playing" : status.cueComplete || this.players[channel].currentClip ? "cued" : "idle";
+    // Cue-complete can remain set after eject; it does not prove an ID is loaded.
+    const state = !this.players[channel].loadedPath ? "idle" : status.play ? "playing" : "cued";
     this.players[channel] = { ...this.players[channel], state };
     this.loops.status(channel, status.busy, status.loop, context);
 

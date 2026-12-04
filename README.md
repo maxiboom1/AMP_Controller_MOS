@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.4.0`
+Version: `4.4.1`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -75,9 +75,9 @@ Select **Manual** or **Newsroom** with the dropdown at the right end of the side
 
 Channels use plain A–D letters followed by larger **PLAYING**, **CUED** and **IDLE** badges. Playing is green, Cued yellow, and Idle follows the card background with a visible border. They display existing channel state; paused/stopped loaded clips use Cued. Disconnected channels show subdued last-known status with an explanatory tooltip. The connection circle and on-air letter warning remain separate. Badges have no transport action.
 
-The factory appearance uses the operator's selected styling: 332 px Channels, 300 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Cards honor their preferred height and grow to fit content; shorter windows scroll channels so controls stay accessible. The footer owns one continuous bottom-workspace divider.
+The factory appearance uses the operator's selected styling: 332 px Channels, 300 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Four equal channel rows always fit the available height. Spacing reduces first; unusually large styling scales down only when necessary to keep content and transport controls visible. The footer owns one continuous bottom-workspace divider, and both side sections have vertical separators in the second bar.
 
-Drag the vertical pane boundaries or the handles at the right edge of named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. Widths save automatically; Manual and Newsroom table widths are independent. Panes retain minimum sizes and tables scroll horizontally when needed. Full-name hover text remains available for truncated entries.
+Drag the vertical pane boundaries or the handles between named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. A boundary changes its two neighboring widths while the trailing edge stays fixed. Widths save automatically; Manual and Newsroom preferences are independent. All columns fit inside the list pane, including after sidebar resizing; there is no horizontal scrollbar. Pane boundaries reserve at least 380 px for the list. Full-name hover text remains available for truncated entries.
 
 Each channel's rail shows live position using its confirmed loaded clip's cached duration and the same smoothed TC sample as the numbers above it. It holds while paused/cued, follows later feedback when looping, and becomes unavailable when disconnected or duration/TC is unknown. This is a read-only display: clicking or dragging does not seek or send transport commands. No additional AMP polling or saved configuration is introduced. Interactive seeking remains a separate future feature.
 
@@ -172,6 +172,14 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.4.1 — 2026-12-04
+
+- Fixed eject-state flicker: a sticky AMP cue-complete flag no longer changes an empty channel from Idle to Cued. Loaded-clip play/pause feedback and cue/loop sequencing remain intact.
+- Constrained table resizing to neighboring column pairs, locked the trailing edge, and fitted saved widths to the current pane. Sidebar resizing preserves the list's minimum width; horizontal scrolling is removed.
+- Fitted all four channels to equal-height rows. Spacing adapts first, with content scaling only when required by dense styles or smaller windows; transport controls remain visible.
+- Added second-bar vertical separators at both side sections, using the existing separator style controls.
+- Validation: 81 focused controller/loop, preference, layout, player and shortcut tests, scoped lint/format, production build and unpacked-package checks. Offline rendering used the operator's saved appearance at 1920×1080, 1920×1049, 1366×900 and 1120×720; tested drag/keyboard limits, sidebar boundaries and enlarged editor settings. No full suite or production playback test.
 
 ### 4.4.0 — 2026-12-04
 

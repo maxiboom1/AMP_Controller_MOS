@@ -13,7 +13,7 @@ import {
   uiStyleVariables
 } from "../src/shared/uiStyles.js";
 import { UI_FACTORY_VALUES } from "../src/shared/uiFactoryValues.js";
-import { clampPaneWidths, sanitizeColumnWidths, tableLayout } from "../src/shared/uiLayout.js";
+import { clampPaneWidths, sanitizeColumnWidths, fitTableColumns } from "../src/shared/uiLayout.js";
 
 const ipc = vi.hoisted(() => ({ handle: vi.fn() }));
 vi.mock("electron", () => ({ ipcMain: ipc }));
@@ -155,15 +155,15 @@ describe("resizable layouts", () => {
       newsroom: { story: 200, clip: Infinity, channel: -1 }
     });
     expect(widths).toEqual({ manual: { clip: 500 }, newsroom: { story: 200 } });
-    expect(tableLayout("manual", widths).template).toContain("500px");
-    expect(tableLayout("newsroom", widths).template).toContain("200px");
-    expect(tableLayout("manual", widths).minWidth).toBe(716);
+    expect(fitTableColumns("manual", widths, 716).clip).toBe(500);
+    expect(fitTableColumns("newsroom", widths, 800).story).toBeGreaterThanOrEqual(64);
+    expect(widths.newsroom.story).toBe(200);
   });
   it("clamps pane sizes while preserving room for the central table", () => {
     expect(clampPaneWidths(332, 300, 1120)).toEqual({ channel: 332, source: 300 });
     const result = clampPaneWidths(900, 900, 1120);
     expect(result.channel).toBeGreaterThanOrEqual(280);
     expect(result.source).toBeGreaterThanOrEqual(160);
-    expect(result.channel + result.source).toBeLessThanOrEqual(800);
+    expect(result.channel + result.source).toBeLessThanOrEqual(740);
   });
 });

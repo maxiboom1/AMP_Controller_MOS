@@ -8,7 +8,7 @@ import { reorderPlaylist } from "../../shared/listState.js";
 import { isLoadedOnAirPlaylistItem } from "../../shared/onAirGuard.js";
 import type { AppSnapshot, InventoryClip, PlaylistItem } from "../../shared/types.js";
 import { classNames } from "../utils.js";
-import { TableHeaders, useTableLayout } from "./TableHeaders.js";
+import { FittedTable } from "./TableHeaders.js";
 
 export const RundownTable = memo(
   function RundownTable({
@@ -72,8 +72,7 @@ export const RundownTable = memo(
             }
           }}
         >
-          <table className="rundown-table" style={useTableLayout("manual")}>
-            <TableHeaders mode="manual" />
+          <FittedTable mode="manual" className="rundown-table">
             <tbody>
               {snapshot.state.playlist.map((item) => {
                 const player = item.assignedChannel ? snapshot.players[item.assignedChannel] : null;
@@ -94,7 +93,7 @@ export const RundownTable = memo(
                 );
               })}
             </tbody>
-          </table>
+          </FittedTable>
         </div>
       </section>
     );

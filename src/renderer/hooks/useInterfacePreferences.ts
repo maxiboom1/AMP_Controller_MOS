@@ -58,11 +58,11 @@ export function useInterfacePreferences() {
   );
   const change = useCallback((key: string, value: string | number) => changeMany({ [key]: value }), [changeMany]);
   const resizeColumn = useCallback(
-    (mode: TableMode, id: string, width: number) => {
+    (mode: TableMode, widths: Record<string, number>) => {
       save(
         sanitizeInterfacePreferences({
           ...latest.current,
-          columnWidths: { ...latest.current.columnWidths, [mode]: { ...latest.current.columnWidths[mode], [id]: width } }
+          columnWidths: { ...latest.current.columnWidths, [mode]: widths }
         })
       );
     },
