@@ -3,15 +3,15 @@
   "capturedDate": "2026-12-04",
   "status": "preview-only",
   "channelDesign": {
-    "preview": { "state": "Playing", "channel": "C", "connection": "Connected" },
+    "preview": { "state": "Playing", "channel": "B", "connection": "Connected" },
     "frame": {
-      "width": 360,
+      "width": 320,
       "height": 224,
       "padding": 10,
       "gap": 16,
-      "background": "#2f2e34",
+      "background": "#131816",
       "playingBackground": "#26332e",
-      "border": "#212121"
+      "border": "#191A24"
     },
     "header": { "height": 24, "size": 20, "color": "#ffffff", "weight": "400" },
     "clip": { "size": 16, "color": "#eeeeee" },
@@ -41,5 +41,24 @@
       "radius": 4,
       "eject": "#dc8383"
     }
+  },
+  "applicationDesign": {
+    "previewMode": "Newsroom",
+    "layout": { "sourceWidth": 208, "divider": 2, "dividerColor": "#191A24", "background": "#212121", "text": "#eeeeee" },
+    "top": { "height": 38, "background": "#1a1a1a", "color": "#eeeeee", "border": "#343434", "size": 12 },
+    "section": { "height": 36, "background": "#1f1f1f", "color": "#a5a2a2", "border": "#343434", "size": 12, "padding": 10 },
+    "list": {
+      "height": 42,
+      "background": "#212121",
+      "color": "#eeeeee",
+      "size": 12,
+      "clipSize": 12,
+      "border": "#1D1D25",
+      "selection": "#1d3a37",
+      "selectionBorder": "#008E63"
+    },
+    "source": { "height": 34, "background": "#1a1a1a", "color": "#eeeeee", "size": 12, "selection": "#1d3a37" },
+    "footer": { "height": 26, "background": "#1a1a1a", "color": "#9a9a9f", "border": "#343434", "size": 11 },
+    "modeSelector": { "type": "compact-dropdown", "location": "second-bar-channels-section", "confirmedDate": "2026-12-04" }
   }
 }

@@ -7,6 +7,9 @@ application layout or connect the proposed slider to AMP during this checkpoint.
 On 2026-12-04 the operator requested retaining their selected channel values,
 reducing TC font weight, and extending the adjustable preview to the full UI.
 This remains a design-only checkpoint.
+The next checkpoint is documented in [the implementation plan](ui-4.2.0-implementation-plan.md).
+It recommends live read-only progress in 4.2.0 and interactive seeking separately;
+no application implementation has started.
 
 ## Overall layout, for later implementation
 
@@ -73,10 +76,11 @@ iteration before implementing 4.2.0; retain the established MOS/AMP/OGP foundati
 
 ## Selected values retained on 2026-12-04
 
-The operator's submitted choices are recorded in
-[ui-4.2.0-design-values.json](ui-4.2.0-design-values.json). Retain every submitted
-value; the only requested follow-up change is reducing TC/REM font weight from
-600 to **400 (regular)**, with an adjustable weight control added to both previews.
+The initial channel-only choices are listed below. The only requested follow-up
+font change was TC/REM weight from 600 to **400 (regular)**, with an adjustable
+weight control added to both previews. Later full-window edits supersede width
+and colors as described in the planning checkpoint below; the latest authoritative
+values are in [ui-4.2.0-design-values.json](ui-4.2.0-design-values.json).
 
 - Preview sample: channel C, Playing, Connected.
 - Channel frame: 360 px wide, 224 px minimum height, 10 px equal padding and
@@ -98,11 +102,28 @@ for preview mode, pane dimensions, bar heights and colors, table rows/selections
 sidebar and footer styling. Preview-only selection of rows and modes stays local.
 
 There is no Manual/Newsroom switch in the top bar; mode selection in this design
-exercise is a preview control outside the depicted application. Its eventual
-in-app placement is still undecided. The Newsroom lineup-name/refresh strip is
+exercise is a preview control outside the depicted application. Its in-app
+placement was subsequently confirmed for the implementation plan below. The Newsroom lineup-name/refresh strip is
 removed from the middle header; the source/sidebar refresh stays in the right
 section. At desktop width the three header sections align with the three content
 panes under one continuous bottom border. Smaller conversation widths reflow the
 preview to keep controls and text readable, without changing selected desktop
 dimensions. Refresh, transport, connection and slider controls do not contact
 devices. No production UI, executable, settings or playback logic is changed.
+
+## Latest full-window edits and implementation planning
+
+The later full-window submission selects sample channel B, 320 px channels,
+#131816 idle/cued backgrounds, #191A24 channel/pane dividers, #1D1D25 playlist-row
+separators and #008E63 selection outlines. Other selected channel values stay
+unchanged, including green 15 px TC/REM with weight 400. Application bar, sidebar,
+list and footer values are now retained alongside channel values in the JSON.
+Sample channels/modes are demonstration data, not startup playback defaults.
+
+The operator explicitly chose a **compact Manual/Newsroom dropdown in the second
+bar's Channels section**. This resolves the earlier placement question.
+
+The implementation plan recommends UI plus live read-only position feedback for
+4.2.0. This is a proposed extension to the appearance-only slider scope; interactive
+seek commands remain deferred. The proposal does not authorize application code
+changes or live transport tests by itself. Runtime version remains 4.1.4.

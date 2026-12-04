@@ -143,10 +143,12 @@ See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octop
 
 ## Planned UI work
 
-See [4.2.0 requirements](docs/ui-4.2.0-requirements.md). Currently in
-channel and full-window design exploration only; the application remains 4.1.4.
-The selected channel values, including regular-weight green timecodes, are
-recorded in [the design values](docs/ui-4.2.0-design-values.json).
+The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md) recommends
+the agreed UI plus a live read-only position display, with interactive seeking
+planned separately. The mode dropdown is confirmed for the second bar's Channels
+section. See [requirements](docs/ui-4.2.0-requirements.md) and the latest
+[selected design values](docs/ui-4.2.0-design-values.json). This is planning only;
+the application remains 4.1.4.
 
 ## Changelog
 
