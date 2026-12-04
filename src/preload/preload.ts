@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { AppApi, AppSettings, AppUpdate, NewsroomItemTarget, ChannelId, PersistedState } from "../shared/types.js";
 
 const api: AppApi = {
+  getDeveloperStyles: () => ipcRenderer.invoke("developerStyles:get"),
+  saveDeveloperStyles: (values) => ipcRenderer.invoke("developerStyles:save", values),
   getSnapshot: () => ipcRenderer.invoke("app:getSnapshot"),
   saveSettings: (settings: AppSettings) => ipcRenderer.invoke("app:saveSettings", settings),
   connect: () => ipcRenderer.invoke("app:connect"),

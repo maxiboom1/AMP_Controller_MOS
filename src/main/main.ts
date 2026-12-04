@@ -10,6 +10,8 @@ import { focusExistingWindow } from "./singleInstance.js";
 import { AppStorage } from "./storage.js";
 import { withShutdownNotice } from "./shutdownNotice.js";
 import { TallyListener } from "./tally/tallyListener.js";
+import { DeveloperStyles } from "./developerStyles.js";
+import { installDeveloperStyleIpc } from "./developerStyleIpc.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -18,6 +20,7 @@ let controller: AppController | null = null;
 let closeConfirmationOpen = false;
 let confirmedClose = false;
 let loggerInstance: AppLogger | null = null;
+let developerStyles: DeveloperStyles | null = null;
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
@@ -27,6 +30,11 @@ async function createWindow(): Promise<void> {
   await logger.init();
 
   const storage = new AppStorage();
+  if (!developerStyles) {
+    developerStyles = new DeveloperStyles(app.getPath("userData"));
+    await developerStyles.initialize();
+    installDeveloperStyleIpc(developerStyles);
+  }
   const amp = new AmpClient(logger);
   const tally = new TallyListener();
   const mos = new MosService(storage.getSettings(), logger, {
@@ -80,6 +88,7 @@ async function createWindow(): Promise<void> {
         if (result.response === 0 && mainWindow) {
           await withShutdownNotice(mainWindow, async () => {
             await controller?.shutdown();
+            await developerStyles?.flush();
             await logger.flush();
           });
           confirmedClose = true;
@@ -141,6 +150,7 @@ if (!hasSingleInstanceLock) {
 
   app.on("window-all-closed", async () => {
     await controller?.shutdown();
+    await developerStyles?.flush();
     await loggerInstance?.flush();
     if (process.platform !== "darwin") {
       app.quit();

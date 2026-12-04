@@ -17,8 +17,11 @@ import { useNewsroomShortcuts, usePlaylistShortcuts, useSelectedItemAutoScroll }
 import { subscribeToSnapshots } from "./snapshotSubscription.js";
 import { deriveMosUiState } from "./mosUiState.js";
 import { classNames } from "./utils.js";
+import { DeveloperStyleEditor } from "./components/DeveloperStyleEditor.js";
+import { useDeveloperStyles } from "./hooks/useDeveloperStyles.js";
 
 export function App(): ReactElement {
+  const styling = useDeveloperStyles();
   const [snapshot, setSnapshot] = useState<AppSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftSettings, setDraftSettings] = useState<AppSettings | null>(null);
@@ -150,7 +153,7 @@ export function App(): ReactElement {
   const selectedRundownOffline = Boolean(selectedRundown && !selectedRundown.online);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" style={styling.style}>
       <header className="top-bar">
         <div className="top-left">
           <div className="brand">TRIA AMP CONTROLLER</div>
@@ -248,6 +251,16 @@ export function App(): ReactElement {
         </div>
       </footer>
 
+      {styling.state?.enabled && (
+        <DeveloperStyleEditor
+          state={styling.state}
+          values={styling.values}
+          status={styling.status}
+          onChange={styling.change}
+          onReset={styling.reset}
+          onRetry={styling.retry}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           settings={draftSettings}

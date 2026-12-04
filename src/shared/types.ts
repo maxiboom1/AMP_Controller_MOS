@@ -272,6 +272,8 @@ export interface AmpParsedMessage {
 }
 
 export interface AppApi {
+  getDeveloperStyles: () => Promise<import("./uiStyles.js").DeveloperStyleState>;
+  saveDeveloperStyles: (values: import("./uiStyles.js").UiStyleValues) => Promise<void>;
   getSnapshot: () => Promise<AppSnapshot>;
   saveSettings: (settings: AppSettings) => Promise<void>;
   connect: () => Promise<void>;

@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.2.0`
+Version: `4.3.0`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -10,6 +10,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Asynchronous openGear inventory updates with automatic AMP fallback.
 - Incremental inventory and rundown updates, cached durations, and independent player timecode displays.
 - Live read-only clip-position rails driven by confirmed clip duration and the existing timecode display.
+- Developer-only floating style editor with live changes and persistent local styling, hidden unless `devmode` is enabled in a config file.
 - Manual rundown creation from Tria clip inventory.
 - Clip cue, play, pause, eject, loop, channel assignment, and keyboard shortcuts.
 - TSL tally listener with on-air warning support.
@@ -98,6 +99,12 @@ Writes are buffered, ordered and asynchronous; shutdown flushes pending records.
 
 ## Development
 
+The [developer style editor](docs/ui-style-editor.md) is available in the real app,
+including the unpacked executable. Create `%APPDATA%\amp-controller-mos\developer-tools.json`
+with `{"devmode": true}` and restart to reveal it. Adjust the full workspace live;
+styles save separately from playback/MOS settings and remain active when developer
+mode is off. Missing/false developer configuration hides the editor by default.
+
 Install dependencies:
 
 ```powershell
@@ -158,6 +165,14 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.3.0 — 2026-12-04
+
+- Added a draggable, collapsible developer style editor for the real UI, gated by a startup-only `developer-tools.json` flag; operator Settings has no developer toggle.
+- Added live full-workspace color, dimension, spacing and font-weight controls, including regular TC/REM weight. Release defaults and operational warning/state colors are preserved.
+- Saved validated overrides in a separate local file with ordered atomic writes, normal-close flushing, error/retry feedback and reset to release defaults. Saved styling stays active when the editor is hidden.
+- Isolated editor keyboard input from playback shortcuts. AMP/OGP/MOS, assignments and the read-only rail retain their existing behavior; interactive seeking remains deferred.
+- Validation: 35 focused style/persistence and affected renderer/shortcut tests, TypeScript, scoped lint/format, production build and unpacked-package verification. Isolated Electron rendering checked all 75 controls present, live edits, save failure/retry, dragging, collapse/expand, keyboard isolation, persistence with the flag off and reset. The default workspace passed both modes at three window sizes. No production playback or full regression cycle.
 
 ### 4.2.0 — 2026-12-04
 

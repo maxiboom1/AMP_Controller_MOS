@@ -1,0 +1,144 @@
+/* The editor deliberately has its own palette and metrics, independent of edited app styles. */
+.developer-style-editor {
+  position: fixed;
+  z-index: 8;
+  width: min(350px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #555d6b;
+  border-radius: 9px;
+  background: #20242c;
+  color: #eef1f6;
+  font:
+    12px/1.4 "Segoe UI",
+    sans-serif;
+  text-align: left;
+  box-shadow: 0 12px 40px #0009;
+}
+.style-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #2b323e;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+.style-editor-heading strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.style-editor-heading span {
+  display: block;
+  color: #b0bbc9;
+  font-size: 11px;
+}
+.developer-style-editor button,
+.developer-style-editor select,
+.developer-style-editor input[type="text"] {
+  box-sizing: border-box;
+  min-height: 28px;
+  border: 1px solid #596373;
+  border-radius: 4px;
+  background: #303845;
+  color: #eef1f6;
+  padding: 3px 7px;
+  font: inherit;
+}
+.developer-style-editor button {
+  cursor: pointer;
+}
+.developer-style-editor :focus-visible {
+  outline: 2px solid #79b4ff;
+  outline-offset: 1px;
+}
+.style-editor-heading button {
+  width: 28px;
+  padding: 0;
+  font-size: 18px;
+}
+.style-editor-body {
+  max-height: 56vh;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 0 12px;
+}
+.style-editor-body details {
+  border-bottom: 1px solid #39414f;
+  padding: 7px 0;
+}
+.style-editor-body summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.style-editor-control {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 168px;
+  gap: 8px;
+  align-items: center;
+  margin: 9px 0;
+}
+.style-editor-control label {
+  color: #d0d8e5;
+}
+.style-editor-range,
+.style-editor-color {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+.style-editor-range input {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  accent-color: #83bbff;
+}
+.style-editor-range output {
+  min-width: 43px;
+  text-align: right;
+  color: #a9d0ff;
+  font-variant-numeric: tabular-nums;
+}
+.style-editor-color input[type="color"] {
+  width: 34px;
+  height: 27px;
+  flex-shrink: 0;
+  padding: 1px;
+  border: 1px solid #596373;
+  background: transparent;
+  cursor: pointer;
+}
+.style-editor-color input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  font-family: Consolas, monospace;
+}
+.style-editor-footer {
+  padding: 10px 12px;
+  border-top: 1px solid #414b5b;
+}
+.style-editor-footer p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.style-editor-footer div {
+  display: flex;
+  gap: 8px;
+}
+.style-editor-footer small {
+  display: block;
+  margin-top: 8px;
+  color: #b0bbc9;
+  font-size: 11px;
+}
+.style-editor-error {
+  color: #ffb1a9;
+}
