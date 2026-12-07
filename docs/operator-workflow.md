@@ -8,6 +8,8 @@ Startup selects Newsroom. Empty states span every fitted column. Accepted playli
 
 Each channel has a bottom-right Gang chain toggle. Membership starts off and is not saved. A Play click on an enabled member, or that channel's Play shortcut, sends independent AMP Play commands to the already-loaded ready members. Empty/disconnected/unconfirmed channels and pending loop/seek operations are skipped and reported. The group does not load clips, synchronize timecodes or promise frame-locked starts. Playlist Play, cue, pause, eject, loop and seeking are not ganged. Native persistent Tria gang settings are not changed.
 
+**Tria Explorer Chain is a separate server setting.** Keep it off on channels that require independent OGP seeks. Ross documents that Explorer Chain duplicates transport commands, including positioning, between its members; see [Channel Transport Control](https://help.rossvideo.com/tria-uhd/Topics/Operation/Server/Transport/Transport.html). Both C/D native `ganged` flags were enabled during the reported linked OGP movement. Disabling those flags restored independent operation without changing the controller's Gang membership. The app neither enables nor clears native Chain automatically.
+
 Settings → Shortcuts adds channel Play A–D, initially F1–F4. Existing custom shortcuts win over new defaults; a conflicting new default is left blank. New duplicate bindings are suppressed. Auto off defaults to **O** (`KeyO`) and toggles the selected Manual/Newsroom item’s hold flag without sending transport commands; an existing conflicting binding is preserved and leaves the new default unassigned. Backspace/Delete clears a channel binding. Editing, modal dialogs, sliders, resize handles and repeated transport keydown events cannot trigger channel Play.
 
 ## Operator settings
@@ -60,3 +62,26 @@ The first stop confirmation attempt correctly timed out before issuing position:
 The operator confirmed every available clip starts at 00:00:00:00. The live acceptance therefore covers the current zero-based library. A nonzero-source-TC fixture was unavailable and remains untested; native position requests deliberately contain no source-TC offset. Loop-on was not changed or exercised live; repeat-off was retained, and offline transactions never write repeat preferences.
 
 Do not launch the normal controller's multi-channel Connect sequence for isolated acceptance: its existing initial eject behavior affects all channels. The hardware harness used the compiled OGP client alone with the operator's preloaded clip, verified clip identity/native gang before every action, and read the actual native clip length. Future tests require an operator-designated free channel/clip window.
+
+### Four-channel hardware check — 2026-12-07
+
+The operator explicitly authorized cueing four different clips and testing every slider on the configured Tria. The installed **4.5.4** app was used for the final cues, channel Play clicks and mouse drags; a separate read-only OGP observer checked actual per-channel feedback.
+
+| Channel | AMP duration at 25 fps | Native length |
+| ------- | ---------------------- | ------------- |
+| A       | `00:00:44:10`          | 2220          |
+| B       | `00:00:36:05`          | 1810          |
+| C       | `00:00:41:07`          | 2065          |
+| D       | `00:00:40:00`          | 2000          |
+
+Exact clip IDs are retained in the local acceptance evidence.
+
+The reported C/D coupling came from native `mira.channel.2.ganged=1` and `mira.channel.3.ganged=1`, while the controller's own Gang buttons were off. Setting just those two native flags to zero left clip identities, positions, stopped state and repeat unchanged. Subsequent C and D seeks in both directions affected only the requested channel. This configuration correction requires no new runtime release.
+
+Fourteen slider transactions passed: three each on A/B and four each on C/D. Targets covered the beginning and multiple interior positions, including about 90% on D. Every channel was also played and then stopped by dragging its slider. Fresh native reads verified the other three channels' clip IDs, speeds and positions stayed unchanged after each move. All four rails remained draggable, and settled UI positions matched hardware readback without observed snap-back. No seek failure or display-confirmation timeout occurred.
+
+The application log contains 28 transport writes for those seeks: one speed-zero write and one position write per transaction, each addressed to the intended channel. Stop-write to confirmed stopped-position latency was **6-94 ms**, averaging **51 ms**. These are live main-process/hardware confirmation measurements, separate from desktop automation and screenshot capture time. There was no fixed 1.5-second confirmation hold.
+
+All four clips were left cued/stopped at position zero. Repeat remained disabled on A/B and enabled on C/D. Native Chain remained off on all four, the original rundown selection and shortcut bindings were restored, and temporary AMP/OGP Debug logging returned to Normal. The read-only observer was disconnected. Evidence remains local in the worktree's `.tools/four-channel-native-gang-fix.json` and `.tools/four-channel-live-acceptance.json`, with the daily application log. No full regression cycle or independent output-monitor inspection was performed; source timecodes remain zero-based as confirmed by the operator.
+
+Use the running controller for future multi-channel checks. An additional AMP control connection can displace its existing channel sessions; a separate OGP observer can obtain read-only verification without doing so.

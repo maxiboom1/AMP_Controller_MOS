@@ -84,6 +84,8 @@ The app starts in **Newsroom**. Until selection, the list shows **Select a rundo
 
 Each channel's rail shows live position using its confirmed loaded clip's cached duration and the existing TC display. With supported OGP positioning available, drag to preview a target TC, then release to stop and seek. Escape cancels. Keyboard arrows/Home/End preview a target; Enter commits. The submitted target stays visible until its confirmed stopped-position snapshot arrives; older feedback cannot expose the pre-seek thumb position. A seek never resumes playback. Each channel also has Rewind to Start, which seeks to frame zero and leaves the clip stopped/cued. Unknown duration, unconfirmed clip, pending loop operation or unavailable OGP positioning leaves the rail read-only. Existing on-air warnings remain visible and do not block an intentional seek.
 
+Keep **Tria Explorer Chain** off on channels that must seek independently. Its native chain can duplicate OGP position changes across linked channels. This is separate from the controller's session-only Gang Play button; the app does not automatically change the server's Chain setting. See the [four-channel hardware check](docs/operator-workflow.md#four-channel-hardware-check--2026-12-07).
+
 The bottom-right chain button enables **Gang** for that channel, session-only. A channel Play click or channel Play shortcut dispatches Play to the already-loaded, ready members of its group, reporting skipped/unready channels. Playlist Play remains independent and advances selection to the following displayed row after an accepted Play command. See [Operator workflow and positioning](docs/operator-workflow.md) for auto-cue, the Auto hold column, playing-row colors, CH auto-assignment, native positioning requirements and validation status.
 
 ## Loop state and operator feedback
@@ -174,7 +176,7 @@ See [MOS message flow and architecture](docs/mos-object-message-flow.md), [Octop
 The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 [requirements](docs/ui-4.2.0-requirements.md) and
 [selected design values](docs/ui-4.2.0-design-values.json) record the implemented
-layout and read-only progress display. Interactive seeking is deferred.
+original layout and read-only progress display. The current interactive positioning behavior is documented in [Operator workflow](docs/operator-workflow.md).
 
 ## Changelog
 
@@ -183,7 +185,8 @@ layout and read-only progress display. Interactive seeking is deferred.
 - Fixed read-only seeking for clips with odd native lengths. The reported channel C clip has 2065 native units and an AMP duration of 1032 display frames; the adapter now recognizes whole-frame rounding at two native units per display frame instead of requiring a perfect division.
 - Accepts only exact one-unit/display-frame lengths or exact floor/ceiling rounding at two units/frame. Larger mismatches and invalid/unknown lengths remain unavailable. The AMP whole-frame range is unchanged; converted targets must also stay inside the native range, including after length updates during a seek.
 - Preserved the 4.5.3 IPC confirmation fix, UI styles, transport sequencing, loop preferences and saved state.
-- Validation: 68 focused OGP capability/transaction and IPC/reply checks, TypeScript, scoped lint/format, replay of the captured native C descriptor and unpacked-package verification. No full regression cycle or live transport commands.
+- Pre-install validation: 68 focused OGP capability/transaction and IPC/reply checks, TypeScript, scoped lint/format, replay of the captured native C descriptor and unpacked-package verification. No full regression cycle or live transport commands in those checks.
+- Follow-up hardware acceptance: four different clips cued on A-D through the installed app; 14 independent slider seeks, including seeking from playback on every channel, confirmed in 6-94 ms from the first stop write. Other channels retained their positions, and no slider snap-back or display-confirmation timeout was observed. Native Tria Explorer Chain was enabled on C/D; disabling those two native flags resolved their linked movement. This was a server configuration correction; runtime version remains 4.5.4. All four clips were left stopped at the beginning with repeat settings preserved. See [acceptance details](docs/operator-workflow.md#four-channel-hardware-check--2026-12-07).
 
 ### 4.5.3 — 2026-12-07
 
