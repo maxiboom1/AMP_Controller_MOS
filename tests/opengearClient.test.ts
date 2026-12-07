@@ -42,12 +42,13 @@ describe("openGear lifecycle", () => {
   it("positions A–D independently with the real shared-descriptor table shape and per-clip units", async () => {
     client.connect("host");
     sockets[0].emit("connect");
-    const durations = [100, 100, 150, 200],
-      units = [2, 1, 2, 2];
+    const durations = [100, 100, 1032, 200],
+      units = [2, 1, 2, 2],
+      nativeLengths = [200, 100, 2065, 400]; // C's real odd-length case: 00:00:41:07 at 25 fps.
     const rows = CHANNELS.map((channel, index) => ({
       clip_name: `IMPORTS\\ ${channel} exact `,
       ...(index === 0 ? { _d_speed: { readonly: false, value: 100 } } : { speed: 100 }),
-      _d_position: { readonly: false, value: 10, constraint: { max: durations[index] * units[index] } }
+      _d_position: { readonly: false, value: 10, constraint: { max: nativeLengths[index] } }
     }));
     sockets[0].emit("data", encodeMessage("device", { params: { "_d_mira.channel": { value: rows } } }));
     await settle();

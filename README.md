@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.5.3`
+Version: `4.5.4`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -177,6 +177,13 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.5.4 — 2026-12-07
+
+- Fixed read-only seeking for clips with odd native lengths. The reported channel C clip has 2065 native units and an AMP duration of 1032 display frames; the adapter now recognizes whole-frame rounding at two native units per display frame instead of requiring a perfect division.
+- Accepts only exact one-unit/display-frame lengths or exact floor/ceiling rounding at two units/frame. Larger mismatches and invalid/unknown lengths remain unavailable. The AMP whole-frame range is unchanged; converted targets must also stay inside the native range, including after length updates during a seek.
+- Preserved the 4.5.3 IPC confirmation fix, UI styles, transport sequencing, loop preferences and saved state.
+- Validation: 68 focused OGP capability/transaction and IPC/reply checks, TypeScript, scoped lint/format, replay of the captured native C descriptor and unpacked-package verification. No full regression cycle or live transport commands.
 
 ### 4.5.3 — 2026-12-07
 

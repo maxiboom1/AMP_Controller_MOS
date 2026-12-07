@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OpenGearSeek } from "../src/main/opengear/seek.js";
 import { channelPositions, positionClipMatches } from "../src/main/opengear/position.js";
+import { CHANNELS } from "../src/shared/channels.js";
 function harness(units = 1) {
   const wire = { write: vi.fn(), read: vi.fn(), changed: vi.fn() };
   const seek = new OpenGearSeek(wire);
@@ -19,6 +20,60 @@ function harness(units = 1) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 describe("OGP stop and position transaction", () => {
+  it.each(CHANNELS)("handles the reported 2065/1032 clip on %s without writing before stop confirmation", async (channel) => {
+    const { seek, row, wire } = harness(2);
+    const feedback = { ...row, channel, clipPath: "IMPORTS\\BOK_VO_HAFGANA_YAMIN_0212", maximum: 2065 };
+    seek.update(feedback);
+    expect(seek.available(channel, feedback.clipPath, 1032)).toBe(true);
+    const done = seek.seek(channel, feedback.clipPath, 1031, 1032);
+    expect(wire.write.mock.calls).toEqual([[channel, "speed", 0]]);
+    seek.update({ ...feedback, speed: 0 });
+    expect(wire.write.mock.calls[1]).toEqual([channel, "position", 2062]);
+    seek.update({ ...feedback, speed: 0, position: 2062 });
+    await done;
+    expect(wire.write).toHaveBeenCalledTimes(2);
+  });
+  it.each([
+    [2065, 1032, 0, 0],
+    [2065, 1032, 516, 1032],
+    [2065, 1032, 1031, 2062],
+    [2065, 1033, 1032, 2064],
+    [2063, 1032, 1031, 2062],
+    [2064, 1032, 1031, 2062],
+    [1032, 1032, 1031, 1031],
+    [3, 1, 0, 0],
+    [3, 2, 1, 2]
+  ])("keeps native length %i / duration %i target %i inside native bounds", async (maximum, duration, frame, target) => {
+    const { seek, row, wire } = harness();
+    const feedback = { ...row, maximum };
+    seek.update(feedback);
+    const done = seek.seek("A", " exact ", frame, duration);
+    seek.update({ ...feedback, speed: 0 });
+    expect(wire.write.mock.calls[1]).toEqual(["A", "position", target]);
+    expect(target).toBeLessThan(maximum);
+    seek.update({ ...feedback, speed: 0, position: target });
+    await done;
+    await expect(seek.seek("A", " exact ", duration, duration)).rejects.toThrow();
+    expect(wire.write).toHaveBeenCalledTimes(2);
+  });
+  it.each([2062, 2066, 2067, 3096, 1033, 0, -1, 2065.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    "rejects unrelated or invalid native length %s",
+    async (maximum) => {
+      const { seek, row, wire } = harness();
+      seek.update({ ...row, maximum });
+      expect(seek.available("A", " exact ", 1032)).toBe(false);
+      await expect(seek.seek("A", " exact ", 50, 1032)).rejects.toThrow();
+      expect(wire.write).not.toHaveBeenCalled();
+    }
+  );
+  it("does not write position if a fresh shorter native length makes the target invalid", async () => {
+    const { seek, row, wire } = harness(2);
+    const done = seek.seek("A", " exact ", 99, 100);
+    const failed = expect(done).rejects.toThrow("native clip bounds");
+    seek.update({ ...row, speed: 0, maximum: 100 });
+    await failed;
+    expect(wire.write.mock.calls).toEqual([["A", "speed", 0]]);
+  });
   it("preserves meaningful name spaces and rejects a different folder", () => {
     expect(positionClipMatches("IMPORTS\\ exact ", " exact ")).toBe(true);
     expect(positionClipMatches("IMPORTS\\ exact ", "exact")).toBe(false);

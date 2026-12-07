@@ -45,14 +45,21 @@ export class OpenGearSeek {
   private units(f: Feedback, duration: number): number | null {
     // The bundled Channel.updateChannelPositionParam advertises native clip length
     // as Position.max; remaining is max - position - 1. Native counts can be fields.
-    if (!Number.isSafeInteger(duration) || duration <= 0 || !f.maximum) return null;
-    const units = f.maximum / duration;
-    return units === 1 || units === 2 ? units : null;
+    const maximum = f.maximum;
+    if (!Number.isSafeInteger(duration) || duration <= 0 || typeof maximum !== "number" || !Number.isSafeInteger(maximum) || maximum <= 0)
+      return null;
+    if (maximum === duration) return 1;
+    // AMP reports whole display frames. At two native units/frame an odd clip
+    // length can round down or up by half a frame (e.g. 2065 units / 1032 frames).
+    // Accept only these exact integer roundings, never an approximate ratio.
+    return Math.floor(maximum / 2) === duration || Math.ceil(maximum / 2) === duration ? 2 : null;
   }
   seek(channel: ChannelId, clip: string, frame: number, duration: number): Promise<void> {
     if (!Number.isSafeInteger(frame) || frame < 0 || frame >= duration || !this.available(channel, clip, duration))
       return Promise.reject(new Error("OGP positioning is unavailable for the current clip/timebase"));
     const target = frame * this.units(this.feedback.get(channel)!, duration)!;
+    if (!Number.isSafeInteger(target) || target >= this.feedback.get(channel)!.maximum!)
+      return Promise.reject(new Error("Seek target is outside native clip bounds"));
     return new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => this.cancel(channel, "OGP seek confirmation timed out; playback was not resumed"), 2000);
       this.pending.set(channel, { clip, target, stage: "stop", barrier: this.serial, resolve, reject, timer });
@@ -97,6 +104,8 @@ export class OpenGearSeek {
     if (!pending) return;
     if (update.clipPath !== undefined && !positionClipMatches(update.clipPath, pending.clip))
       return this.cancel(update.channel, "Loaded clip changed during seek");
+    if (typeof f.maximum !== "number" || !Number.isSafeInteger(f.maximum) || f.maximum <= 0 || pending.target >= f.maximum)
+      return this.cancel(update.channel, "Seek target is outside native clip bounds after length update");
     if (f.clipSerial <= pending.barrier || f.speedSerial <= pending.barrier || f.speed !== 0) return;
     if (pending.stage === "stop") {
       pending.stage = "position";
