@@ -100,6 +100,15 @@ clearing its displayed channel label; this remains a server-display limitation.
 
 ## Delete and diagnostics
 
+From 4.5.5, if the local object catalog is missing entries, reconnect and receive
+or republish/reload the relevant rundowns. Fresh full rundowns and accepted story
+updates recover missing DEV references with their original object IDs; existing
+records and known deletions remain unchanged. Readiness still requires current
+Tria inventory and actual duration. No API account/license or new setting is
+needed. Unused Media objects absent from received rundowns cannot be restored this
+way, and no unused records are automatically removed. Keep full-profile backups;
+see [recovery details](mos-object-message-flow.md#recovery-from-published-rundowns).
+
 Use Media -> Action -> **Delete**, the device-aware action. The controller ACKs,
 publishes `mosObj DELETED`, and compacts the full record after acknowledgement.
 **Delete in Octopus only** removes no controller record and Content Sync may

@@ -19,7 +19,14 @@ import { MosAckQueue } from "./mosAckQueue.js";
 import { MosEndpoint } from "./mosEndpoint.js";
 import { MosObjectCatalogService, normalizeClipID, type MosMediaStatePersistence } from "./mosObjectCatalog.js";
 import { applyRundownEvent } from "./mosRundownEvents.js";
-import { parseRundownListAll, parseRundownReplace, parseRundownStories, parseRundownStorySend } from "./mosRundownParser.js";
+import {
+  hasRundownItemPayload,
+  parseRundownListAll,
+  parseRundownReplace,
+  parseRundownStories,
+  parseRundownStorySend
+} from "./mosRundownParser.js";
+import { rundownCreateRecoveryStories, rundownRecoveryInputs } from "./mosRundownRecovery.js";
 import { MosRouter } from "./mosRouter.js";
 import {
   buildMosAck,
@@ -77,6 +84,8 @@ export class MosService {
   private requestedDurations = new Set<string>();
   private deletionMessageObjIDs = new Map<string, string>();
   private objectMessageKeys = new Map<string, string>();
+  private recoveryError = "";
+  private pendingRecoveryObjects = new Set<string>();
 
   constructor(
     private settings: AppSettings,
@@ -374,9 +383,12 @@ export class MosService {
     }
     if (clip?.online && !clip.duration && !this.requestedDurations.has(normalized)) {
       this.requestedDurations.add(normalized);
+      const requestedSnapshot = this.inventorySnapshot;
       for (const listener of this.durationNeededListeners) {
         listener(clip.commandId || clip.name);
       }
+      // A synchronous duration provider may already have published fresh inventory.
+      if (requestedSnapshot !== this.inventorySnapshot) return this.resolveMediaState(objSlug, objTB);
     }
     return { objAir: "NOTREADY", objDur: 0 };
   }
@@ -616,6 +628,7 @@ export class MosService {
       }
 
       this.status.lastRundownError = "";
+      this.recoverRundownObjects(result.roID, result.stories);
       void this.logger.write(
         "INFO",
         `MOS ${messageType} parsed: ${result.stories.length} stories`,
@@ -638,6 +651,7 @@ export class MosService {
       }
       if (storySend.isStorySend && storySend.story && storySend.roID !== this.status.selectedRundownId) {
         this.cacheStory(storySend.roID, storySend.story);
+        this.recoverRundownObjects(storySend.roID, this.rundownStoryCache.get(storySend.roID)?.stories ?? []);
         void this.logger.write(
           "INFO",
           "MOS roStorySend updated cached rundown",
@@ -674,6 +688,12 @@ export class MosService {
           stories: [...cachedResult.rundownStories]
         });
         this.status.lastRundownError = "";
+        if (messageType !== "roDelete") {
+          this.recoverRundownObjects(
+            eventRoID,
+            messageType === "roCreate" ? rundownCreateRecoveryStories(parsed, this.settings.mos.mosID) : cachedResult.rundownStories
+          );
+        }
         return;
       }
     }
@@ -706,7 +726,47 @@ export class MosService {
       this.status.loadingRundownId = result.loadingRundownId;
       this.status.lastRundownError = "";
       this.cacheSelectedRundown();
+      if (messageType !== "roDelete") {
+        this.recoverRundownObjects(
+          eventRoID,
+          messageType === "roCreate" ? rundownCreateRecoveryStories(parsed, this.settings.mos.mosID) : result.rundownStories
+        );
+      }
       void this.logger.write("INFO", `MOS ${messageType} updated rundown state`, { description: result.description }, "mos");
+    }
+  }
+
+  private recoverRundownObjects(roID: string, stories: MosRundownStory[]): void {
+    if (!roID || this.closing) return;
+    try {
+      const { added, skipped } = this.catalog.recoverMissing(rundownRecoveryInputs(stories, this.settings.mos.mosID));
+      this.status.objects = this.catalog.all();
+      for (const object of added) this.pendingRecoveryObjects.add(object.objID);
+      if (skipped.length) void this.logger.write("WARN", "MOS rundown object recovery skipped references", { roID, skipped }, "mos");
+      // The whole seed batch is durable and the rundown is committed before any
+      // duration callback or synchronous status observer can see these references.
+      for (const objID of this.pendingRecoveryObjects) {
+        const object = this.catalog.get(objID);
+        if (!object || object.deleted) {
+          this.pendingRecoveryObjects.delete(objID);
+          continue;
+        }
+        if (this.availabilitySuspended) break;
+        const media = this.resolveMediaState(object.objSlug, object.objTB);
+        if (this.availabilitySuspended) break;
+        this.catalog.setMediaState(object.objID, media.objAir, media.objDur);
+        this.status.objects = this.catalog.all();
+        const current = this.catalog.get(object.objID);
+        if (current) this.publishObject(current);
+        this.pendingRecoveryObjects.delete(objID);
+      }
+      this.recoveryError = "";
+      this.clearTransientError();
+      if (added.length) void this.logger.write("INFO", "MOS objects recovered from rundown", { roID, count: added.length }, "mos");
+    } catch (error) {
+      this.recoveryError = `MOS object recovery failed: ${error instanceof Error ? error.message : String(error)}`;
+      this.status.lastError = this.recoveryError;
+      void this.logger.write("ERROR", this.recoveryError, { roID }, "mos");
     }
   }
 
@@ -747,6 +807,8 @@ export class MosService {
     const stories = cached ? [...cached.stories] : [];
     const index = stories.findIndex((entry) => entry.storyID === story.storyID);
     if (index >= 0) {
+      const raw = recordValue(story.raw);
+      if (raw && !hasRundownItemPayload(raw)) story = { ...story, items: stories[index].items };
       stories[index] = story;
     } else {
       stories.push(story);
@@ -996,7 +1058,7 @@ export class MosService {
     if (Object.values(this.status).some((value) => isEndpointError(value))) {
       return;
     }
-    this.status.lastError = "";
+    this.status.lastError = this.recoveryError;
   }
 
   private rundownSlugFor(roID: string): string {

@@ -33,6 +33,47 @@ Removing an object from a story does not delete the reusable catalog entry.
 object. Tria inventory disappearance changes readiness after a complete refresh,
 never deletes MOS objects. Tria-only clips, proxies and thumbnails are not published.
 
+## Recovery from published rundowns
+
+From 4.5.5, a fresh item-bearing `roCreate`, full `roList`/`roReplace`, or accepted
+story/element update checks configured-device VIDEO references against the local
+catalog. Selected and background rundowns are covered. Partial edits use the
+accepted merged story state; restoring an old offline cache or receiving
+`roDelete` alone does not rebuild objects.
+
+Missing references retain their original `objID` and explicit `objSlug`, falling
+back only to the MOS item's `itemSlug` (the name supplied by this Octopus build).
+Story titles, col17/col18, channel assignments, rundown READY flags and planned
+durations never supply recovery data. Valid supplied timebase/revision and
+author/date metadata are retained. Missing or invalid metadata defaults to VIDEO,
+timebase 50, revision 1, recovery timestamps and empty authors. Recovery publishes
+`mosObj UPDATED`, never a new UUID or `mosObj NEW`.
+
+The entire missing-object batch is durably seeded as NOTREADY with duration zero
+before duration callbacks or controller status observers can run. Readiness and
+duration then use the same complete-current-inventory and positive-actual-duration
+rules as new objects. The rundown/cache is already committed when those callbacks
+run; synchronous duration responses cannot overwrite validated READY with an older
+NOTREADY result. Subsequent inventory updates and ordinary ITEM feedback use the
+recovered identities, including the first CUE/PLAY operation.
+
+Existing records (including tombstones) are unchanged by recovery. A successful
+unexpired DELETE receipt prevents a compacted object from being resurrected by a
+stale rundown. Different historical object IDs referencing the same clip are
+retained; duplicate-name rejection still applies to normal CREATE requests. A
+missing ID with conflicting normalized clip names in one recovery batch is skipped,
+as are empty names or invalid identities, without blocking other valid records.
+Diagnostics identify skipped references. A failed save leaves the catalog's last
+durable state intact and reports an error without rejecting the rundown; a fresh
+accepted update retries missing seeds and any unfinished readiness publication.
+
+Recovery is always enabled and has no REST/API, settings or UI dependency. Reconnect
+and receive/reload or republish the relevant rundowns to rebuild a lost catalog.
+Objects absent from received rundowns, including unused Media objects, are outside
+this recovery scope. Existing unused objects are retained; no garbage collection is
+performed. Keep full-profile backups: this feature restores referenced identities,
+not lost playlists, settings, assignments, receipts or metadata omitted by Octopus.
+
 ## Inventory and duration trust
 
 `MosInventoryBridge` adapts the preserved 2.1.3 inventory without replacing its
@@ -175,6 +216,12 @@ restart, configured-device parsing, partial edits, duplicated uses, ownership,
 inventory completeness, durations, patch identity and the preserved transport,
 inventory, Manual assignment, loop and connection regressions. The rendered loop
 check covers both Manual and Newsroom pending/settling/click behavior.
+
+The focused 4.5.5 checks add fresh-rundown recovery, original-ID persistence/restart,
+partial selected/background updates, malformed/conflicting references, failed-save
+retry, late and synchronous durations, first CUE/PLAY feedback, normal object
+operations, Content Sync and intentional-disconnect suppression. Package validation
+uses isolated state and no production transport or Octopus database writes.
 
 On 2026-11-30, a standalone 4.1.0 MOS-service harness passed bounded live DEV
 create, duplicate rejection, same-ID rename and device-aware delete exchanges.

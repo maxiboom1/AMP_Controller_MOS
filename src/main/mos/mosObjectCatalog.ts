@@ -11,6 +11,22 @@ export interface InitialMediaState {
   objDur: number;
 }
 
+export interface MosObjectRecoveryInput {
+  objID: string;
+  objSlug: string;
+  objTB?: unknown;
+  objRev?: unknown;
+  created?: unknown;
+  changed?: unknown;
+  createdBy?: unknown;
+  changedBy?: unknown;
+}
+
+export interface MosObjectRecoveryResult {
+  added: MosObjectRecord[];
+  skipped: Array<{ objID: string; reason: string }>;
+}
+
 export class MosObjectCatalogService {
   private state: MosMediaState;
 
@@ -36,11 +52,70 @@ export class MosObjectCatalogService {
   }
 
   get(objID: string): MosObjectRecord | null {
-    return this.state.objects[objID] ?? null;
+    return Object.hasOwn(this.state.objects, objID) ? this.state.objects[objID] : null;
   }
 
   getReceipt(requestKey: string): MosOperationReceipt | null {
     return this.state.receipts[requestKey] ?? null;
+  }
+
+  /** Recover references to existing NCS objects without creating new identities or receipts. */
+  recoverMissing(inputs: MosObjectRecoveryInput[]): MosObjectRecoveryResult {
+    const candidates = new Map<string, MosObjectRecoveryInput>();
+    const conflicts = new Set<string>();
+    const skipped: MosObjectRecoveryResult["skipped"] = [];
+    const deleted = new Set(
+      Object.values(this.state.receipts)
+        .filter((receipt) => receipt.accepted && receipt.action === "DELETE" && Date.parse(receipt.expiresAt) > Date.now())
+        .map((receipt) => receipt.objID)
+    );
+    for (const input of inputs) {
+      const objID = typeof input.objID === "string" ? input.objID.trim() : "";
+      if (!objID || this.get(objID)) continue;
+      if (deleted.has(objID)) {
+        skipped.push({ objID, reason: "Previously deleted object" });
+        continue;
+      }
+      const objSlug = typeof input.objSlug === "string" ? input.objSlug.trim() : "";
+      if (!objSlug || ["__proto__", "constructor", "prototype"].includes(objID)) {
+        skipped.push({ objID, reason: "Invalid object identity or empty clip name" });
+        continue;
+      }
+      const previous = candidates.get(objID);
+      if (previous && normalizeClipID(previous.objSlug) !== normalizeClipID(objSlug)) conflicts.add(objID);
+      candidates.set(objID, { ...previous, ...input, objID, objSlug });
+    }
+    const now = new Date().toISOString();
+    const timestamp = (value: unknown) => (typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : now);
+    const author = (value: unknown) => (typeof value === "string" ? value : "");
+    const added: MosObjectRecord[] = [];
+    for (const input of candidates.values()) {
+      if (conflicts.has(input.objID)) {
+        skipped.push({ objID: input.objID, reason: "Conflicting clip names for the same object ID" });
+        continue;
+      }
+      const numeric = (value: unknown) => (typeof value === "number" || (typeof value === "string" && value.trim()) ? Number(value) : NaN);
+      const timebase = numeric(input.objTB);
+      const revision = numeric(input.objRev);
+      added.push({
+        objID: input.objID,
+        objSlug: input.objSlug,
+        objType: "VIDEO",
+        objTB: Number.isFinite(timebase) && timebase > 0 ? timebase : 50,
+        objRev: Number.isSafeInteger(revision) && revision > 0 ? revision : 1,
+        objDur: 0,
+        objAir: "NOTREADY",
+        status: "UPDATED",
+        created: timestamp(input.created),
+        changed: timestamp(input.changed),
+        createdBy: author(input.createdBy),
+        changedBy: author(input.changedBy),
+        deleted: false
+      });
+    }
+    if (added.length)
+      this.commit(undefined, { ...this.state.objects, ...Object.fromEntries(added.map((object) => [object.objID, object])) });
+    return { added, skipped };
   }
 
   create(
@@ -81,8 +156,8 @@ export class MosObjectCatalogService {
     if (!slug) {
       throw new Error("Clip ID is required");
     }
-    this.assertUniqueSlug(slug, objID);
     const slugChanged = normalizeClipID(current.objSlug) !== normalizeClipID(slug);
+    if (slugChanged) this.assertUniqueSlug(slug, objID);
     const next: MosObjectRecord = {
       ...current,
       objSlug: slug,

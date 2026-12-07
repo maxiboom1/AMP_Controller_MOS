@@ -3,6 +3,111 @@ import { MosObjectCatalogService, normalizeClipID } from "../src/main/mos/mosObj
 import type { MosMediaState, MosOperationReceipt } from "../src/shared/types.js";
 
 describe("MOS object catalog", () => {
+  it("recovers original identities once in a durable batch and retains unrelated records", () => {
+    let stored: MosMediaState = { schemaVersion: 2, objects: {}, receipts: {} };
+    let saves = 0;
+    const catalog = new MosObjectCatalogService({
+      load: () => stored,
+      save: (next) => {
+        saves++;
+        return (stored = next);
+      }
+    });
+    const existing = catalog.create("EXISTING", "operator");
+    const before = saves;
+    const inputs = [
+      { objID: "original", objSlug: "CLIP" },
+      { objID: "original", objSlug: "CLIP" },
+      { objID: existing.objID, objSlug: "WRONG" }
+    ];
+    expect(catalog.recoverMissing(inputs).added).toMatchObject([
+      { objID: "original", objSlug: "CLIP", objTB: 50, objRev: 1, objAir: "NOTREADY", objDur: 0, status: "UPDATED" }
+    ]);
+    expect(saves).toBe(before + 1);
+    expect(catalog.get(existing.objID)).toEqual(existing);
+    expect(catalog.recoverMissing(inputs).added).toEqual([]);
+    expect(saves).toBe(before + 1);
+    const restarted = new MosObjectCatalogService({ load: () => stored, save: (next) => next });
+    expect(restarted.get("original")).toEqual(catalog.get("original"));
+    expect(stored.receipts).toEqual({});
+  });
+
+  it("preserves distinct historical IDs for one clip while keeping new-create duplicate rejection", () => {
+    const catalog = new MosObjectCatalogService();
+    expect(
+      catalog.recoverMissing([
+        { objID: "old-1", objSlug: "CLIP" },
+        { objID: "old-2", objSlug: "CLIP" }
+      ]).added
+    ).toHaveLength(2);
+    expect(() => catalog.create("CLIP", "operator")).toThrow(/already exists/);
+    expect(catalog.update("old-1", "clip", "operator")).toMatchObject({ objID: "old-1", objSlug: "clip" });
+    catalog.create("OTHER", "operator");
+    expect(() => catalog.update("old-1", "OTHER", "operator")).toThrow(/already exists/);
+    const created = catalog.create("NEW_CLIP", "operator");
+    expect(created.objID).toMatch(/^ABSMOS-[0-9a-f-]{36}$/);
+  });
+
+  it("skips conflicting/empty references while preserving supplied valid metadata", () => {
+    const catalog = new MosObjectCatalogService();
+    const result = catalog.recoverMissing([
+      { objID: "conflict", objSlug: "ONE" },
+      { objID: "conflict", objSlug: "TWO" },
+      { objID: "empty", objSlug: "" },
+      { objID: "valid", objSlug: "CLIP", objTB: 59.94, objRev: 74, created: "2026-12-01T00:00:00Z", createdBy: "operator" },
+      { objID: "defaults", objSlug: "OTHER", objTB: true, objRev: -5, created: "invalid" }
+    ]);
+    expect(result.skipped.map((entry) => entry.objID).sort()).toEqual(["conflict", "empty"]);
+    expect(catalog.get("conflict")).toBeNull();
+    expect(catalog.get("valid")).toMatchObject({ objTB: 59.94, objRev: 74, created: "2026-12-01T00:00:00Z", createdBy: "operator" });
+    expect(catalog.get("defaults")).toMatchObject({ objTB: 50, objRev: 1 });
+  });
+
+  it("does not resurrect tombstones or acknowledged deletes with retained successful receipts", () => {
+    const catalog = new MosObjectCatalogService();
+    const tombstone = catalog.create("GONE", "operator");
+    catalog.delete(tombstone.objID, "operator");
+    catalog.recordReceipt({
+      requestKey: "delete",
+      payloadHash: "hash",
+      action: "DELETE",
+      accepted: true,
+      description: "deleted",
+      objID: "compacted",
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 86400000).toISOString()
+    });
+    expect(
+      catalog.recoverMissing([
+        { objID: tombstone.objID, objSlug: "GONE" },
+        { objID: "compacted", objSlug: "ALSO_GONE" }
+      ]).added
+    ).toEqual([]);
+    expect(catalog.get(tombstone.objID)?.deleted).toBe(true);
+    expect(catalog.get("compacted")).toBeNull();
+  });
+
+  it("keeps the whole recovery batch absent if persistence fails and retries cleanly", () => {
+    let stored: MosMediaState = { schemaVersion: 2, objects: {}, receipts: {} };
+    let fail = true;
+    const catalog = new MosObjectCatalogService({
+      load: () => stored,
+      save: (next) => {
+        if (fail) throw new Error("disk full");
+        return (stored = next);
+      }
+    });
+    const inputs = [
+      { objID: "one", objSlug: "ONE" },
+      { objID: "two", objSlug: "TWO" }
+    ];
+    expect(() => catalog.recoverMissing(inputs)).toThrow("disk full");
+    expect(catalog.all()).toEqual([]);
+    expect(stored.objects).toEqual({});
+    fail = false;
+    expect(catalog.recoverMissing(inputs).added).toHaveLength(2);
+  });
+
   it("creates immutable ABSMOS IDs and persists revisions and tombstones", () => {
     let stored: MosMediaState = { schemaVersion: 2, objects: {}, receipts: {} };
     const catalog = new MosObjectCatalogService({

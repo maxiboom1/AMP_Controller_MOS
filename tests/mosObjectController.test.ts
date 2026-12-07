@@ -529,12 +529,28 @@ describe("AppController object-only newsroom", () => {
       await Promise.all(controllers.splice(0).map((controller) => controller.shutdown()));
     });
 
-    function fixture(loadedPath = "", reuseObject = false) {
-      const objects = [object("o1", "CLIP_1"), object("o2", "CLIP_2")];
+    function fixture(loadedPath = "", reuseObject = false, recover = false) {
+      const objects = recover ? [] : [object("o1", "CLIP_1"), object("o2", "CLIP_2")];
       const mos = new MosService(settings, { write: vi.fn(async () => undefined) } as never, {
         load: () => ({ schemaVersion: 2, objects: Object.fromEntries(objects.map((object) => [object.objID, object])), receipts: {} }),
         save: (state) => state
       });
+      const recoveringController = recover ? createController({ mos }) : null;
+      if (recoveringController) {
+        installInventory(recoveringController.controller, "CLIP_1", "CLIP_2");
+        mos.reconcileInventory(
+          ["CLIP_1", "CLIP_2"].map((name) => ({
+            id: name,
+            name,
+            folder: "IMPORTS",
+            fullPath: name,
+            commandId: name,
+            online: true,
+            duration: "00:00:10:00"
+          })),
+          25
+        );
+      }
       const receive = mos as unknown as { applyRundownPayload: (type: string, parsed: unknown) => void };
       receive.applyRundownPayload(
         "roList",
@@ -543,7 +559,7 @@ describe("AppController object-only newsroom", () => {
         <story><storyID>s2</storyID><item><itemID>i2</itemID><mosID>ABSMOS</mosID><objID>${reuseObject ? "o1" : "o2"}</objID><objSlug>${reuseObject ? "CLIP_1" : "CLIP_2"}</objSlug></item></story>
       </roList></mos>`)
       );
-      const { controller, amp } = createController({ mos });
+      const { controller, amp } = recoveringController ?? createController({ mos });
       controllers.push(controller);
       installInventory(controller, "CLIP_1", "CLIP_2");
       const players = (controller as unknown as { players: Record<ChannelId, ReturnType<typeof defaultPlayerState>> }).players;
@@ -557,8 +573,22 @@ describe("AppController object-only newsroom", () => {
           .debugLog.filter((entry) => entry.direction === "TX" && entry.messageType === "roElementStat" && Number(entry.messageID) > after)
           .sort((a, b) => Number(a.messageID) - Number(b.messageID))
           .map((entry) => getMosMessageBody(parseMosXml(entry.rawXml), "roElementStat"));
-      return { controller, amp, players, rows, cursor, updates };
+      return { controller, amp, mos, players, rows, cursor, updates };
     }
+
+    it("uses recovered original objects for first CUE and PLAY without a READY rollback", () => {
+      const f = fixture("OTHER", false, true);
+      expect(f.mos.getObject("o1")).toMatchObject({ objID: "o1", objAir: "READY", status: "UPDATED" });
+      const start = f.cursor();
+      f.controller.cueNewsroomStory(f.rows[0]);
+      f.controller.playNewsroomStory(f.rows[0]);
+      expect(f.updates(start)).toMatchObject([
+        { objID: "o1", storyID: "s1", status: "CUE" },
+        { objID: "o1", storyID: "s1", status: "PLAY" }
+      ]);
+      expect(f.controller.snapshot().newsroom.items[0].state).toBe("playing");
+      expect(f.players.A).toMatchObject({ loadedPath: "CLIP_1", state: "playing" });
+    });
 
     it.each(["", "OTHER"])("keeps the first cue stable from previous loaded path %j and on retry", (loadedPath) => {
       const f = fixture(loadedPath);

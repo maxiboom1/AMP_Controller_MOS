@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.5.4`
+Version: `4.5.5`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -20,6 +20,7 @@ AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR chann
 - Octopus MOS connection with lower/media and upper/rundown sockets.
 - Newsroom mode with Octopus rundown discovery via `roReqAll`.
 - Octopus MOS-object creation, update, device-aware deletion, Content Sync, and persistent request receipts.
+- Automatic recovery of missing local MOS objects from fresh published rundowns, preserving their original IDs.
 - Object-based Newsroom rows using the 2.x layout, transport-state badges, assigned-channel labels, loop preferences, and cue/play/assignment shortcuts.
 - Live Octopus `roReplace` renumber updates without manually reloading the rundown.
 - Controller-owned A-D assignments, loop preferences, and shortcuts for Manual playlists and individual MOS object uses.
@@ -161,7 +162,9 @@ npm run package
 
 Version 4.1.0 selectively adapts the **3.1.0** MOS-object workflow to the cleaned **4.0.0 / 2.1.3** foundation on branch **version-4.0.0**. The AMP transport, OGP inventory/fallback, LoopController, incremental rendering, Manual playlists, tally and on-air protection retain the 2.1.3 architecture. The 3.1.0 branch remains preserved as a reference.
 
-Create a VIDEO object on the configured Octopus device using the exact Tria clip ID as its Name. The controller assigns an immutable object ID, rejects duplicate names, and publishes readiness only from a complete current inventory with a positive actual duration. Planned Octopus duration does not make missing media ready. The catalog is created by Octopus requests; Tria inventory is not automatically published as Media objects.
+Create a VIDEO object on the configured Octopus device using the exact Tria clip ID as its Name. The controller assigns an immutable object ID, rejects duplicate names, and publishes readiness only from a complete current inventory with a positive actual duration. Planned Octopus duration does not make missing media ready. The catalog is populated by Octopus creation requests or recovered published-rundown references; Tria inventory is not automatically published as Media objects.
+
+From 4.5.5, receiving a fresh rundown or accepted story update automatically adds any missing local object with its original `objID` and MOS clip name (`objSlug`, or Octopus's `itemSlug` when absent). Existing records are retained. A lost catalog no longer requires recreating published objects in Octopus: reconnect and republish/reload the relevant rundowns. Recovery starts NOTREADY and validates media normally. Unused Media objects absent from received rundowns cannot be recovered this way, so continue backing up the complete profile. No automatic cleanup, REST credentials or API license is required. See [recovery details](docs/mos-object-message-flow.md#recovery-from-published-rundowns).
 
 Newsroom shows matching MOS object items from the selected rundown using the 2.x columns: Item, Story, Clip name, Loop, Cue/Play and Ch. Cue/Play shows the current CUED/PLAYING badge (blank while idle); Ch shows only the assigned channel or `-`. Cue/play and A-D assignment remain available through the existing shortcuts; repeating the assigned channel shortcut clears it. Every object use has independent state keyed by rundown, story, item and object IDs. Incoming Octopus assignments, custom columns and story titles cannot choose a clip or route it. A Manual cue releases MOS ownership even when it loads the same clip. The UI displays one selected rundown. Player state and item ownership are committed before MOS feedback is published, so immediate status callbacks cannot replace a first CUE with READY or revert PLAY to CUE.
 
@@ -179,6 +182,13 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 original layout and read-only progress display. The current interactive positioning behavior is documented in [Operator workflow](docs/operator-workflow.md).
 
 ## Changelog
+
+### 4.5.5 — 2026-12-07
+
+- Recover missing local MOS objects from fresh full rundowns and accepted selected/background story and element updates, retaining original IDs. Repeat intake is idempotent; normal new-object creation is unchanged.
+- Persist recovery seeds before readiness/status callbacks, then validate availability and actual duration through the existing inventory path. Keep existing records, deletion tombstones/retained delete receipts and objects outside published rundowns; skip conflicting or incomplete references and report storage failures for retry.
+- Preserve the current UI, saved styling, DEV settings, playlists and per-item preferences. No Media-list API dependency or automatic garbage collection. Objects not referenced by received rundowns still require a backup or later incoming reference.
+- Validation: 102 focused catalog, recovery, rundown/parser, storage and first-CUE/PLAY controller tests, including the preserved runtime XML parser; typecheck and scoped lint/format checks. Staged package verification preserves 4.5.4 UI assets and runtime libraries byte-for-byte. Isolated packaged persistence/restart checks use no production transport commands.
 
 ### 4.5.4 — 2026-12-07
 
