@@ -26,7 +26,7 @@ export function channelPositions(message: OpenGearMessage): PositionFeedback[] {
   const p = message.payload;
   if (!p) return [];
   const result: PositionFeedback[] = [];
-  const add = (index: number, value: unknown) => {
+  const add = (index: number, value: unknown, template?: ObjectValue | null) => {
     const row = object(value);
     if (!row || !Number.isInteger(index) || !CHANNELS[index]) return;
     const read = (key: string) => row[key] ?? object(row[`_d_${key}`])?.value;
@@ -40,16 +40,21 @@ export function channelPositions(message: OpenGearMessage): PositionFeedback[] {
       speed = object(row._d_speed);
     const maximum = object(position?.constraint)?.max;
     if (typeof maximum === "number" && Number.isSafeInteger(maximum)) update.maximum = maximum;
-    if (typeof position?.readonly === "boolean") update.writablePosition = !position.readonly;
-    if (typeof speed?.readonly === "boolean") update.writableSpeed = !speed.readonly;
+    // Native STRUCT_ARRAY descriptors put shared field metadata on row zero.
+    // Later rows override only differences. Never inherit clip values or lengths.
+    const positionReadonly = position?.readonly ?? object(template?._d_position)?.readonly;
+    const speedReadonly = speed?.readonly ?? object(template?._d_speed)?.readonly;
+    if (typeof positionReadonly === "boolean") update.writablePosition = !positionReadonly;
+    if (typeof speedReadonly === "boolean") update.writableSpeed = !speedReadonly;
     if (Object.keys(update).length > 1) result.push(update);
   };
+  const table = (rows: unknown[]) => rows.forEach((value, index) => add(index, value, object(rows[0])));
   if (message.type === "device") {
     const rows = object(object(p.params)?.["_d_mira.channel"])?.value;
-    if (Array.isArray(rows)) rows.forEach((v, i) => add(i, v));
+    if (Array.isArray(rows)) table(rows);
   } else if ((message.type === "value" || message.type === "param") && p.oid === "mira.channel") {
     if (p.element === true && typeof p.index === "number") add(p.index, p.value);
-    else if (Array.isArray(p.value)) p.value.forEach((v, i) => add(i, v));
+    else if (Array.isArray(p.value)) table(p.value);
   } else if ((message.type === "value" || message.type === "param") && typeof p.oid === "string") {
     const match = /^mira\.channel\.(\d+)(?:\.(clip_name|speed|position))?$/.exec(p.oid);
     if (match)

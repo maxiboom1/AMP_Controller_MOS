@@ -132,6 +132,8 @@ export interface PlayerState extends LoopFeedback {
   gang?: boolean;
   seekAvailable?: boolean;
   seekPending?: boolean;
+  /** Snapshot revision carrying this channel's last confirmed seek; runtime only. */
+  seekRevision?: number;
 }
 
 export interface PersistedState {
@@ -303,12 +305,16 @@ export interface AmpParsedMessage {
   raw: string;
 }
 
+export type SeekResult =
+  | { ok: true; channel: ChannelId; loadedPath: string; frame: number; revision: number }
+  | { ok: false; message: string };
+
 export interface AppApi {
   setListContext: (context: ListContext) => Promise<void>;
   autoAssign: (request: AutoAssignRequest) => Promise<void>;
   setAutoCueHold: (mode: ListContext["mode"], id: string, enabled: boolean) => Promise<void>;
   setGang: (channel: ChannelId, enabled: boolean) => Promise<void>;
-  seekChannel: (channel: ChannelId, frame: number, loadedPath: string) => Promise<void>;
+  seekChannel: (channel: ChannelId, frame: number, loadedPath: string) => Promise<SeekResult>;
   getInterfacePreferences: () => Promise<import("./uiStyles.js").InterfacePreferenceState>;
   saveInterfacePreferences: (values: import("./uiStyles.js").InterfacePreferences) => Promise<void>;
   resetInterfacePreferences: () => Promise<void>;

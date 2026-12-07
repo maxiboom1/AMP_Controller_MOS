@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.5.1`
+Version: `4.5.2`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -74,15 +74,15 @@ Use **Refresh inventory** in Manual mode to request a complete list from the ava
 
 Select **Manual** or **Newsroom** with the dropdown at the right end of the sidebar header. The top bar displays **Tria Controller** and connection/MOS/settings actions. The second bar aligns channel headings, list column headers and inventory/**Newsroom rundowns** above one continuous divider. Sidebar lists start directly below it. Selected rows retain their appearance when hovered.
 
-Channels use plain A–D letters followed by larger **PLAYING**, **CUED** and **IDLE** badges. Playing is green, Cued yellow, and Idle follows the card background with a visible border. They display existing channel state; paused/stopped loaded clips use Cued. Disconnected channels show subdued last-known status with an explanatory tooltip. The connection circle and on-air letter warning remain separate. Badges have no transport action.
+Channels use plain A–D letters followed by larger **PLAYING**, **CUED** and **IDLE** badges. Playing is green, Cued yellow, and Idle follows the card background with a visible border. They display existing channel state; paused/stopped loaded clips use Cued. Disconnected channels show subdued last-known status with an explanatory tooltip. The connection circle and on-air letter warning remain separate. Badges have no transport action. Play has the active background while playing; Pause has it for a connected loaded clip that is cued/stopped. Idle/disconnected channels have neither highlight. The editor exposes Active transport BG, Playing TC BG and Playing TC color; playing TC colors apply to both TC and REM.
 
-The factory appearance uses the operator's selected styling: 332 px Channels, 300 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Four equal channel rows always fit the available height. Spacing reduces first; unusually large styling scales down only when necessary to keep content and transport controls visible. The footer owns one continuous bottom-workspace divider, and both side sections have vertical separators in the second bar.
+The factory appearance uses the operator's selected styling: 357 px Channels, 263 px sidebar, 35 px top/second bars and regular green TC/REM. Empty channels show **No clip** and **--:--:--:--**. Four equal channel rows always fit the available height. Spacing reduces first; unusually large styling scales down only when necessary to keep content and transport controls visible. The footer owns one continuous bottom-workspace divider, and both side sections have vertical separators in the second bar.
 
 Drag the vertical pane boundaries or the handles between named table headers to resize. Arrow keys resize a focused handle by 5 px, or 20 px with Shift. A boundary changes its two neighboring widths while the trailing edge stays fixed. Widths save automatically; Manual and Newsroom preferences are independent. All columns fit inside the list pane, including after sidebar resizing; there is no horizontal scrollbar. Pane boundaries reserve at least 458 px for the list. Full-name hover text remains available for truncated entries.
 
 The app starts in **Newsroom**. Until selection, the list shows **Select a rundown** across its full width; loading and selected-empty rundowns have separate messages.
 
-Each channel's rail shows live position using its confirmed loaded clip's cached duration and the existing TC display. With supported OGP positioning available, drag to preview a target TC, then release to stop and seek. Escape cancels. Keyboard arrows/Home/End preview a target; Enter commits. A seek never resumes playback. Unknown duration, unconfirmed clip, pending loop operation or unavailable OGP positioning leaves the rail read-only. Existing on-air warnings remain visible and do not block an intentional seek.
+Each channel's rail shows live position using its confirmed loaded clip's cached duration and the existing TC display. With supported OGP positioning available, drag to preview a target TC, then release to stop and seek. Escape cancels. Keyboard arrows/Home/End preview a target; Enter commits. The submitted target stays visible until its confirmed stopped-position snapshot arrives; older feedback cannot expose the pre-seek thumb position. A seek never resumes playback. Each channel also has Rewind to Start, which seeks to frame zero and leaves the clip stopped/cued. Unknown duration, unconfirmed clip, pending loop operation or unavailable OGP positioning leaves the rail read-only. Existing on-air warnings remain visible and do not block an intentional seek.
 
 The bottom-right chain button enables **Gang** for that channel, session-only. A channel Play click or channel Play shortcut dispatches Play to the already-loaded, ready members of its group, reporting skipped/unready channels. Playlist Play remains independent and advances selection to the following displayed row after an accepted Play command. See [Operator workflow and positioning](docs/operator-workflow.md) for auto-cue, the Auto hold column, playing-row colors, CH auto-assignment, native positioning requirements and validation status.
 
@@ -177,6 +177,14 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.5.2 — 2026-12-07
+
+- Captured the current effective appearance and both mode grids as factory defaults, including 357 px Channels and a 263 px sidebar. Factory reset restores the captured widths; existing saved overrides remain usable.
+- Fixed B–D seeking by resolving Tria's shared STRUCT_ARRAY writability metadata while retaining each channel's clip, length and explicit overrides. Added independent A–D transaction coverage.
+- Kept submitted slider targets visible through confirmation and snapshot handoff, with cancellation/failure recovery and a normal arrow cursor. Seek IPC now returns a typed outcome and confirmed snapshot revision.
+- Added channel-specific Rewind to Start (stop/cue, no Gang propagation), active Play/Pause backgrounds and persistent editor controls for active transport and playing TC/REM colors.
+- Validation: 120 focused OGP/controller/operator/preference/player/layout tests, type checking, scoped lint/format, isolated real-renderer interactions and staged unpacked-package checks. Both modes fit four channels and seven columns at 1920×1080 and 1120×720. Read-only native Tria inspection confirmed A–D writable metadata; no new live transport test or full regression cycle. The previously documented nonzero-source-TC fixture limitation remains.
 
 ### 4.5.1 — 2026-12-05
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OpenGearClient } from "../src/main/opengear/client.js";
 import { encodeMessage } from "../src/main/opengear/protocol.js";
 import type { AppLogger } from "../src/main/logger.js";
+import { CHANNELS } from "../src/shared/channels.js";
 
 vi.mock("node:net", () => ({ default: { createConnection: vi.fn() } }));
 class Socket extends EventEmitter {
@@ -38,6 +39,61 @@ afterEach(() => {
 });
 
 describe("openGear lifecycle", () => {
+  it("positions A–D independently with the real shared-descriptor table shape and per-clip units", async () => {
+    client.connect("host");
+    sockets[0].emit("connect");
+    const durations = [100, 100, 150, 200],
+      units = [2, 1, 2, 2];
+    const rows = CHANNELS.map((channel, index) => ({
+      clip_name: `IMPORTS\\ ${channel} exact `,
+      ...(index === 0 ? { _d_speed: { readonly: false, value: 100 } } : { speed: 100 }),
+      _d_position: { readonly: false, value: 10, constraint: { max: durations[index] * units[index] } }
+    }));
+    sockets[0].emit("data", encodeMessage("device", { params: { "_d_mira.channel": { value: rows } } }));
+    await settle();
+    const completed: string[] = [];
+    const pending = CHANNELS.map((channel, index) => {
+      expect(client.canSeek(channel, ` ${channel} exact `, durations[index])).toBe(true);
+      return client.seek(channel, ` ${channel} exact `, 50, durations[index]).then(() => completed.push(channel));
+    });
+    for (const [index, channel] of [...CHANNELS.entries()].reverse()) {
+      expect(client.seekPending(channel)).toBe(true);
+      sockets[0].emit(
+        "data",
+        encodeMessage("value", {
+          oid: "mira.channel",
+          element: true,
+          index,
+          value: { clip_name: ` ${channel} exact `, speed: 0, position: 10 }
+        })
+      );
+      await settle();
+      expect(completed).not.toContain(channel);
+      sockets[0].emit(
+        "data",
+        encodeMessage("value", {
+          oid: "mira.channel",
+          element: true,
+          index,
+          value: { clip_name: ` ${channel} exact `, speed: 0, position: 50 * units[index] }
+        })
+      );
+      await settle();
+      expect(client.seekPending(channel)).toBe(false);
+    }
+    await Promise.all(pending);
+    expect(completed).toEqual(["D", "C", "B", "A"]);
+    const writes = sockets[0].write.mock.calls.map((call) => call[0].toString()).filter((wire) => wire.includes('"type":"value"'));
+    expect(writes).toHaveLength(8);
+    CHANNELS.forEach((channel, index) => {
+      expect(writes.some((wire) => wire.includes(`"oid":"mira.channel.${index}.speed"`) && wire.includes('"value":0'))).toBe(true);
+      expect(
+        writes.some((wire) => wire.includes(`"oid":"mira.channel.${index}.position"`) && wire.includes(`"value":${50 * units[index]}`))
+      ).toBe(true);
+    });
+    client.disconnect();
+    CHANNELS.forEach((channel, index) => expect(client.canSeek(channel, ` ${channel} exact `, durations[index])).toBe(false));
+  });
   it("refreshes clip-bound seek metadata after cue without reconnecting or writing transport", async () => {
     client.connect("host");
     sockets[0].emit("connect");

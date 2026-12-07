@@ -65,4 +65,23 @@ describe("channel presentation", () => {
     expect(html).toContain('aria-valuenow="0"');
     expect(html).not.toMatch(/<input|<button|tabindex|role="slider"/);
   });
+  it.each(["playing", "cued", "idle"] as const)("highlights only the appropriate transport in %s", (state) => {
+    const html = renderToStaticMarkup(
+      createElement(PlayerPanel, { player: { ...player, state, seekAvailable: true }, channel: "A", frameRate: 25 })
+    );
+    const buttons = html.match(/<button[^>]+>/g) ?? [];
+    const active = buttons.filter((button) => button.includes("transport-active"));
+    expect(active).toHaveLength(state === "idle" ? 0 : 1);
+    if (state !== "idle") expect(active[0]).toContain(state === "playing" ? 'title="Play A"' : 'title="Pause"');
+    expect(buttons.find((button) => button.includes('aria-label="Rewind to Start A"'))).not.toContain("disabled");
+  });
+  it("disables rewind and active highlights without a usable connected clip", () => {
+    for (const change of [{ connection: "disconnected" as const }, { seekPending: true }, { seekAvailable: false }]) {
+      const html = renderToStaticMarkup(
+        createElement(PlayerPanel, { player: { ...player, seekAvailable: true, ...change }, channel: "A", frameRate: 25 })
+      );
+      expect(html.match(/<button[^>]+>/g)?.find((button) => button.includes('aria-label="Rewind to Start A"'))).toContain("disabled");
+      if (change.connection) expect(html).not.toContain("transport-active");
+    }
+  });
 });

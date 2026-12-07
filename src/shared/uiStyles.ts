@@ -1,5 +1,5 @@
 import { UI_FACTORY_VALUES } from "./uiFactoryValues.js";
-import { sanitizeColumnWidths, type ColumnWidths } from "./uiLayout.js";
+import { factoryColumnWidths, sanitizeColumnWidths, type ColumnWidths } from "./uiLayout.js";
 // The effective catalog is the single source of release defaults.
 interface StyleBase {
   key: string;
@@ -109,7 +109,7 @@ const legacyControls: readonly UiStyleControl[] = [
   number("Transport buttons", "button-gap", "Gap", 4, 2, 12),
   color("Transport buttons", "button-background", "Background", "#25252a"),
   color("Transport buttons", "button-color", "Icon color", "#d5d5d5"),
-  color("Transport buttons", "button-primary", "Play background", "#257954"),
+  color("Transport buttons", "button-primary", "Inactive Play background", "#257954"),
   color("Transport buttons", "button-border", "Border", "#3a3a3a"),
   number("Transport buttons", "button-radius", "Corner radius", 4, 0, 12),
   color("Transport buttons", "button-eject", "Eject color", "#dc8383"),
@@ -148,6 +148,9 @@ export const SEPARATORS = [
 ] as const;
 const indicator = "Channel status indicator";
 const addedControls: UiStyleControl[] = [
+  color("Transport buttons", "button-active-background", "Active transport BG", "#257954"),
+  color("Timecodes", "time-playing-background", "Playing TC BG", "#16492b"),
+  color("Timecodes", "time-playing-color", "Playing TC color", "#75ff63"),
   number("Top bar", "top-border-width", "Bottom divider thickness", 1, 0, 6),
   number("Second bar", "section-border-width", "Bottom divider thickness", 1, 0, 6),
   number("Channel frame", "channel-border-width", "Divider thickness", 2, 0, 6),
@@ -236,7 +239,12 @@ export function uiStyleVariables(input: UiStyleValues): Record<string, string> {
 
 export function sanitizeInterfacePreferences(input: unknown): InterfacePreferences {
   const source = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
-  return { values: sanitizeUiStyles(source.values), columnWidths: sanitizeColumnWidths(source.columnWidths) };
+  const factory = factoryColumnWidths(),
+    widths = sanitizeColumnWidths(source.columnWidths);
+  return {
+    values: sanitizeUiStyles(source.values),
+    columnWidths: { manual: { ...factory.manual, ...widths.manual }, newsroom: { ...factory.newsroom, ...widths.newsroom } }
+  };
 }
 export function migrateLegacyStyles(input: unknown): UiStyleValues {
   const accepted = sanitizeUiStyles(input, true);

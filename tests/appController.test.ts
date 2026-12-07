@@ -138,13 +138,40 @@ describe("4.5 operator transport integration", () => {
     const seeking = controller.seekChannel("A", 500, "one");
     expect(ogp.seek).toHaveBeenCalledWith("A", "one", 99, 100);
     finish();
-    await seeking;
+    expect(await seeking).toEqual({ ok: true, channel: "A", loadedPath: "one", frame: 99, revision: controller.snapshot().revision });
+    expect(controller.snapshot().players.A.seekRevision).toBe(controller.snapshot().revision);
+    expect(controller.snapshot().players.B.seekRevision).toBeUndefined();
     expect(amp.sent).toHaveLength(0);
     expect(controller.snapshot().players.A).toMatchObject({ state: "cued", loadedPath: "one", timecode: "00:00:03:24" });
     expect(controller.snapshot().state.playlist[0].state).toBe("cued");
-    await controller.seekChannel("A", 5, "stale");
+    expect(await controller.seekChannel("A", 5, "stale")).toMatchObject({ ok: false });
     expect(ogp.seek).toHaveBeenCalledTimes(1);
   });
+  it.each(["A", "B", "C", "D"] as const)(
+    "rewinds %s through OGP without AMP/Gang commands and reports confirmation failure",
+    async (channel) => {
+      const ogp = Object.assign(new FakeOpenGear(), {
+        canSeek: vi.fn(() => true),
+        seekPending: vi.fn(() => false),
+        cancelSeek: vi.fn(),
+        seek: vi.fn(async () => {})
+      });
+      const { controller, amp } = createController(state(), { openGear: ogp });
+      prepare(controller, channel, "one");
+      internal(controller).players[channel].state = "playing";
+      controller.setGang(channel, true);
+      controller.setGang(channel === "A" ? "B" : "A", true);
+      expect(await controller.seekChannel(channel, 0, "one")).toMatchObject({ ok: true, channel, frame: 0 });
+      expect(ogp.seek).toHaveBeenCalledExactlyOnceWith(channel, "one", 0, 100);
+      expect(controller.snapshot().players[channel]).toMatchObject({ state: "cued", timecode: "00:00:00:00", gang: true });
+      expect(amp.sent).toHaveLength(0);
+      internal(controller).players[channel].state = "playing";
+      ogp.seek.mockRejectedValueOnce(new Error("confirmation timed out"));
+      expect(await controller.seekChannel(channel, 0, "one")).toEqual({ ok: false, message: `Seek on ${channel}: confirmation timed out` });
+      expect(controller.snapshot().players[channel].state).toBe("playing");
+      expect(amp.sent).toHaveLength(0);
+    }
+  );
   it("uses actual end feedback to cue the next ready item, and pause cancels it", async () => {
     const { controller, amp } = createController(state(), { settings: { operator: { ...DEFAULT_OPERATOR, autoCueOnEnd: true } } });
     controller.setListContext({ mode: "manual", roID: "" });

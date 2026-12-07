@@ -97,4 +97,44 @@ describe("OGP stop and position transaction", () => {
     ]);
     expect(channelPositions({ type: "value", payload: { oid: "mira.channel.0.current_time", value: "01:00:00:00" } })).toEqual([]);
   });
+  it("resolves the native shared array schema without inheriting another clip's values or length", () => {
+    const rows = [
+      {
+        _d_clip_name: { value: "A clip" },
+        _d_speed: { value: 100, readonly: false },
+        _d_position: { value: 10, readonly: false, constraint: { max: 200 } }
+      },
+      { clip_name: "B clip", speed: 0, _d_position: { value: 20, constraint: { max: 100 } } },
+      {
+        clip_name: "C clip",
+        _d_speed: { value: 0, readonly: true },
+        _d_position: { value: 30, readonly: false, constraint: { max: 300 } }
+      },
+      { clip_name: "D clip", speed: 0, _d_position: { readonly: true } }
+    ];
+    for (const message of [
+      { type: "device", payload: { params: { "_d_mira.channel": { value: rows } } } },
+      { type: "param", payload: { oid: "mira.channel", value: rows } }
+    ]) {
+      const parsed = channelPositions(message);
+      expect(parsed).toEqual([
+        { channel: "A", clipPath: "A clip", speed: 100, position: 10, maximum: 200, writableSpeed: true, writablePosition: true },
+        { channel: "B", clipPath: "B clip", speed: 0, position: 20, maximum: 100, writableSpeed: true, writablePosition: true },
+        { channel: "C", clipPath: "C clip", speed: 0, position: 30, maximum: 300, writableSpeed: false, writablePosition: true },
+        { channel: "D", clipPath: "D clip", speed: 0, writableSpeed: true, writablePosition: false }
+      ]);
+      const engine = new OpenGearSeek({ write: vi.fn(), read: vi.fn(), changed: vi.fn() });
+      parsed.forEach((row) => engine.update(row));
+      expect(engine.available("A", "A clip", 100)).toBe(true);
+      expect(engine.available("B", "B clip", 100)).toBe(true);
+      expect(engine.available("C", "C clip", 150)).toBe(false);
+      expect(engine.available("D", "D clip", 100)).toBe(false);
+    }
+    expect(
+      channelPositions({
+        type: "value",
+        payload: { oid: "mira.channel", element: true, index: 1, value: { clip_name: "B clip", speed: 0, position: 20 } }
+      })
+    ).toEqual([{ channel: "B", clipPath: "B clip", speed: 0, position: 20 }]);
+  });
 });

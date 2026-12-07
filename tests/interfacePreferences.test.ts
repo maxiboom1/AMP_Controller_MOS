@@ -13,7 +13,7 @@ import {
   uiStyleVariables
 } from "../src/shared/uiStyles.js";
 import { UI_FACTORY_VALUES } from "../src/shared/uiFactoryValues.js";
-import { clampPaneWidths, sanitizeColumnWidths, fitTableColumns } from "../src/shared/uiLayout.js";
+import { clampPaneWidths, sanitizeColumnWidths, fitTableColumns, factoryColumnWidths } from "../src/shared/uiLayout.js";
 
 const ipc = vi.hoisted(() => ({ handle: vi.fn() }));
 vi.mock("electron", () => ({ ipcMain: ipc }));
@@ -32,14 +32,18 @@ afterEach(async () => {
 });
 describe("interface preferences", () => {
   it("promotes all captured values and derives TC colors from the factory definition", () => {
-    expect(Object.keys(UI_FACTORY_VALUES)).toHaveLength(48);
+    expect(FACTORY_STYLE_VALUES).toEqual(UI_FACTORY_VALUES);
     for (const [key, value] of Object.entries(UI_FACTORY_VALUES)) expect(FACTORY_STYLE_VALUES[key]).toBe(value);
-    expect(uiStyleVariables({})["--ui-time-background-alpha"]).toBe("rgba(3, 3, 3, 0.21)");
+    expect(uiStyleVariables({})["--ui-time-background-alpha"]).toBe("rgba(82, 82, 82, 0.21)");
     expect(FACTORY_STYLE_VALUES).toMatchObject({
-      "channel-width": 332,
-      "source-width": 300,
+      "channel-width": 357,
+      "source-width": 263,
       "time-weight": 400,
-      "status-height": 28,
+      "status-height": 27,
+      "button-primary": "#000000",
+      "button-active-background": "#257954",
+      "time-playing-background": "#16492b",
+      "time-playing-color": "#75ff63",
       "status-idle-fill": "transparent"
     });
     expect(new Set(UI_STYLE_CONTROLS.map((control) => control.key)).size).toBe(UI_STYLE_CONTROLS.length);
@@ -73,7 +77,7 @@ describe("interface preferences", () => {
     await writeFile(join(directory, "tria-controller.json"), "preserve exact playback state");
     await writeFile(join(directory, "developer-tools.json"), "invalid obsolete config");
     await styles.initialize();
-    expect(styles.state()).toMatchObject({ values: {}, columnWidths: { manual: {}, newsroom: {} }, error: null });
+    expect(styles.state()).toMatchObject({ values: {}, columnWidths: factoryColumnWidths(), error: null });
     await styles.save({ values: { "time-weight": 500 } });
     expect(await readFile(join(directory, "tria-controller.json"), "utf8")).toBe("preserve exact playback state");
     expect(await readFile(join(directory, "developer-tools.json"), "utf8")).toBe("invalid obsolete config");
@@ -115,7 +119,7 @@ describe("interface preferences", () => {
     expect(JSON.parse(await readFile(styles.stylesPath, "utf8"))).toEqual({
       schemaVersion: 2,
       values: {},
-      columnWidths: { manual: {}, newsroom: {} }
+      columnWidths: factoryColumnWidths()
     });
     expect(await readFile(join(directory, "catalog.json"), "utf8")).toBe("untouched");
   });
@@ -127,6 +131,28 @@ describe("interface preferences", () => {
       expect(styles.state()).toMatchObject({ values: {}, error: expect.stringContaining("Cannot load") });
       expect(await readFile(styles.stylesPath, "utf8")).toBe(text);
     }
+  });
+  it("persists playing colors and restores both captured grids while keeping user resizing independent", async () => {
+    const { styles } = await profile();
+    await styles.initialize();
+    await styles.save({
+      values: { "button-active-background": "#123456", "time-playing-background": "#223344", "time-playing-color": "#aabbcc" },
+      columnWidths: { manual: { clip: 500 }, newsroom: { story: 220 } }
+    });
+    await styles.initialize();
+    expect(styles.state().values).toEqual({
+      "button-active-background": "#123456",
+      "time-playing-background": "#223344",
+      "time-playing-color": "#aabbcc"
+    });
+    expect(styles.state().columnWidths.manual.clip).toBe(500);
+    expect(styles.state().columnWidths.newsroom.story).toBe(220);
+    await styles.reset();
+    expect(styles.state().values).toEqual({});
+    expect(styles.state().columnWidths).toEqual(factoryColumnWidths());
+    const modified = factoryColumnWidths();
+    modified.manual.clip = 123;
+    expect(factoryColumnWidths().manual.clip).toBe(1026);
   });
   it("surfaces save failure and allows retry", async () => {
     const { styles } = await profile();
@@ -155,7 +181,8 @@ describe("resizable layouts", () => {
       newsroom: { story: 200, clip: Infinity, channel: -1 }
     });
     expect(widths).toEqual({ manual: { clip: 500 }, newsroom: { story: 200 } });
-    expect(fitTableColumns("manual", widths, 716).clip).toBe(500);
+    expect(fitTableColumns("manual", widths, 794).clip).toBe(500);
+    expect(fitTableColumns("manual", widths, 716).clip).toBe(422);
     expect(fitTableColumns("newsroom", widths, 800).story).toBeGreaterThanOrEqual(64);
     expect(widths.newsroom.story).toBe(200);
   });

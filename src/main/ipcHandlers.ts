@@ -1,5 +1,5 @@
 import { BrowserWindow, ipcMain } from "electron";
-import type { AppSnapshot } from "../shared/types.js";
+import type { AppSnapshot, SeekResult } from "../shared/types.js";
 import { withShutdownNotice } from "./shutdownNotice.js";
 
 export interface AppIpcController {
@@ -7,7 +7,7 @@ export interface AppIpcController {
   autoAssign: (request: unknown) => AppSnapshot;
   setAutoCueHold: (mode: unknown, id: unknown, enabled: unknown) => AppSnapshot;
   setGang: (channel: unknown, enabled: unknown) => AppSnapshot;
-  seekChannel: (channel: unknown, frame: unknown, loadedPath: unknown) => Promise<void>;
+  seekChannel: (channel: unknown, frame: unknown, loadedPath: unknown) => Promise<SeekResult>;
   getSnapshot: () => AppSnapshot;
   snapshot: () => AppSnapshot;
   saveSettings: (settings: unknown) => AppSnapshot;

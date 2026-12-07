@@ -13,6 +13,7 @@ import type {
   MosStatus,
   PersistedState,
   PlayerState,
+  SeekResult,
   StatusMessage,
   TallyRuntimeState
 } from "../shared/types.js";
@@ -1081,9 +1082,9 @@ export class AppController {
     }
     return this.snapshotAndBroadcast();
   }
-  async seekChannel(value: unknown, frame: unknown, loadedPath: unknown): Promise<void> {
+  async seekChannel(value: unknown, frame: unknown, loadedPath: unknown): Promise<SeekResult> {
     const channel = this.requireChannel(value, "Seek");
-    if (!channel) return;
+    if (!channel) return { ok: false, message: "Invalid seek channel" };
     const player = this.players[channel],
       duration = timecodeToFrames(this.clipDurations.get(player.loadedPath) ?? "", this.settings.frameRate);
     if (
@@ -1098,23 +1099,38 @@ export class AppController {
       !this.loops.isLoadedClipConfirmed(channel, loadedPath) ||
       !this.openGear?.canSeek?.(channel, loadedPath, duration)
     ) {
-      this.setStatus("warn", "Seek unavailable: clip, duration or OGP positioning is not confirmed");
+      const message = "Seek unavailable: clip, duration or OGP positioning is not confirmed";
+      this.setStatus("warn", message);
       this.broadcast();
-      return;
+      return { ok: false, message };
     }
     this.operator.cancel(channel);
     const target = Math.max(0, Math.min(duration - 1, frame));
     try {
       await this.openGear.seek(channel, loadedPath, target, duration);
-      if (this.shuttingDown || this.players[channel].loadedPath !== loadedPath) return;
+      if (this.shuttingDown || this.players[channel].loadedPath !== loadedPath)
+        return { ok: false, message: "Loaded clip changed or application closed during seek" };
+      this.lastSnapshot ??= this.snapshot(false);
       const timecode = framesToTimecode(target, this.settings.frameRate);
-      this.players[channel] = { ...this.players[channel], state: "cued", timecode, remaining: this.remainingFor(channel, timecode) };
+      this.players[channel] = {
+        ...this.players[channel],
+        state: "cued",
+        timecode,
+        remaining: this.remainingFor(channel, timecode),
+        seekRevision: this.revision + 1
+      };
       this.syncPlaylistChannelState(channel, "cued");
       this.setStatus("info", `Seek confirmed on ${channel}: ${timecode} (stopped)`);
+      // Publish the confirmed position before replying so the renderer can hand
+      // its held target to a specific snapshot, never to an older clock sample.
+      this.publishUpdate();
+      return { ok: true, channel, loadedPath, frame: target, revision: this.revision };
     } catch (error) {
-      if (!this.shuttingDown) this.setStatus("warn", `Seek on ${channel}: ${error instanceof Error ? error.message : String(error)}`);
+      const message = `Seek on ${channel}: ${error instanceof Error ? error.message : String(error)}`;
+      if (!this.shuttingDown) this.setStatus("warn", message);
+      this.broadcast();
+      return { ok: false, message };
     }
-    this.broadcast();
   }
   setAutoCueHold(mode: unknown, id: unknown, enabled: unknown): AppSnapshot {
     if (typeof id !== "string" || (mode !== "manual" && mode !== "newsroom")) throw new Error("Invalid Auto item");

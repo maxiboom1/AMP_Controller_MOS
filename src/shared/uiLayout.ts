@@ -1,3 +1,5 @@
+import { UI_FACTORY_COLUMN_WIDTHS } from "./uiFactoryValues.js";
+
 export type TableMode = "manual" | "newsroom";
 export type ColumnWidths = Record<TableMode, Record<string, number>>;
 export interface TableColumn {
@@ -30,6 +32,9 @@ export const TABLE_COLUMNS: Record<TableMode, readonly TableColumn[]> = {
 };
 export function emptyColumnWidths(): ColumnWidths {
   return { manual: {}, newsroom: {} };
+}
+export function factoryColumnWidths(): ColumnWidths {
+  return { manual: { ...UI_FACTORY_COLUMN_WIDTHS.manual }, newsroom: { ...UI_FACTORY_COLUMN_WIDTHS.newsroom } };
 }
 export function sanitizeColumnWidths(input: unknown): ColumnWidths {
   const result = emptyColumnWidths();

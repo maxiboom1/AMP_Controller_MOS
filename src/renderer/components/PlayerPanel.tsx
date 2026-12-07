@@ -1,5 +1,5 @@
 import { LoopButton } from "./LoopButton.js";
-import { Link, Pause, Play } from "lucide-react";
+import { Link, Pause, Play, SkipBack } from "lucide-react";
 import { memo } from "react";
 import type { ReactElement } from "react";
 import type { PlayerState, ChannelId } from "../../shared/types.js";
@@ -71,14 +71,33 @@ export const PlayerPanel = memo(function PlayerPanel({
           loadedPath={player.loadedPath}
           canSeek={online && player.seekAvailable}
           pending={player.seekPending}
+          connected={online}
+          revision={player.seekRevision ?? 0}
         />
       </div>
 
       <div className="player-controls">
-        <button className="icon-button primary" title={`Play ${channel}`} onClick={() => void window.tria.playChannel(channel)}>
+        <button
+          className="icon-button"
+          title={`Rewind to Start ${channel} (stop/cue)`}
+          aria-label={`Rewind to Start ${channel}`}
+          disabled={!online || !hasClip || !player.seekAvailable || player.seekPending}
+          onClick={() => void window.tria.seekChannel(channel, 0, player.loadedPath)}
+        >
+          <SkipBack size={17} />
+        </button>
+        <button
+          className={classNames("icon-button primary", online && hasClip && player.state === "playing" && "transport-active")}
+          title={`Play ${channel}`}
+          onClick={() => void window.tria.playChannel(channel)}
+        >
           <Play size={17} />
         </button>
-        <button className="icon-button" title="Pause" onClick={() => void window.tria.pauseChannel(channel)}>
+        <button
+          className={classNames("icon-button", online && hasClip && player.state === "cued" && "transport-active")}
+          title="Pause"
+          onClick={() => void window.tria.pauseChannel(channel)}
+        >
           <Pause size={17} />
         </button>
         <LoopButton

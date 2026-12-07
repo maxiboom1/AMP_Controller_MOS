@@ -445,6 +445,13 @@ textarea:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.player-panel.online.playing .timecodes div {
+  background: var(--ui-time-playing-background);
+}
+.player-panel.online.playing .timecodes strong {
+  color: var(--ui-time-playing-color);
+}
+
 .clip-position {
   position: relative;
   display: flex;
@@ -499,7 +506,7 @@ textarea:focus-visible,
   margin-left: auto;
 }
 .clip-position.seekable {
-  cursor: ew-resize;
+  cursor: default;
   touch-action: none;
 }
 .clip-position.seek-pending {
@@ -1749,6 +1756,10 @@ textarea:focus-visible,
   background: #1d3a37;
   color: #31ce8a;
   border-color: #257954;
+}
+.player-controls .icon-button.transport-active {
+  background: var(--ui-button-active-background);
+  color: #ffffff;
 }
 .player-controls .icon-button:disabled {
   opacity: 0.35;
