@@ -1,6 +1,6 @@
 # AMP Controller MOS
 
-Version: `4.5.2`
+Version: `4.5.3`
 
 AMP Controller MOS is a Windows Electron app for controlling Ross Tria VTR channels over AMP and integrating with an Octopus NRCS newsroom workflow over MOS.
 
@@ -177,6 +177,13 @@ The [4.2.0 implementation plan](docs/ui-4.2.0-implementation-plan.md),
 layout and read-only progress display. Interactive seeking is deferred.
 
 ## Changelog
+
+### 4.5.3 — 2026-12-07
+
+- Fixed seek confirmation delivery: the shared IPC wrapper now returns the typed seek result through the real preload bridge. Previously it discarded that result, causing a renderer exception and a 2.5-second slider display timeout after an already-confirmed seek.
+- Missing/malformed replies now release the local target immediately with an operator notification. Wrong clip/channel/target replies are rejected; promise errors are handled. Successful seeks still hand off to the matching confirmed snapshot without thumb jumps.
+- Retained OGP stop-and-position verification, transport commands, timebases, styling and saved state. No protocol switch or fire-and-forget transport was introduced.
+- Validation: 48 focused IPC/reply/OGP/player checks, TypeScript, scoped lint/format, the real Electron IPC wrapper plus preload/renderer path, and unpacked-package verification. The isolated renderer became available 14.5–15.3 ms after simulated hardware confirmation on A–D, without watchdog fallback; this is UI handoff timing, not a live seek benchmark. No full regression cycle or production transport test.
 
 ### 4.5.2 — 2026-12-07
 

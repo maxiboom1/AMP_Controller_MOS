@@ -1,6 +1,6 @@
 # Operator workflow and OGP positioning
 
-Version 4.5.2. The controls below apply to both Manual and Newsroom; assignments remain controller-owned. There is no Octopus custom-column interpretation or writeback.
+Version 4.5.3. The controls below apply to both Manual and Newsroom; assignments remain controller-owned. There is no Octopus custom-column interpretation or writeback.
 
 ## Playlist and channels
 
@@ -33,7 +33,7 @@ If protection is unchecked and an active assignment actually changes, its row be
 
 ## Positioning and confirmation
 
-Drag a channel's rail to preview a clip-relative TC. Release performs one OGP transaction: write speed zero, require fresh matching-clip stopped feedback, write native position, then require fresh matching-clip stopped-position feedback. Escape/pointer cancellation sends nothing. Keyboard arrows/Home/End preview and Enter seeks. Targets clamp to frame 0 through duration minus one. The normal arrow cursor remains over the rail. After submission, the thumb holds the requested frame through pending capability changes and delayed IPC/update delivery; it hands off only to the matching confirmed position snapshot. A failed/cancelled request returns to actual feedback, and a 2.5-second display watchdog prevents a lost update from retaining an invented position. The hardware transaction deadline remains two seconds. There is no AMP seek fallback or automatic resume. Pause/eject/disconnect can cancel a pending seek; competing cue/play/loop actions are inhibited while it is pending.
+Drag a channel's rail to preview a clip-relative TC. Release performs one OGP transaction: write speed zero, require fresh matching-clip stopped feedback, write native position, then require fresh matching-clip stopped-position feedback. Escape/pointer cancellation sends nothing. Keyboard arrows/Home/End preview and Enter seeks. Targets clamp to frame 0 through duration minus one. The normal arrow cursor remains over the rail. After submission, the thumb holds the requested frame through pending capability changes and delayed IPC/update delivery; it hands off only to the matching confirmed position snapshot. A failed/cancelled request returns to actual feedback, and a 2.5-second display watchdog prevents a lost update from retaining an invented position. The hardware transaction deadline remains two seconds. In 4.5.3 the common IPC wrapper returns the typed seek outcome to the preload instead of discarding it. Successful delivery has no fixed UI waiting period: the hold ends as soon as the matching confirmed snapshot is rendered. Missing/malformed outcomes release the local target immediately and notify the operator; failed outcomes and promise errors clear it without an unhandled renderer exception. Confirmation for another channel, clip or target is rejected. The 2.5-second display watchdog remains a last resort for a missing snapshot, rather than the normal completion path. There is no AMP seek fallback or automatic resume. Pause/eject/disconnect can cancel a pending seek; competing cue/play/loop actions are inhibited while it is pending.
 
 **Rewind to Start** is the first transport button on each channel. It invokes the same guarded OGP operation at frame zero and leaves a playing or cued clip stopped/cued. It is unavailable under the same conditions as seeking, cancels automatic continuation, retains loop preference/MOS ownership and never fans out through Gang.
 
@@ -47,7 +47,7 @@ Protocol provenance: Ross [OGP quick start](https://documentation.rossvideo.com/
 
 `OperatorController` owns end-cue sessions/timers behind injected list, player, ownership and cue adapters. Shared pure helpers validate Operator settings, shortcut defaults and assignment plans. AppController coordinates existing AMP, LoopController and MOS ownership; NewsroomController persists per-use holds and publishes coherent item status. OGP framing/inventory/repeat remain intact; positioning parsing and transaction lifecycle are separate modules. Renderer IPC conveys current mode/rundown, seek intent and validated batch intent. Styles remain in the existing independent appearance profile.
 
-Offline validation covers transaction order/timeout/stale data, exact IDs/frame-field conversion, Gang isolation, fake-time end-cue cancellation, current-list assignment protections/persistence, and actual renderer interactions/layout. No production transport or full regression cycle is part of this verification.
+Offline validation includes the real main IPC wrapper and preload return path, success/failure propagation and ordinary command reply suppression. A separate isolated Electron test exercises that wrapper with the real preload and renderer, checking prompt target release and invalid-reply recovery without hardware connections. Other focused checks cover transaction order/timeout/stale data, exact IDs/frame-field conversion, Gang isolation, fake-time end-cue cancellation, current-list assignment protections/persistence, and actual renderer interactions/layout. No production transport or full regression cycle is part of this verification.
 
 ### Channel A hardware check — 2026-12-05
 

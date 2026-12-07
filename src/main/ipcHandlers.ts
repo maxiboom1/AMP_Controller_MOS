@@ -44,7 +44,7 @@ export function installAppIpc(controller: AppIpcController): void {
   const handle = (channel: string, listener: Parameters<typeof ipcMain.handle>[1]): void => {
     ipcMain.handle(channel, async (...args) => {
       const result = await listener(...args);
-      return channel === "app:getSnapshot" || channel === "app:openLogsFolder" ? result : undefined;
+      return channel === "app:getSnapshot" || channel === "app:openLogsFolder" || channel === "app:seekChannel" ? result : undefined;
     });
   };
   handle("app:setListContext", (_event, context: unknown) => controller.setListContext(context));

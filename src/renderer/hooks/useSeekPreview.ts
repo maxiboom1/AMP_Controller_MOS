@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChannelId } from "../../shared/types.js";
+import { isSeekResult } from "../../shared/seekResult.js";
 
 interface SubmittedTarget {
   frame: number;
@@ -77,24 +78,31 @@ export function useSeekPreview({
     setError(null);
     setSubmitted(target);
     const current = () => operation.current === id && latest.current.loadedPath === path && latest.current.connected;
-    void window.tria.seekChannel(channel, frame, path).then(
-      (result) => {
+    void window.tria
+      .seekChannel(channel, frame, path)
+      .then((result: unknown) => {
         if (!current()) return;
-        if (result.ok && result.channel === channel && result.loadedPath === path) {
+        if (!isSeekResult(result)) {
+          setSubmitted(null);
+          const message = `Seek on ${channel}: invalid confirmation reply; showing actual position`;
+          setError(message);
+          void window.tria.notify(message).catch(() => {});
+          return;
+        }
+        if (result.ok && result.channel === channel && result.loadedPath === path && result.frame === frame) {
           setSubmitted({ ...target, frame: result.frame, confirmedRevision: result.revision });
         } else {
           setSubmitted(null);
-          setError(result.ok ? "Seek confirmation belongs to another clip/channel" : result.message);
+          setError(result.ok ? "Seek confirmation belongs to another clip/channel/target" : result.message);
         }
-      },
-      (reason: unknown) => {
+      })
+      .catch((reason: unknown) => {
         if (!current()) return;
         setSubmitted(null);
         const message = `Seek request failed on ${channel}: ${String(reason)}`;
         setError(message);
         void window.tria.notify(message).catch(() => {});
-      }
-    );
+      });
   };
   return {
     preview,
